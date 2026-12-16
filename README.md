@@ -1,0 +1,65 @@
+# Liber Primus LP2 — reproducible cryptanalysis and exclusion record
+
+**Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
+This repository is a reproducible record of what was tested, how, and with what power — 27 research cycles (Dec 2026), each with a positive control and a calibrated null.
+The full log is in Croatian (`research_ledger.md`, §0–§94; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+
+The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
+
+## Conclusion categories
+CONFIRMED · REPRODUCED · REJECTED IN THE TESTED MODEL · UNCONFIRMED · POTENTIALLY INTERESTING · NOT TESTED
+(in the ledger: POTVRĐENO · REPRODUCIRANO · ODBAČENO U TESTIRANOM MODELU · NEPOTVRĐENO · POTENCIJALNO ZANIMLJIVO · NIJE TESTIRANO).
+A rejection always holds only for the modelled mechanism.
+
+## Fingerprint (reproduced)
+- 86 doublets (0.667 % vs 3.45 % expected), Δ χ² 42.06, within-word lag-5 4.92 %, T7 r₁ = +0.38 (§3, §69).
+- Consistent with an additive cipher P = C ∓ K (mod 29) with a high-entropy key (one-time pad or cryptographic stream) and an anti-doublet rule: ≈ 81 % of collisions are replaced by a fresh-key-like symbol (collision-retry, q ≈ 0.8075, consumes key; §14, §15, §33).
+- No LP1-style F-interrupters (ᚠ = 3.54 % ≈ 1/29; §32). Any natural-language running key is excluded by rune frequencies alone (z > 10; §42).
+
+## What is excluded (in the stated models)
+| key source | model / instrument | result | § |
+|---|---|---|---|
+| mathematical sequences (primes, φ, Fibonacci, …), LP1 and natural-language texts, periodic keys (p ≤ 60), autokey (lag 1–60), hashes, PRNGs (330 seeds) | key-free fingerprints + collision-retry decoder | rejected | §20–§45 |
+| bytes and pixels of all publicly archived Cicada artefacts 2012–2017 | one key through LP2, every offset | rejected | §62–§66 |
+| same, key restarting on every page at any offset — 478 flat streams × 55 pages (26,290 tests) | E51: per-rune Viterbi with exact retry rule + rune quadgram; weakest control z ≥ 12 on a 66-rune page | max z 7.41 ≈ Gumbel noise, Bonferroni 1 | §70–§74 |
+| 328 locally flat streams (incl. 21 pixel streams of the LP images) × 55 pages (36,080 tests) | E52 | max z 8.03, Bonferroni 1 | §84 |
+| other constructions with the same doublet statistics: LP1 F-interrupters, V-DELETE — 478 streams × 55 pages | E53/E56 | max z 6.61, Bonferroni 1 | §80–§85 |
+| **`560.13` (Cicada OS 2013 XOR pad, 118.8 MB)**, any offset in 10⁸ symbols, (G) one key through pages 0–2 and (S) restart on every page | E58 + max-stability null (Gumbel from 2·10⁶ extrapolated to 118.8 M, validated) | G: min p × 6 = 0.754; S: 330 tests, p × 330 = 1 | §87 |
+| compositions (Atbash, Beaufort, Atbash+3, reversed key, NOT) × payloads and × 478 flat streams (113,740 tests) | E57: scan on C′ = εC + c | max z 10.44, Gumbel p 10⁻⁴ × 113,740 = 1; decoded text unreadable | §88 |
+| **compositions × `560.13`**, every page from any offset (covers a continuous key through LP2) | E59 (first 64 runes per page, 1,430 tests) | max z 4.52, p × 1430 = 1 | §90 |
+| compositions × 21 LP-image pixel streams (9,240 tests) | E61 | max z 6.87, p × N = 1 | §94 |
+
+The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
+
+## Methodological notes that may help others
+1. **Instrument first:** decoders without the collision-retry rule read only 3.5–4.4 % of runes even with the true key (§33).
+2. **Calibrate the maximum:** a standardized scan maximum has a Gumbel tail (P(z > 4) ≈ 0.33 %, max ≈ 7.5 for ~26,000 tests is noise; §72). Use ≥ 200 nulls of the same length and model, a Gumbel fit and a family-wise correction.
+3. **Very long keys:** the null maximum over L offsets is Gumbel(loc + β·ln(L/L0), β) (max-stability), validated by extrapolation 2·10⁵ → 2·10⁶ (§87).
+4. **Beam LM of a selected candidate** must be compared with the same procedure on random keys of the same length and segment: ≈ −7.4 … −8.2 for full pages (§84), ≈ −6.8 for 64 runes over 10⁸ offsets (§90) — not with −8.9 (random start).
+5. **A negative holds only for the modelled mechanism:** KEYSKIP, V-DELETE, V-SILENT and V-TWOLAYER give the same printed statistics; a decoder for one does not read another (§81). Compositions are a further blind spot of plain scans (§88).
+
+## Not tested (deliberately)
+V-SILENT and V-TWOLAYER for our sources; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; compositions × 307 non-pixel local streams (running); other byte mappings of `560.13`; non-English plaintext; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+
+## Reproduce
+```
+pip install -r requirements.txt
+python priprema_podataka.py                      # public sources at pinned commits → podaci/ (not in git)
+python -X utf8 cicada_istrazivanje.py --ext podaci/ext data      # transcription check (sha256 of the 12,956 runes)
+python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e61
+```
+`560.13` is not redistributed: download `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13` to `podaci/dl560/560.13` (sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`). Long runs (`--full`) use checkpoints in `podaci/ckpt/`; run times are given in the ledger header.
+
+## Files
+| file | role |
+|---|---|
+| `cicada_istrazivanje.py` | the only executable; each analysis is a command |
+| `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§94 |
+| `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
+| `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
+| `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |
+
+## Licence
+Code (`*.py`) under the MIT licence (`LICENSE`). Text and results (`*.md`, logs, JSON) under CC BY 4.0 (`LICENSE-docs`).
+Third-party data (transcriptions, images, Cicada artefacts) are not included and remain under their own terms.

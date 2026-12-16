@@ -1,0 +1,134 @@
+===== e59 --full Mon Dec 14 13:56:26 UTC 2026 =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [236 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [242 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [242 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [244 s]
+   NOT            | E58 bez kompozicije: z    0.3 | E59: z   25.9, p 2.1e-15 | početak TOČAN, točnih runa 100% [465 s]
+(1) max-stabilnost na prefiksima (64 runa, Atbash, 55 prefiksa, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0.06, sd 0.40; β 4.7–7.8; p nule pod predviđanjem: sredina 0.51, < 0,05: 0.037, < 0,01: 0.006 [466 s]
+(2) nula po kompoziciji (48 × 2·10⁶ po prefiksu): (-1, 28): β 4.7–7.8; (-1, 0): β 4.7–8.4; (-1, 2): β 4.8–7.9; (1, 0): β 4.5–8.1; (1, 6): β 4.1–7.8; (1, 23): β 5.0–7.7 [6079 s]
+   … 55/1430 [7328 s]
+   … 110/1430 [8623 s]
+   … 165/1430 [9846 s]
+   … 220/1430 [11082 s]
+   … 275/1430 [12293 s]
+   … 330/1430 [13644 s]
+===== e59 --full Mon Dec 14 19:53:33 UTC 2026 =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [223 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [223 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [224 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [226 s]
+===== e59 --full Mon Dec 14 21:49:55 UTC 2026 =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [210 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [215 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [219 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [219 s]
+===== e59 --full Tue Dec 15 09:13:47 UTC 2026 =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [206 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [210 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [210 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [211 s]
+   NOT            | E58 bez kompozicije: z    0.3 | E59: z   25.9, p 2.1e-15 | početak TOČAN, točnih runa 100% [390 s]
+(1) max-stabilnost na prefiksima (64 runa, Atbash, 55 prefiksa, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0.06, sd 0.40; β 4.7–7.8; p nule pod predviđanjem: sredina 0.51, < 0,05: 0.037, < 0,01: 0.006 [390 s]
+(2) nula po kompoziciji (48 × 2·10⁶ po prefiksu): (-1, 28): β 4.7–7.8; (-1, 0): β 4.7–8.4; (-1, 2): β 4.8–7.9; (1, 0): β 4.5–8.1; (1, 6): β 4.1–7.8; (1, 23): β 5.0–7.7 [390 s]
+   … 55/1430 [390 s]
+   … 110/1430 [390 s]
+   … 165/1430 [390 s]
+   … 220/1430 [390 s]
+   … 275/1430 [390 s]
+   … 330/1430 [390 s]
+   … 385/1430 [563 s]
+   … 440/1430 [1626 s]
+   … 495/1430 [2626 s]
+===== e59 --full Tue Dec 15 13:11:23 UTC 2026 =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [234 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [234 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [236 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [236 s]
+   NOT            | E58 bez kompozicije: z    0.3 | E59: z   25.9, p 2.1e-15 | početak TOČAN, točnih runa 100% [423 s]
+(1) max-stabilnost na prefiksima (64 runa, Atbash, 55 prefiksa, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0.06, sd 0.40; β 4.7–7.8; p nule pod predviđanjem: sredina 0.51, < 0,05: 0.037, < 0,01: 0.006 [423 s]
+(2) nula po kompoziciji (48 × 2·10⁶ po prefiksu): (-1, 28): β 4.7–7.8; (-1, 0): β 4.7–8.4; (-1, 2): β 4.8–7.9; (1, 0): β 4.5–8.1; (1, 6): β 4.1–7.8; (1, 23): β 5.0–7.7 [423 s]
+   … 55/1430 [423 s]
+   … 110/1430 [423 s]
+   … 165/1430 [423 s]
+   … 220/1430 [423 s]
+   … 275/1430 [423 s]
+   … 330/1430 [423 s]
+   … 385/1430 [423 s]
+   … 440/1430 [423 s]
+   … 495/1430 [423 s]
+   … 550/1430 [554 s]
+   … 605/1430 [2116 s]
+===== e59 --full Tue Dec 15 14:03:21 UTC 2026 =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [240 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [240 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [240 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [240 s]
+   NOT            | E58 bez kompozicije: z    0.3 | E59: z   25.9, p 2.1e-15 | početak TOČAN, točnih runa 100% [459 s]
+(1) max-stabilnost na prefiksima (64 runa, Atbash, 55 prefiksa, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0.06, sd 0.40; β 4.7–7.8; p nule pod predviđanjem: sredina 0.51, < 0,05: 0.037, < 0,01: 0.006 [459 s]
+(2) nula po kompoziciji (48 × 2·10⁶ po prefiksu): (-1, 28): β 4.7–7.8; (-1, 0): β 4.7–8.4; (-1, 2): β 4.8–7.9; (1, 0): β 4.5–8.1; (1, 6): β 4.1–7.8; (1, 23): β 5.0–7.7 [459 s]
+   … 55/1430 [459 s]
+   … 110/1430 [459 s]
+   … 165/1430 [459 s]
+   … 220/1430 [459 s]
+   … 275/1430 [459 s]
+   … 330/1430 [459 s]
+   … 385/1430 [459 s]
+   … 440/1430 [459 s]
+   … 495/1430 [459 s]
+   … 550/1430 [459 s]
+   … 605/1430 [459 s]
+   … 660/1430 [459 s]
+   … 715/1430 [459 s]
+   … 770/1430 [1382 s]
+   … 825/1430 [3101 s]
+   … 880/1430 [4901 s]
+   … 935/1430 [6639 s]
+   … 990/1430 [8400 s]
+   … 1045/1430 [10115 s]
+   … 1100/1430 [11811 s]
+   … 1155/1430 [12798 s]
+   … 1210/1430 [13730 s]
+   … 1265/1430 [14766 s]
+   … 1320/1430 [15797 s]
+   … 1375/1430 [16786 s]
+   … 1430/1430 [17664 s]
+(3) 1430 testova (26 kombinacija × 55 prefiksa): z sredina -0.12, sd 1.00, max 4.52; p < 0,05: 0.037, p < 0,01: 0.008; najmanji p 0.0017 × 1430 = 1; po kompoziciji max z: NOT 4.52, Beaufort 3.62, Atbash 3.47, ključ unatrag 3.34, Atbash+3 3.18 [17664 s]
+   [NOT] str.  9 mod -1: z +4.52, p 0.0017; 200 nula iste kompozicije: z +2.49, p 0.0228 × 1430 = 1; početak 57873236, beam LM -6.58 (nula najboljeg puta ≈ −7,4 do −8,2, §84): FCYSWNGTIMMLTPEPDUAUIALEATEWEGBARILUMNEXTHENIAYADLYDIEREOGRD
+   [Beaufort] str. 10 mod -1: z +3.62, p 0.00542; 200 nula iste kompozicije: z +4.31, p 0.00224 × 1430 = 1; početak 30358731, beam LM -6.36 (nula najboljeg puta ≈ −7,4 do −8,2, §84): DTLGERFRSEABLYNGSWAHASOOIDOFPITGSUOCLRECWETINFLUCRYTHESSTACN
+   [Atbash] str. 20 b5 -1: z +3.47, p 0.00652; 200 nula iste kompozicije: z +2.12, p 0.0365 × 1430 = 1; početak 144384614, beam LM -6.34 (nula najboljeg puta ≈ −7,4 do −8,2, §84): XPSONHCOSREDONEWSUHLLDIMHSIAMUGHTESCSYEAIESUDITINTHATHUDLYRI
+EXIT 0
+
+===== ponovljeni korak (4) s nulom beam LM-a istog postupka (15. 12., skenovi iz kontrolnih točaka) =====
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [232 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [232 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [235 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [235 s]
+   NOT            | E58 bez kompozicije: z    0.3 | E59: z   25.9, p 2.1e-15 | početak TOČAN, točnih runa 100% [434 s]
+(1) max-stabilnost na prefiksima (64 runa, Atbash, 55 prefiksa, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0.06, sd 0.40; β 4.7–7.8; p nule pod predviđanjem: sredina 0.51, < 0,05: 0.037, < 0,01: 0.006 [434 s]
+(2) nula po kompoziciji (48 × 2·10⁶ po prefiksu): (-1, 28): β 4.7–7.8; (-1, 0): β 4.7–8.4; (-1, 2): β 4.8–7.9; (1, 0): β 4.5–8.1; (1, 6): β 4.1–7.8; (1, 23): β 5.0–7.7 [434 s]
+(3) 1430 testova (26 kombinacija × 55 prefiksa): z sredina -0.12, sd 1.00, max 4.52; p < 0,05: 0.037, p < 0,01: 0.008; najmanji p 0.0017 × 1430 = 1; po kompoziciji max z: NOT 4.52, Beaufort 3.62, Atbash 3.47, ključ unatrag 3.34, Atbash+3 3.18 [434 s]
+   [NOT] str.  9 mod -1: z +4.52, p 0.0017; 200 nula iste kompozicije: z +2.49, p 0.0228 × 1430 = 1; početak 57873236, beam LM -6.58 (nula istog postupka, 8 slučajnih ključeva duljine 118818811: sredina -6.85, raspon -7.20 … -6.57): FCYSWNGTIMMLTPEPDUAUIALEATEWEGBARILUMNEXTHENIAYADLYDIEREOGRD
+   [Beaufort] str. 10 mod -1: z +3.62, p 0.00542; 200 nula iste kompozicije: z +4.31, p 0.00224 × 1430 = 1; početak 30358731, beam LM -6.36 (nula istog postupka, 8 slučajnih ključeva duljine 118818811: sredina -6.80, raspon -7.55 … -6.46): DTLGERFRSEABLYNGSWAHASOOIDOFPITGSUOCLRECWETINFLUCRYTHESSTACN
+   [Atbash] str. 20 b5 -1: z +3.47, p 0.00652; 200 nula iste kompozicije: z +2.12, p 0.0365 × 1430 = 1; početak 144384614, beam LM -6.34 (nula istog postupka, 8 slučajnih ključeva duljine 172281572: sredina -6.80, raspon -7.18 … -6.47): XPSONHCOSREDONEWSUHLLDIMHSIAMUGHTESCSYEAIESUDITINTHATHUDLYRI
+EXIT 0

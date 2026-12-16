@@ -1,0 +1,9 @@
+
+===== e59 =====
+(0) kontrole (64 runa LP1, KEYSKIP s 560.13 mod od pomaka 12821, pa kompozicija; nula 16 × 2·10⁶ + max-stabilnost do 118,8 M):
+   Atbash         | E58 bez kompozicije: z    0.1 | E59: z   24.6, p 1.2e-14 | početak TOČAN, točnih runa 100% [250 s]
+   Beaufort       | E58 bez kompozicije: z    1.0 | E59: z   11.0, p 4.2e-07 | početak TOČAN, točnih runa 100% [250 s]
+   Atbash+3       | E58 bez kompozicije: z   -0.1 | E59: z   13.4, p 1.8e-08 | početak TOČAN, točnih runa 100% [250 s]
+   ključ unatrag  | E58 bez kompozicije: z    1.1 | E59: z   20.6, p 1.8e-12 | početak TOČAN, točnih runa 100% [250 s]
+   NOT            | E58 bez kompozicije: z    0.3 | E59: z   25.9, p 2.1e-15 | početak TOČAN, točnih runa 100% [480 s]
+(1) max-stabilnost na prefiksima (64 runa, Atbash, 55 prefiksa, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0.06, sd 0.40; β 4.7–7.8; p nule pod predviđanjem: sredina 0.51, < 0,05: 0.037, < 0,01: 0.006 [1616 s]

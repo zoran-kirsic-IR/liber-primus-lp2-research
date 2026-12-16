@@ -1,0 +1,84 @@
+===== e57 --full =====
+
+===== e57 =====
+(1) kontrola (120 runa, LP1 tekst, KEYSKIP s ključem od pomaka 50.000, pa kompozicija; 9 kontrola i 24 nula po transformaciji; z sred. / najslabiji):
+   Atbash         | E51 bez transformacije:   0.6 /  -1.0 | E57:  36.0 /  27.9 | početak točan i udio točnih runa: 100.0%
+   Beaufort       | E51 bez transformacije:   0.0 /  -1.9 | E57:  36.7 /  28.5 | početak točan i udio točnih runa: 99.7%
+   Atbash+3       | E51 bez transformacije:   0.1 /  -1.3 | E57:  42.8 /  34.0 | početak točan i udio točnih runa: 99.9%
+   ključ unatrag  | E51 bez transformacije:   0.8 /  -1.2 | E57:  42.9 /  32.8 | početak točan i udio točnih runa: 99.8%
+   NOT            | E51 bez transformacije:  -0.2 /  -1.4 | E57:  46.2 /  42.2 | početak točan i udio točnih runa: 99.7%
+(2) payloadi × 3 preslikavanja × ± × kompozicije × 55 str. = 4290 testova (200 nula po duljini i transformaciji): z sredina -0.01, sd 1.01, max 5.62; Atbash+3 max 5.62, ključ unatrag max 4.95, Atbash max 4.91, Beaufort max 4.26, NOT max 3.36 [1166 s]
+   [Atbash+3] z +5.62 str. 27 payload 2014-01-liber-primus-hash-block. rej -1: opaženo  -1487.3, nula (200, L = 898)  -1599.8 ± 19.8, max  -1538.0 | Gumbel p = 0.0011 → × 4290 = 1 | beam LM -8.24 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.16, 0 F-int.: HYATHEATACEBUDTICDOEBUEOHYTNGUEGALUROEANGIAR
+   [ključ unatrag] z +4.95 str. 49 payload 2014-01-liber-primus-hash-block- b5  -1: opaženo   -346.5, nula (200, L = 1430)   -399.7 ± 11.5, max   -343.0 | Gumbel p = 0.0022 → × 4290 = 1 | beam LM -6.82 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.43, 0 F-int.: AOLOFPULMPALIAREOPEEAESIACAEAEURMDUIRETUTCOM
+(3) --full: 478 globalno ravnih tokova (s predznakom) × kompozicije = 2068 skenova × 55 stranica
+   nula po duljini ključa (L: skupni sd) 2000: 19.7, 20000: 17.4, 200000: 14.7, 2000000: 13.3; faktor sd po stranici 0.49–1.36 [1891 s]
+   Atbash (-1, 28, 0): … 100/478 [8593 s]
+   Atbash (-1, 28, 0): … 200/478 [9392 s]
+   Atbash (-1, 28, 0): … 300/478 [9683 s]
+   Atbash (-1, 28, 0): … 400/478 [9824 s]
+   Atbash (-1, 28, 0): 26290 testova, z sredina +0.01, sd 1.06, max 10.44 [9871 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.3, 20000: 17.5, 200000: 15.9, 2000000: 13.6; faktor sd po stranici 0.48–1.29 [10598 s]
+   Beaufort (-1, 0, 0): … 100/478 [17061 s]
+   Beaufort (-1, 0, 0): … 200/478 [17815 s]
+   Beaufort (-1, 0, 0): … 300/478 [18080 s]
+   Beaufort (-1, 0, 0): … 400/478 [18202 s]
+   Beaufort (-1, 0, 0): 26290 testova, z sredina +0.02, sd 1.04, max 7.17 [18243 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.3, 20000: 16.5, 200000: 15.3, 2000000: 13.6; faktor sd po stranici 0.61–1.56 [18846 s]
+   Atbash+3 (-1, 2, 0): … 100/478 [24733 s]
+   Atbash+3 (-1, 2, 0): … 200/478 [25479 s]
+   Atbash+3 (-1, 2, 0): … 300/478 [25764 s]
+   Atbash+3 (-1, 2, 0): … 400/478 [25900 s]
+   Atbash+3 (-1, 2, 0): 26290 testova, z sredina -0.01, sd 1.09, max 8.53 [25946 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.5, 20000: 17.0, 200000: 15.2, 2000000: 13.8; faktor sd po stranici 0.60–1.34 [26550 s]
+   ključ unatrag (1, 0, 1): … 100/478 [32281 s]
+===== e57 --full =====
+
+===== e57 =====
+(1) kontrola (120 runa, LP1 tekst, KEYSKIP s ključem od pomaka 50.000, pa kompozicija; 9 kontrola i 24 nula po transformaciji; z sred. / najslabiji):
+   Atbash         | E51 bez transformacije:   0.6 /  -1.0 | E57:  36.0 /  27.9 | početak točan i udio točnih runa: 100.0%
+   Beaufort       | E51 bez transformacije:   0.0 /  -1.9 | E57:  36.7 /  28.5 | početak točan i udio točnih runa: 99.7%
+   Atbash+3       | E51 bez transformacije:   0.1 /  -1.3 | E57:  42.8 /  34.0 | početak točan i udio točnih runa: 99.9%
+   ključ unatrag  | E51 bez transformacije:   0.8 /  -1.2 | E57:  42.9 /  32.8 | početak točan i udio točnih runa: 99.8%
+   NOT            | E51 bez transformacije:  -0.2 /  -1.4 | E57:  46.2 /  42.2 | početak točan i udio točnih runa: 99.7%
+(2) payloadi × 3 preslikavanja × ± × kompozicije × 55 str. = 4290 testova (200 nula po duljini i transformaciji): z sredina -0.01, sd 1.01, max 5.62; Atbash+3 max 5.62, ključ unatrag max 4.95, Atbash max 4.91, Beaufort max 4.26, NOT max 3.36 [941 s]
+   [Atbash+3] z +5.62 str. 27 payload 2014-01-liber-primus-hash-block. rej -1: opaženo  -1487.3, nula (200, L = 898)  -1599.8 ± 19.8, max  -1538.0 | Gumbel p = 0.0011 → × 4290 = 1 | beam LM -8.24 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.16, 0 F-int.: HYATHEATACEBUDTICDOEBUEOHYTNGUEGALUROEANGIAR
+   [ključ unatrag] z +4.95 str. 49 payload 2014-01-liber-primus-hash-block- b5  -1: opaženo   -346.5, nula (200, L = 1430)   -399.7 ± 11.5, max   -343.0 | Gumbel p = 0.0022 → × 4290 = 1 | beam LM -6.82 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.43, 0 F-int.: AOLOFPULMPALIAREOPEEAESIACAEAEURMDUIRETUTCOM
+(3) --full: 478 globalno ravnih tokova (s predznakom) × kompozicije = 2068 skenova × 55 stranica
+   nula po duljini ključa (L: skupni sd) 2000: 19.7, 20000: 17.4, 200000: 14.7, 2000000: 13.3; faktor sd po stranici 0.49–1.36 [953 s]
+   Atbash (-1, 28, 0): … 100/478 [954 s]
+   Atbash (-1, 28, 0): … 200/478 [954 s]
+   Atbash (-1, 28, 0): … 300/478 [954 s]
+   Atbash (-1, 28, 0): … 400/478 [954 s]
+   Atbash (-1, 28, 0): 26290 testova, z sredina +0.01, sd 1.06, max 10.44 [954 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.3, 20000: 17.5, 200000: 15.9, 2000000: 13.6; faktor sd po stranici 0.48–1.29 [954 s]
+   Beaufort (-1, 0, 0): … 100/478 [955 s]
+   Beaufort (-1, 0, 0): … 200/478 [956 s]
+   Beaufort (-1, 0, 0): … 300/478 [956 s]
+   Beaufort (-1, 0, 0): … 400/478 [956 s]
+   Beaufort (-1, 0, 0): 26290 testova, z sredina +0.02, sd 1.04, max 7.17 [956 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.3, 20000: 16.5, 200000: 15.3, 2000000: 13.6; faktor sd po stranici 0.61–1.56 [956 s]
+   Atbash+3 (-1, 2, 0): … 100/478 [957 s]
+   Atbash+3 (-1, 2, 0): … 200/478 [957 s]
+   Atbash+3 (-1, 2, 0): … 300/478 [957 s]
+   Atbash+3 (-1, 2, 0): … 400/478 [957 s]
+   Atbash+3 (-1, 2, 0): 26290 testova, z sredina -0.01, sd 1.09, max 8.53 [957 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.5, 20000: 17.0, 200000: 15.2, 2000000: 13.8; faktor sd po stranici 0.60–1.34 [957 s]
+   ključ unatrag (1, 0, 1): … 100/478 [958 s]
+   ključ unatrag (1, 0, 1): … 200/478 [1638 s]
+   ključ unatrag (1, 0, 1): … 300/478 [1891 s]
+   ključ unatrag (1, 0, 1): … 400/478 [2009 s]
+   ključ unatrag (1, 0, 1): 26290 testova, z sredina +0.01, sd 1.05, max 6.76 [2048 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.8, 20000: 17.3, 200000: 15.2, 2000000: 13.7; faktor sd po stranici 0.52–1.35 [2634 s]
+   NOT (1, 23, 0): 4290 testova, z sredina +0.02, sd 1.06, max 5.66 [3637 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.9, 20000: 17.3, 200000: 14.9, 2000000: 13.7; faktor sd po stranici 0.56–1.32 [4223 s]
+   NOT (1, 6, 0): 4290 testova, z sredina -0.00, sd 1.02, max 6.51 [5238 s]
+(3) ukupno 113740 testova: z sredina +0.00, sd 1.06, max 10.44; z > 4: 0.320%; Gumbelov mod maksimuma šuma ≈ 8.63 [5238 s]
+   z +10.44 [Atbash] str.  1 2013/additional files/Winners leak/inVmnbQ.jpg b5 +1
+   z +8.53 [Atbash+3] str. 43 2013/additional files/Winners leak/KaGgU2j.jpg mod -1
+   z +8.35 [Atbash+3] str. 27 2014/additional images/spectogram.jpg b5 -1
+   z +8.00 [Atbash] str.  1 2013/additional files/Cicada OS/cicados/DATA/_560.00.rev b5 -1
+   z +7.77 [Atbash+3] str. 43 2013/additional files/Winners leak/inVmnbQ.jpg rej +1
+   [Atbash] z +10.44 str.  1 2013/additional files/Winners leak/inVmn b5  +1: opaženo  -1619.0, nula (200, L = 1209775)  -1722.3 ± 13.0, max  -1677.1 | Gumbel p = 0.0001 → × 113740 = 1 | beam LM -8.15 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.75, 0 F-int.: CTHYYOEJSFOMPDSEEATBALLBIANEDDALBERNGIOBWSIA
+   [Atbash+3] z +8.53 str. 43 2013/additional files/Winners leak/KaGgU mod -1: opaženo  -1719.5, nula (200, L = 109569)  -1811.0 ± 14.7, max  -1757.4 | Gumbel p = 0.00018 → × 113740 = 1 | beam LM -7.92 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.69, 0 F-int.: NGHIAERIANGEAABTHFSFANBONGESWHOMHHTHEJEOSBTE
+   [Atbash+3] z +8.35 str. 27 2014/additional images/spectogram.jpg    b5  -1: opaženo  -1406.8, nula (200, L = 605058)  -1506.2 ± 14.3, max  -1458.3 | Gumbel p = 0.00011 → × 113740 = 1 | beam LM -7.85 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.84, 0 F-int.: IASCEMIALEMNCCEDOEMGIMBECCHGANGHERMYWNGIXAFO
+EXIT 0

@@ -1,0 +1,13 @@
+===== e61 --full Wed Dec 16 06:33:17 UTC 2026 =====
+
+===== e61 =====
+(0) E50(3) lokalni filtar: 328 tokova (pix: 21 / 7.2 M, e48: 216 / 166.0 M, file: 91 / 38.8 M) [619 s]
+(1) kontrole: LP1 tekst (269 runa) šifriran KEYSKIP-om tokom „slika 06 R LSB b5” (L = 499581) iz lokalno ravnog prozora, pa kompozicija; 6 nula sa slučajnim ključem iste duljine:
+   Atbash         | bez kompozicije (E52): z   -0.3 | E61: z  156.6 | početak TOČAN, točnih runa 100% [637 s]
+   Beaufort       | bez kompozicije (E52): z    1.3 | E61: z   78.1 | početak TOČAN, točnih runa 100% [654 s]
+   Atbash+3       | bez kompozicije (E52): z   -1.5 | E61: z   73.1 | početak TOČAN, točnih runa 100% [671 s]
+   ključ unatrag  | bez kompozicije (E52): z   -1.0 | E61: z  106.1 | početak TOČAN, točnih runa 100% [689 s]
+   NOT            | bez kompozicije (E52): z   -0.2 | E61: z  103.0 | početak TOČAN, točnih runa 100% [706 s]
+(2) svih 328 tokova × ± × kompozicije = 2832 skenova × 55 stranica
+   nula po duljini ključa (L: skupni sd) 2000: 19.7, 20000: 17.4, 200000: 14.7, 2000000: 13.3; faktor sd po stranici 0.49–1.36 [706 s]
+   Atbash (-1, 28, 0): … 50/656 [3445 s]

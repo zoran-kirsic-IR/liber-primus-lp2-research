@@ -1,0 +1,10 @@
+   nula po duljini ključa (L: sd) 2000: 19.6, 20000: 17.0, 200000: 15.2, 2000000: 13.8 [754 s]
+(7) stranica n ↔ bajtovi vlastite slike (JPEG entropijski dio), bilo koji pomak: 330 testova; z sredina -0.18, sd 0.98, max 3.98 [898 s]
+   z +3.98 str. 27 LP slika 44.jpg rej -1
+   z +3.71 str. 30 LP slika 47.jpg rej -1
+   z +2.76 str. 46 LP slika 63.jpg rej -1
+   z +2.57 str. 36 LP slika 53.jpg rej -1
+   z +2.38 str.  8 LP slika 25.jpg mod +1
+   z +3.98 str. 27 LP slika 44.jpg                          rej -1: opaženo  -1448.0, nula (200, L = 522456)  -1507.8 ± 15.6, max  -1426.3 | Gumbel p = 0.0035 → × 330 = 1 | dekodirano LM -7.80 (engleski ≈ −4,7; šum ≈ −8,9): HEOAUUNYIXAGNGYUPPSUGERYDWCAEYDLOUYWIOEPFLUADLEA
+   z +3.71 str. 30 LP slika 47.jpg                          rej -1: opaženo  -1660.8, nula (200, L = 486433)  -1710.3 ± 16.5, max  -1650.6 | Gumbel p = 0.014 → × 330 = 1 | dekodirano LM -7.84 (engleski ≈ −4,7; šum ≈ −8,9): OXGIAAWMEXULTHFSDFEAYBITHJAEEPEIARAYIOWEFLOYIRGS
+   z +2.76 str. 46 LP slika 63.jpg                          rej -1: opaženo  -1712.9, nula (200, L = 717564)  -1758.0 ± 13.6, max  -1715.3 | Gumbel p = 0.012 → × 330 = 1 | dekodirano LM -8.07 (engleski ≈ −4,7; šum ≈ −8,9): THMCPNGXDYUIEWSJPNGWARTPOEDUOETEACCWHIATACHJTEUT

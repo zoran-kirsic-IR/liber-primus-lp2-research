@@ -1,0 +1,1621 @@
+# CICADA 3301 / LIBER PRIMUS — kumulativni istraživački zapis (ciklusi 1–24)
+
+Datum: 2026-12-04 · Kod: `cicada_istrazivanje.py` (jedna datoteka; `python3 cicada_istrazivanje.py all --ext ext --reps 600`, ~1,5 min; pojedinačno: data, known, stats, e8…e15, e17, e18, e19, e20, e16, e21, e22, e23, e23b, e24, e25, e26, retry, e27, e28, e29, e30, e31, e32, e33, e34, e35, e36, e37, e38, img, e40, e41, e42, e43, e44, e45, e46, e47, e48, e49, e50, e51, e52, e53, e54, e55, e56, e57, e58; slike: `--img MAPA`; `e13 --full` ≈ 12 min; `e48` ≈ 8 min, `e48 --full` ≈ 35 min; `e49` ≈ 7,5 min, `e49 --full` ≈ 45 min; e49 traži `ext3/cij`, vidi §64; `e50` ≈ 30 min, `e50 --full` ≈ 2 h; `e51` ≈ 10 min, `e51 --full` ≈ 4,5 h na 4 jezgre izmjereno (prije blokovne obrade; sada procjena ≈ 2–2,5 h); `e52 --full` ≈ 3,9 h i `e56 --full` ≈ 5,6 h na 4 jezgre izmjereno (kontrolne točke u `podaci/ckpt/`, §86); `e57` ≈ 20 min, `e57 --full` ≈ 10,5 h; `e58` ≈ 45 min, `e58 --full` ≈ 7,5 h (traži `podaci/dl560/560.13`, §87); `e59` ≈ 27 min, `e59 --full` ≈ 12 h na 4 jezgre (≈ 26 s po skenu + 1,7 h nula; §90))
+Numeracija: LP2 originalne stranice 0–57; **segment** = dio transkripcije između `%` (seg 0–49 = str. 0–49, seg 50–54 = str. 51–55, seg 55 = AN END/str. 56, seg 56 = PARABLE/str. 57).
+
+## 0. Stanje javnog istraživanja (provjereno 2026-12-04)
+
+- **Nema potvrđenog novog dešifriranja.** Neriješeno: LP2 seg 0–54, 12.956 runa.
+- Dukotah/cicada3301, zadnji commit 2026-12-01 (nakon Round 48):
+  - **C11 riješen (Carcey, issue #21):** hidden-step beam (pokazivač ključa, prethodni cipher simbol, 4-gram kontekst) čita konstrukcije V-DELETE (73/80) i V-SILENT (80/80) *kad je ključ poznat*. Dakle instrument za te modele sada postoji; re-adjudikacija starih negativa je otvoreni izazov **C16**.
+  - **C5 cilj srušen (#19):** 4-parametarski modulirani renewal generator dostiže C5 kriterij na 17/20 tokova koji T7 nose slučajno → kriterij ne razlikuje mehanizme pri n = 86. Zamijenjen s C5b.
+  - Novi izazovi: C13 (V-TWOLAYER, 0/40), C14 (srušiti cilj), C15 (dovršiti jedan od 13 računski oblikovanih `never-run`/`partially-run` redaka ledgera).
+  - LEDGER.json: 425 redaka.
+- Tvrdnja o „5 novih stranica / RSA blok" (17.11.2026.) i dalje nepotvrđena; nisam je pronašao.
+- Postoji i projekt `open-liber-primus` (ažuriran 2026-12-01) — **nije pregledan** u ovom ciklusu.
+
+## 1. Validacija podataka — POTVRĐENO
+
+| Provjera | Rezultat |
+|---|---|
+| runes-text.txt git blob | `43bfeb6bf8dabaf25b0446cc519f8d91d205d8a7` ✔ |
+| SHA-256 (indeksi seg 0–54, zarezom spojeni) | `023312066df471005264b9cbe7997cb77d2a9a6a2dc9b3316d22674023af1585` ✔ |
+| Neriješenih runa / riječi | 12.956 / 2.928 ✔ |
+| Duljine seg 0–2 | 262, 266, 201 (= 729 = 27²) ✔ |
+
+## 2. Poznata rješenja — POTVRĐENO (neovisni kod, slijepi F-beam)
+
+Konvencija: **P = C − K (mod 29)**, ključ u izravnim indeksima runa.
+
+| Stranica | Metoda | Ključ (indeksi) | F-interrupteri (pozicije u ciphertextu) |
+|---|---|---|---|
+| WELCOME (03.jpg) | Vigenère | DIVINITY = [23,10,1,10,9,10,16,26] | 48, 74, 84, 132, 159, 160, 250 |
+| KOAN 2 (14.jpg) | Vigenère | FIRFUMFERENFE = [0,10,4,0,1,19,0,18,4,18,9,0,18] | 49, 58 |
+| AN END (LP2 56) | k_i = (p_i − 1) mod 29 | φ niz prostih | 56 (jedan) |
+| PARABLE (LP2 57) | izravno | — | — |
+| 06/09.jpg | Atbash (28−x) pa +3 | — | — |
+| 05, 10, 13, 16.jpg | izravno | — | — |
+
+Napomene: FIRFUMFERENFE je doslovno riječ s F na mjestu C (F = 0 ⇒ ti elementi ključa ne pomiču). Beam je F-interruptere pronašao **bez** poznavanja plaintexta. Krivi predznak (P = C + K) daje šum (score ≈ −7,1 do −7,4 naspram −4,2 do −4,5).
+
+## 3. Reprodukcija statistike — REPRODUCIRANO (točno)
+
+- Duplikati: **86 / 12.901 = 0,667 %** (uniformno 3,448 %).
+- Δ histogram identičan našem zapisu; χ²(Δ = 1..28) = **42,056**, df 27.
+- Unutar riječi, lag 1–10: identično tablici (lag 5: **102 / 2.073 = 4,92 %**).
+- **T7: r₁ = +0,3800** nad 85 razmaka (globalni tok, 86 duplikata). Permutacijski p (permutacija redoslijeda razmaka, 6.000 rep.) = **0,00033**. Usklađeno s Dukotah p ≈ 0,001 / 0,0006.
+
+## 4. E8 — hipoteza H8: „svaka riječ ima vlastiti ključ perioda 5" — ODBAČENO U TESTIRANOM MODELU
+
+**Hipoteza.** Signal na razmaku 5 unutar riječi nastaje jer je svaka riječ šifrirana vlastitim (različitim) ključem duljine 5. Tada je D₅ = (C_{i+5} − C_i) mod 29 = (P_{i+5} − P_i) mod 29, pa **cijeli** histogram D₅ (ne samo ćelija 0) mora imati oblik engleskih razlika na lagu 5.
+
+**Statistika.** T_shape(k) = Σ_{d≠0} (obs_k[d] − 1/29)·(eng_k[d] − 1/29). Engleski profil iz runskog korpusa (relikd baseline-rune-words, War & Peace, 1. polovica), plantovi iz 2. polovice (disjunktno).
+**Null:** Markovljev lanac s opaženom Δ₁ raspodjelom (čuva potiskivanje duplikata), iste duljine riječi, 600 rep.
+**Pozitivna kontrola:** engleske riječi istih duljina; udio f riječi s ključem perioda 5, ostale OTP + anti-repeat filtar (0,813).
+
+| Model | D₅ = 0 | Z_shape(k=5) |
+|---|---|---|
+| f = 0 | ≈ 71 | +0,20 ± 1,03 |
+| f = 0,25 | ≈ 84 | +3,04 ± 0,89 |
+| f = 0,50 | ≈ 93 | +6,13 ± 1,10 |
+| f = 0,67 | ≈ 105 | +8,20 ± 0,90 |
+| **LP2 stvarno** | **102** | **+0,62** |
+
+**Zaključak.** Da je višak (102 umjesto ≈71) proizveo periodički ključ unutar riječi, oblik bi bio ≈ +8σ; opaženo +0,6σ. Višak je **ograničen na ćeliju d = 0** — jednake rune na razmaku 5 bez engleskog otiska. Isto vrijedi za sve lagove 1–10 (Z_shape: 0,05 · −0,67 · −2,46 · −1,48 · 0,62 · −0,18 · −0,59 · −1,07 · 1,04 · −0,62): nijedan lag ne nosi engleski oblik razlika.
+**Posljedica.** Odbačena je cijela klasa „plaintext procuri kroz kratki periodički ključ po riječi" (period 2–10) za udio riječi ≳ 25 % (snaga najveća za male k). Lag-5 višak je ili slučajnost (korigirano p ≈ 0,002–0,18, ovisno o statistici) ili artefakt generatora/filtra neovisan o plaintextu.
+**Ograničenja.** Ne isključuje ključ periodičan preko granica riječi s plaintext-ovisnim pomakom, ni modele s brisanjem/skrivenim stanjima.
+
+## 5. E9 — anatomija riješenog teksta: prosti zbrojevi rečenica — POTVRĐENO (snažan efekt)
+
+**Pravilo (fiksirano prije mjerenja).** Rečenica = tekst između ⁘ ili ⁜; vrijednost = Σ prostih vrijednosti runa (Gematria Primus). Izvor: relikd `pages/solved_*.txt` (9 sekcija, 102 rečenice, 740 riječi).
+**Null:** pseudorečenice od uzastopnih riječi runskog engleskog korpusa s istim brojem riječi, 600–4.000 rep.
+
+| Skup | n | udio prostih | null | p |
+|---|---|---|---|---|
+| sve rečenice | 102 | **0,441** | 0,146 ± 0,034 | < 0,002 (0 null pogodaka; ≈ 8,7σ) |
+| bez A WARNING | 92 | 0,391 | 0,144 ± 0,037 | < 0,002 |
+| rečenice + klauze (⁚) | 139 | 0,388 | 0,148 ± 0,031 | < 0,002 |
+| **riječi** | 740 | 0,185 | 0,185 (korpus) | 0,52 — **nema efekta** |
+
+Po sekcijama: WARNING 9/10, PARABLE 4/4, jpg229 (AN INSTRUCTION) 5/6, WELCOME 8/15, LOSS OF DIVINITY 9/25, WISDOM 4/10, jpg107-167 2/7, AN END 1/3, **KOAN 1 3/22 (≈ slučaj)**.
+
+**Interpretacija.** Autori su (barem u kratkim, aforističnim sekcijama) birali formulaciju tako da **zbroj rečenice bude prost** — na razini riječi toga nema. Za A WARNING ovo je u zajednici poznato (oznake `*` u transkripcijama); kvantifikacija preko svih sekcija s odgovarajućim nullom naš je rezultat. Nisam našao tu provjeru u Dukotah ledgeru (R10/R11/R37 testiraju zbrojeve kao *ključ*, ne kao *svojstvo plaintexta*).
+**Zašto je korisno za LP2.** Daje **neovisan validator kandidata**, neovisan o n-gram modelu: ispravno dešifriran LP2 tekst (barem aforistični dijelovi) trebao bi imati udio prostih rečeničnih zbrojeva znatno iznad ≈15 %. Kandidat koji „dobro zvuči" ali ima ≈15 % ne nosi autorov potpis. Sažeci 1033/3301 i magični kvadrati već pokazuju da autori **namjerno grade brojevne odnose u tekstu**.
+**Ograničenja.** Ovisi o transkripciji interpunkcije (relikd); mali n po sekciji; KOAN 1 ne pokazuje efekt, pa pravilo nije univerzalno.
+
+## 6. Brze provjere iz prompta
+
+- π(809) = 140, π(331) = 67, π(91) = 24; 140 − 67 = 73 (L), 67 − 24 = 43 (P) — **REPRODUCIRANO** (retrospektivno odabrano pravilo, ne dokaz namjere).
+- DIVINITY: Σ = 376, φ(376) = 184, 376 mod 29 = 28 (ᛠ) — **REPRODUCIRANO**; pojedinačna podudarnost, **NEPOTVRĐENO** kao trag.
+
+# CIKLUS 2
+
+## 7. E10 — je li pravopis biran radi prostih zbrojeva? — ODBAČENO
+
+U svim riješenim sekcijama s interpunkcijom (relikd `solved_*.txt`) pravopis digrafskih runa je **potpuno deterministički, pohlepno spajanje**:
+TH → ᚦ (115×), NG/ING → ᛝ (31×; THNGS, NOTHNG, BENG, BELONG), IO → ᛡ (16×; INSTRUCTIAN, FUNCTIAN, CONSCIAUSNESS), EA → ᛠ (20×), AE → ᚫ (2×). **Nijedan** par slova T-H, E-O, N-G, O-E, A-E, I-A, I-O, E-A nije ostavljen razdvojen.
+**Zaključak.** Autori nisu koristili pravopisnu slobodu za podešavanje zbrojeva, nego su (ako su podešavali) **birali riječi i formulacije**. Usput dobivamo točno pravilo za pretvorbu engleskog u Runeglish (bitno za jezične modele, cribove i plantove): najdulje podudaranje, ING i NG → ᛝ, IO i IA → ᛡ.
+
+## 8. E11 — „prime-sentence" validator i screen ključeva — instrument POTVRĐEN, screen ODBAČEN UZ OGRANIČENJE
+
+**Instrument.** LP2 rečenica = runski tok između `.` (provjereno na AN END: `.` odgovara ⁘/⁜). LP2 seg 0–54 ima **175 rečenica** (medijan 54 rune). Statistika = udio rečenica s prostim gematrijskim zbrojem otvorenog teksta.
+- Null (slučajni ključ, 2.000 rep.): **0,130 ± 0,025**; neutralni engleski ≈ 0,146.
+- Kontrola implementacije: riješeni tekst kroz isti kod **0,441** ✔.
+- Kontrola desinkronizacije: isti tekst šifriran φ-ključem s F-interrupterima, dekodiran bez F-pravila → **0,225** (signal se prepolovi, ali ostaje jer su razlike prostih brojeva mali parni pomaci).
+- Pravilo „svaki ciphertext ᚠ je interrupter" uništava signal (0,127) — **neupotrebljivo**.
+
+**Screen (18.732 konfiguracije):** konstantni pomak (29), φ(p) i p mod 29 kontinuirano (pomaci 0–2999 / 0–999), φ i p s resetom po stranici (0–299), Fibonacci (kont./stranica), 26 tematskih riječi kao Vigenère (kont./stranica); × predznak × Atbash.
+Najbolje: 0,234 (φ, pomak 1699, z = +4,2); **Bonferroni p ≈ 0,23 → nema signala**. Dodatni screen s F-skip dekoderom (24.000 konf.; zasebna skripta, nije u glavnoj datoteci): najbolje 0,246, p ≈ 0,03 prije korekcije za dva screena i jako korelirane obitelji → nije značajno; taj dekoder ionako nema snagu. Pomaci vezani uz 3301 (464. prosti broj; o = 463/464): na razini nulla (0,09–0,17).
+
+**Zaključak.** Ako LP2 otvoreni tekst zadržava naviku prostih rečenica (≥ 0,30), testirani konstantni ključevi i ključevi s resetom po stranici bez F-desinkronizacije bili bi pronađeni (z ≥ 7) — **odbačeni su**. Za kontinuirane ključeve s nepoznatim F-interrupterima očekivani signal pada na ≈ 0,22 (z ≈ 3,8), što je unutar maksimuma nulla za ovaj broj testova → **neodlučeno**.
+**Vrijednost.** Ovo je kriterij **neovisan o engleskom jezičnom modelu**. Radi i ako otvoreni tekst ima neobičan pravopis ili jezik, pa se može koristiti kao drugi, neovisni filtar za bilo koji kandidat (npr. tvrdnju 27 × 27).
+
+## 9. E12 — karakterizacija viška na razmaku 5 — POTENCIJALNO ZANIMLJIVO (eksplorativno)
+
+| Mjera | Rezultat |
+|---|---|
+| unutar riječi / preko granica | 102/2.073 = **4,92 %** / 361/10.608 = **3,40 %**; χ² p = 0,001 |
+| po duljini riječi | 6: 3,2 % · 7: 4,4 % · 8: 4,6 % · 9: 4,9 % · **10+: 6,2 %** |
+| po početnoj poziciji i | 0: 4,3 % · 1: 4,9 % · 2: 5,3 % · 3: 5,5 % · 4+: 6,2 % |
+| po stranicama | homogeno (χ² = 56,7, df 54); 1. polovica 5,1 %, 2. polovica 4,7 % |
+| vrijednosti runa u podudarnostima | približno uniformno (χ² p = 0,045; S = 11×) |
+| duge riječi (≥ 9), D₅ = 0 | 5,8 % ≈ engleski 5,6 %, ali **Z_shape = +1,5** naprema **+7,0** očekivanih uz f = 1 → per-word periodički ključ ponovno odbačen |
+| IoC razlika D_k, k = 1–60 (ciphertext autokey s lagom k) | maksimum izvan k = 1 je 0,03456 (k = 11); engleski ≈ 0,06 → **aditivni ciphertext autokey s lagom 1–60 odbačen** |
+
+**Tumačenje.** Višak raste s duljinom riječi i položajem u riječi te je jednak u obje polovice knjige, ali **nema engleskog otiska**. To odgovara mehanizmu koji radi unutar riječi i ponekad ponovi izlazni simbol od pet koraka ranije, neovisno o otvorenom tekstu. Primjer bi bio filtar ili generator čije se stanje resetira na granici riječi i ima memoriju duljine 5. Ukupni dokaz je umjeren (lag 5 izabran iz više lagova; korigirano p ≈ 0,002–0,18).
+
+# CIKLUS 3
+
+## 10. E13 — zatvaranje F-rupe iz E11
+
+**E13a — DP koji bira F-interruptere tako da maksimizira broj prostih rečenica — ODBAČENO kao instrument.**
+Kontrola (riješeni tekst, 102 rečenice, φ-šifriran s interrupterima): pravi ključ 70/102, slučajni ključevi **61,4 ± 2,4** (max 66), krivi φ pomaci 62–72. Sloboda izbora omogućuje da gotovo svaki ključ „napravi" proste rečenice: kriterij je prenaučen i ne razlikuje ključeve. *Pouka:* kriterij koji se koristi za validaciju ne smije biti i cilj optimizacije.
+
+**E13b — F-odluke donosi engleski quadgram beam (širina 8), a udio prostih rečenica mjeri se neovisno — instrument POTVRĐEN.**
+| Kontrola | Rezultat |
+|---|---|
+| pravi ključ (φ + 48 interruptera) | prime-rate **0,441**, **100 %** točnih runa, LM −4,67 |
+| slučajni ključevi (30) | 0,138 ± 0,030 (max 0,206) |
+
+Beam ne zna ništa o prostim brojevima, pa nema prenaučenosti: to su dva neovisna kriterija (engleski LM i potpis prostih rečenica).
+
+**E13c — screen LP2 seg 0–54 (175 rečenica) — ODBAČENO U TESTIRANOM MODELU.**
+- Konfiguracije: 16.400 = φ(p) kontinuirano (pomaci 0–2999) i p mod 29 kontinuirano (0–999), × {C − K, C + K} × {bez/sa Atbash}, plus φ s resetom po stranici (0–99).
+- Null: 300 slučajnih ključeva kroz isti beam daje **0,132 ± 0,025** (max 0,211). LM null: −8,873 ± 0,027.
+- Najbolji prime-rate je **0,223** (φ o = 1677, z = +3,6; susjedni pomaci 1672–1674 slični jer su φ ključevi jako korelirani). Bonferroni p ≈ 1. Najbolji LM je −8,762 (pravi ključ na kontroli ≈ −4,7).
+- U glavnoj datoteci (`e13 --full`) reproducira se varijanta C − K; puni screen pokrenut je zasebnom skriptom.
+
+**Zaključak.** Za φ i proste ključeve (kontinuirane, uz pomake do 3.000) rupa iz E11 je zatvorena. Ni s ispravnim tretmanom F-interruptera nijedan ključ ne daje ni engleski tekst ni potpis prostih rečenica.
+**Ograničenja.** Atbash varijante imaju smanjenu snagu (beam odlučuje na tekstu prije Atbasha). Beam pretpostavlja engleski. Pretpostavlja se da se ključ kod interruptera ne troši (kao u LP1 i AN END).
+
+## 11. Usputno: raspodjela duljina riječi
+
+Zamijenjeno detaljnijom analizom u §13 (E15).
+
+# CIKLUS 4
+
+## 12. E14 — modeli za lag-5 i T7
+
+**(a) Per-word bijekcija (bilo koja supstitucija po riječi, ne samo pomak) — ODBAČENO.** Takva šifra čuva obrazac ponavljanja unutar riječi (izomorfi), a ne ostavlja engleski oblik razlika, pa je E8 ne bi otkrio. Predviđa da je stopa jednakosti na lagu k jednaka engleskoj (ponderirano LP2 duljinama i položajima):
+
+| k | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| LP2 | 0,0063 | 0,0347 | 0,0370 | 0,0410 | 0,0492 | 0,0245 | 0,0421 | 0,0268 |
+| engleski | 0,0372 | 0,0361 | 0,0544 | 0,0505 | 0,0577 | 0,0597 | 0,0597 | 0,0693 |
+| f̂ | — | +0,15 | +0,13 | +0,40 | +0,63 | −0,40 | +0,30 | −0,22 |
+
+Zajednički udio „bijektivnih" riječi nije konzistentan po lagovima (LR = 17,5, df 6, p = 0,008), a k = 1 ga potpuno isključuje (bijekcija bi zadržala engleske dvojke od 3,7 %, opaženo 0,63 %).
+
+**(b) M0 = iid uniformno + „redraw" dvojke (q = 0,813, filtar slijep za granice riječi), 1.000 simulacija na stvarnoj strukturi stranica i riječi.**
+| statistika | opaženo | M0 | p(≥) |
+|---|---|---|---|
+| broj dvojki | 86 | 85,8 ± 9,0 | 0,52 ✔ |
+| lag-5 unutar riječi | 0,0492 | 0,0345 ± 0,0040 | **0,001** |
+| kontrast unutar − preko | 0,0152 | 0,000 ± 0,004 | **0,001** |
+| nagib po duljini (≥ 10 naspram ≤ 7) | 0,0228 | 0,000 ± 0,011 | 0,023 |
+| T7 | 0,380 | −0,013 ± 0,103 | **0,002** |
+
+M0 objašnjava samo broj dvojki. Lag-5 unutar riječi i T7 nisu objašnjeni. Eksplorativno: dvojke su nešto bliže lag-5 podudarnostima nego u M0 (srednja udaljenost 70,6 naspram 92,7 ± 18,5; p = 0,09), što je slab nagovještaj da bi dvije anomalije mogle biti povezane.
+
+**(c) Running key (engleski otvoreni tekst + engleski ključni tekst, neporavnati) — ODBAČENO za lag-5.** Predviđa ≈ 3,6 % jednakosti na svim lagovima (k = 1: 3,63 %, k = 5: 3,59 %) — ne daje ni potiskivanje dvojki ni lag-5 višak. Opažene stope preko granica riječi za k = 2–5 (3,28 / 3,21 / 3,35 / 3,40 %) čak su malo ispod 1/29, dok su unutar riječi iznad. Kontrast unutar − preko riječi pozitivan je na lagovima 2–5.
+
+## 13. E15 — manjak dvorunskih riječi — POTVRĐENO (snažan efekt), mehanizam NEPOTVRĐEN
+
+*Dopuna (ciklus 10): isti nalaz (15,5 % naspram 24,1 %) objavljen je već 12. 11. 2026. na Pastebinu — ovo je neovisna reprodukcija, ne novo otkriće.*
+
+Pretvorba engleskog u runske duljine po pravilu iz E10.
+
+| duljina | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10+ | srednja |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **LP2** | 3,4 | **15,9** | 24,8 | 17,6 | 10,9 | 8,6 | 7,3 | 5,4 | 2,6 | 3,6 | 4,42 |
+| War & Peace | 4,1 | 22,4 | 23,4 | 15,7 | 10,2 | 9,2 | 5,9 | 4,3 | 2,5 | 2,3 | 4,11 |
+| Emerson, Self-Reliance | 3,3 | 26,2 | 23,6 | 15,0 | 9,1 | 7,7 | 5,6 | 3,6 | 2,8 | 3,2 | 4,06 |
+| LP1 riješeni | 3,8 | 24,1 | 23,6 | 17,7 | 7,7 | 8,8 | 6,4 | 3,4 | 2,2 | 2,4 | 4,03 |
+
+LP2 se razlikuje od svih registara (χ² p = 3·10⁻¹⁹ / 9·10⁻²⁹ / 2·10⁻⁵). Nedostaje oko **6–10 postotnih bodova dvorunskih riječi**; u Runeglishu su to THE (ᚦᛖ), OF, TO, IN, IS, IT, BE, AS… Broj različitih dvorunskih riječi (367 od 465) odgovara slučajnom izvlačenju iz 841 bigrama (očekivano ≈ 357), pa nema ponovljenih šifriranih riječi.
+
+Modeli (fit χ² prema LP2, df 8):
+| model | War & Peace | Emerson |
+|---|---|---|
+| DROP (izostavi udio δ dvorunskih riječi) | δ = 0,34, χ² = 36,7 | δ = 0,48, χ² = 27,0 |
+| **MERGE2** (dvorunska riječ spojena sa sljedećom, vjer. μ) | μ = 0,28, **χ² = 21,8** | μ = 0,36, **χ² = 22,8** |
+| MERGEANY (bilo koja granica nestane) | χ² = 64,6 | χ² = 161 |
+
+Najbolje pristaje MERGE2, ali nijedan model nije savršen (p ≈ 0,004). Nasumično nestajanje granica isključeno je. **Posljedica:** ili je LP2 otvoreni tekst stilski siromašan kratkim funkcijskim riječima, ili su u šifriranom tekstu neke kratke riječi spojene sa sljedećom. U drugom slučaju dekoderi koji pretpostavljaju da su `-` granice otvorenog teksta (reset ključa po riječi, word-level LM) rade s krivom segmentacijom za ≈ 30 % dvorunskih riječi.
+
+# CIKLUS 5 — hipoteza „brojevi su smjer" (redoslijed čitanja / navigacija)
+
+**Ispravak numeracije (korisnik):** Fibonaccijev 4 × 4 kvadrat nalazi se na **LP2 stranici 15** (kombinirano 32), ne na LP2 stranici 32. Formula je provjerena: aₙ = |3301 − p(Fₙ + 1)| uz F = 0, 1, 2, 3, 5, 8, …, 987 daje točno 3299, 3298, 3296, 3294, 3288, 3278, 3258, 3222, 3152, 3038, 2838, 2472, 1820, 708, 1206, 4516 — **REPRODUCIRANO**. Dukotah R44-P2 već je testirao tu tablicu kao raspored ključa (670.120 dekodiranja) — negativno.
+
+## 14. E17 — tri ograničenja za navigacijske hipoteze
+
+**(1) Čista transpozicija je matematički isključena — POTVRĐENO.** IoC i učestalost runa ne ovise o redoslijedu čitanja. LP2: IoC = **0,03448** (= 1/29); runski engleski: **0,0610**. Nijedan redoslijed čitanja (gematrijski skokovi, Fibonacci po 2D rasporedu, spirale, kružna struktura) ni redoslijed + monoalfabetska supstitucija ne mogu iz LP2 dati engleski tekst. Svaka stranica je također ravna (najveći IoC 0,0379; null max 0,0389). **Navigacija može biti najviše jedan sloj iznad polialfabetske šifre.**
+
+**(2) Generator je radio u vidljivom redoslijedu — POTVRĐENO.** Potiskivanje dvojki ovisi o redoslijedu, pa ga mjerim preko svake vrste granice:
+
+| prijelaz | dvojke | stopa | p (< 1/29) |
+|---|---|---|---|
+| unutar riječi | 60/9.640 | 0,62 % | 2·10⁻⁷⁷ |
+| preko granice riječi | 21/2.585 | 0,81 % | 2·10⁻¹⁸ |
+| **preko prijeloma retka** | 4/539 | **0,74 %** | **4·10⁻⁵** |
+| preko kraja rečenice | 1/137 | 0,73 % | 0,05 |
+| preko granice stranice | 0/54 | 0 % | 0,15 (očekivano 1,9) |
+
+Proces koji je odlučivao o svakoj runi „vidio" je svoju lijevu susjednu runu u vidljivom rasporedu, i to preko prijeloma retka (a vjerojatno i stranice). **Navigacija primijenjena na ciphertext nakon šifriranja time je isključena** — ona bi vratila dvojke na ≈ 3,45 %. Ostaju samo dvije mogućnosti: (a) redoslijed je primijenjen na otvoreni tekst prije šifriranja; (b) navigacija određuje ključ ili operaciju, a ne položaj rune.
+
+**(3) Mogućnost (a): screen neovisan o redoslijedu — ODBAČENO U TESTIRANOM MODELU.** Ako je otvoreni tekst premješten prije šifriranja, ispravan ključ i dalje daje engleski IoC ≈ 0,061, ma kakav bio redoslijed. Kontrola: nasumično premješten riješeni tekst, φ-šifriran → dekodiran **0,0614** ✔.
+Screen 13.200 konfiguracija bez interruptera (φ i p kontinuirano, pomaci 0–2999; φ i p s resetom po stranici, 0–299; ±): najbolji IoC **0,03459** — jednak family-wise nullu (0,03458 ± 0,00001), daleko od 0,061.
+*Ograničenje:* s F-interrupterima kontinuirani ključ se desinkronizira i IoC se izgubi (kontrola: 0,0344), pa je ovaj test odlučujući samo za ključeve bez interruptera.
+
+**(4) Mogućnost (b): ključ s gematrijskim pokazivačem („brojevi su smjer" za ključ) — ODBAČENO U TESTIRANOM MODELU.**
+Model: kᵢ = T[ptrᵢ] mod 29, T ∈ {pₙ, pₙ − 1}; ptr se pomiče za gematrijsku vrijednost prethodne rune (prosta vrijednost ili indeks + 1), pri čemu je pokretač prethodna runa ciphertexta ili otvorenog teksta; varijanta **„ᚠ okreće smjer"**; ±. Početne pozicije 0–399 te 463, 464, 1033, 3301.
+- Kontrola: riješeni tekst šifriran ovim pravilom → dekodirano **100 %**, IoC 0,0614 ✔.
+- LP2: 12.928 konfiguracija; najbolji IoC **0,03456** (null 0,03448 ± 0,00002 → z ≈ 4, očekivano za ovaj broj testova); LM −7,55 naspram šuma −7,52 ± 0,05.
+- **Usputno važno:** ovakva šifra sama daje 3,4–3,9 % dvojki, pa *ne objašnjava* potiskivanje dvojki u LP2. To vrijedi za svaki gematrijski ili pokazivački generator bez eksplicitnog filtra.
+
+**Zaključak ciklusa.** Ideja „Liber Primus kao labirint" preživljava samo u obliku u kojem navigacija bira ključ ili operaciju (dinamički algoritam), a ne položaj rune. To je ujedno jedini oblik spojiv s potiskivanjem dvojki preko redaka: algoritam koji bira runu mora znati prethodnu vidljivu runu.
+
+# CIKLUS 6 — „filozofski sadržaj određuje operaciju"
+
+## 15. E18 — dinamički izbor operacije
+
+**(a) Jedini oblik izmjene operacija koji objašnjava manjak dvojki je „fallback": operacija se mijenja samo kad bi nastala dvojka.** Preusmjereni događaji (≈ 445 − 86 = 359) ostavljaju otisak u raspodjeli Δ = Cᵢ − Cᵢ₋₁, ovisno o zamjenskoj operaciji. Test ne ovisi o ključu (χ², df 27; opaženo naspram uniformnog χ² = 42,1):
+
+| zamjenska operacija | χ² | ocjena |
+|---|---|---|
+| novi slučajni znak (redraw) | 42,1 | spojivo |
+| dvostruki ključ (C = P + 2k) | 40,9 | spojivo |
+| Beaufort (Δ = −2P) | 46,2 | blago nepovoljno |
+| Atbash + ključ (Δ = 28 − 2P) | 47,1 | blago nepovoljno |
+| otvoreni tekst + 1 | 49,7 | nepovoljno |
+| sljedeći φ element | 64,8 | **ODBAČENO** (p = 6·10⁻⁵) |
+| konstantni pomak +1 / +2 / +3 | 203 / 159 / 222 | **ODBAČENO** (p < 10⁻²⁰) |
+
+**Zaključak:** zamjenska operacija mora izgledati kao svježi ključ — ne smije nositi otisak otvorenog teksta ni fiksnog pomaka. To odgovara Dukotahovu redraw modelu.
+
+**(b) Izbor operacije prema prethodnoj vidljivoj runi (ne samo kod dvojki) — ODBAČENO U TESTIRANOM MODELU.** Operacije V (C − k), B (k − C), AV (28 − (C − k)); skupovi {V,B}, {V,AV}, {V,B,AV}; selektori: indeks mod 2/3, prosta vrijednost mod 3/4, „ᚠ prebacuje"; ključ φ ili p kontinuirano (pomaci 0–999); pokretač ciphertext, a za pomake 0–59 i otvoreni tekst. Kontrola: 100 % ✔. LP2: **31.800 konfiguracija**, najbolji IoC 0,03458 (null 0,03448 ± 0,00002; family-wise maksimum ≈ 0,03458) — šum. Takve šifre same daju 3,3–3,5 % dvojki, pa ni one ne objašnjavaju LP2.
+
+**(c) Važna posljedica za sve ranije screenove.** Fallback (bilo koje vrste) mijenja samo ≈ 3,3 % pozicija. Kontrola: s ispravnim ključem obični Vigenère dekoder i dalje daje **96,8 %** točnih runa (IoC 0,060). Zato **E11, E13 i E17 vrijede i ako LP2 koristi fallback/redraw mehanizam** — postojanje mehanizma protiv dvojki ne skriva ispravan ključ.
+Deterministički fallback primijenjen uvijek daje premalo dvojki (0,02–0,12 % naspram opaženih 0,67 %). Opaženih 86 zahtijeva da ≈ 19 % potencijalnih dvojki „preživi".
+
+**(d) Preživjele dvojke ravnomjerno su raspoređene po runama** (χ² p = 0,54; najviše 7 za AE, nijedna za B — u skladu sa slučajem). Nema pravila izuzeća za određene rune; preživljavanje izgleda slučajno (vjerojatnosno ili ovisno o ključu), a ne vezano uz vrijednost rune.
+
+**Zaključak ciklusa.** „Operacija ovisna o sadržaju" preživljava samo kao fallback koji djeluje kao svježi ključ i koji ne uhvati ≈ 19 % dvojki. To je najkonkretniji opis mehanizma koji podaci dopuštaju: šifrant je gledao prethodnu vidljivu runu (E17) i u ≈ 81 % slučajeva, kad bi nastala dvojka, uzeo novi, ključu nalik znak. Ključna obitelj time ostaje nepoznata, ali sve dosadašnje negativne provjere ostaju valjane.
+
+# CIKLUS 7 — odakle ≈ 19 % preživjelih dvojki i što je zapravo T7
+
+## 16. E19 — struktura 86 preživjelih dvojki
+
+**(1) T7 je stvaran, ali u Pearsonovom obliku ga uglavnom nose tri velika razmaka — REPRODUCIRANO S OGRANIČENJEM.**
+| mjera | opaženo | bez 3 najveća razmaka (zamijenjena medijanom) | M0 p |
+|---|---|---|---|
+| Pearson r₁ | +0,380 | **+0,087** | < 0,001 |
+| Spearman (rangovi) | +0,268 | +0,164 (perm. p = 0,047) | 0,006 |
+| Kendall | +0,188 | — | — |
+
+Najveći razmaci dolaze u nizovima: **400 → 712 → 537** (stranice 11 → 18) i **553 → 390** (stranice 4 → 8); treći je 662 (str. 36 → 39). Pearsonova vrijednost +0,38 uglavnom dolazi od tih „pustinja dvojki"; rangovna verzija pokazuje skromniji, ali i dalje značajan učinak redoslijeda (Spearman p ≈ 0,006). Autokorelacija razmaka na lagovima 2–4 je ≈ 0 ili negativna (+0,02 / −0,14 / −0,13).
+
+**(2) „Pustinja" (najveći zbroj 3 uzastopna razmaka = 1.649 runa s 2 unutarnje dvojke umjesto ≈ 11):** scan test protiv M0 p = **0,06** — na granici, sama po sebi nije značajna.
+
+**(3) Kratki razmaci:** nijedne dvije dvojke nisu bliže od 6 runa (M0 očekuje 2,8 razmaka ≤ 5; p = 0,065). Slab nagovještaj „refraktornog razdoblja" nakon dvojke — **NEPOTVRĐENO**.
+
+**(4) Periodičnost položaja dvojki** (globalna pozicija i pozicija u stranici mod L, L = 2–60, 118 testova): najmanji p = 0,0007 (L = 30, u stranici) — iznad Bonferroni praga 0,00042 → **nema periodičnosti**. Preživljavanje ne ovisi o fazi periodičnog ključa duljine ≤ 60.
+
+**(5) Homogenost po unaprijed definiranim cjelinama iz transkripcije** (granice nisu birane prema dvojkama):
+- `$`-sekcije (8): stope 0,55 / 0,53 / 0,52 / 0,53 / 1,08 / 0,91 / 0,72 / 0,64 %; χ² = 5,6, MC p = **0,69**.
+- `&`-segmenti (17): MC p = **0,85**.
+- Stranice: χ² = 58,5, df 54 — homogeno.
+→ Nema dokaza da sekcije ili poglavlja imaju različite parametre filtra. Prve četiri sekcije imaju nešto nižu stopu od zadnje četiri (0,53 % naspram 0,77 %, z ≈ 1,7, post hoc) — **POTENCIJALNO ZANIMLJIVO, NEPOTVRĐENO**.
+*Napomena protiv numerologije:* zadnja sekcija ima točno 3.301 prijelaz unutar stranica — to je artefakt moje konvencije brojanja (isključeni prijelazi preko stranica), ne trag.
+
+**Zaključak.** Preživljavanje ≈ 19 % dvojki izgleda bez memorije i bez strukture na testiranim razinama: ne ovisi o runi (E18d), periodičnoj fazi ≤ 60, stranici ni sekciji. Najbolji opis ostaje vjerojatnosni redraw (q ≈ 0,81) ili uvjet ovisan o nepoznatom, neperiodičnom ključu. **T7** treba čitati prvenstveno kao posljedicu dvaju dugih područja s vrlo malo dvojki (str. 4–8 i 11–18) uz blagi dodatni učinak redoslijeda; preporuka je ubuduće prijavljivati i rangovnu (Spearman) verziju.
+
+# CIKLUS 8
+
+## 17. E20 — jesu li „pustinjske" stranice drukčije? — ODBAČENO (nema razlike)
+
+Stranice seg 4–8 i 11–18 (odabrane prema dvojkama, dakle post hoc) uspoređene s ostatkom po statistikama koje **nisu** korištene za odabir. Null: blok-permutacija (dva slučajna nepreklapajuća bloka od 5 i 8 susjednih stranica), 1.000 rep.
+
+| statistika | razlika | p |
+|---|---|---|
+| dvojke (kontrola odabira) | −0,45 pp | 0,02 (očekivano, jer su tako odabrane) |
+| Δ(1..28) raspodjela | χ² 31,3 | 0,75 |
+| učestalost runa | χ² 37,0 | 0,07 |
+| lag-5 unutar riječi | +0,2 pp | 0,84 |
+| lag-2..4 unutar riječi | +0,5 pp | 0,81–0,86 |
+| srednja duljina riječi / udio dvorunskih | −0,06 / −0,7 pp | 0,57–0,59 |
+| točke na 100 runa | +0,31 | 0,16 |
+
+Ništa ne preživljava korekciju (7 testova). Pustinje **nisu** dio drukčije šifrirane cjeline — osim niže stope dvojki ne razlikuju se ni po čemu mjerljivom. To podupire tumačenje iz E19: T7 je uglavnom slučajna varijacija preživljavanja dvojki uz blag učinak redoslijeda.
+
+**Stranice s crvenim inicijalom** (drop-cap; Dukotah R22-D: originalne str. 0, 3, 6, 7, 8, 15, 23, 27, 33, 39, 40, 53, 54 → seg 0, 3, 6, 7, 8, 15, 23, 27, 33, 39, 40, 52, 53; skup unaprijed definiran slikom) naspram ostalih: jedina razlika je **lag-5 unutar riječi niži za 2,8 pp** (p = 0,014; nakon korekcije za 7 testova ≈ 0,10). Lag-5 višak (E12) mogao bi biti smješten izvan stranica s inicijalom — **POTENCIJALNO ZANIMLJIVO, NEPOTVRĐENO**.
+
+## 18. E16 — potpis spajanja kratkih riječi (MERGE2) — NEODLUČENO (test nema snage)
+
+U riječima duljine 5–9 uspoređeni su parovi (i, i + k) koji prelaze položaj 2 (gdje bi bila skrivena granica) s ostalim parovima: lag 2: 3,33 % / 3,30 %; lag 3: 3,58 / 3,21 %; lag 4: 3,77 / 4,72 %; zajedno z = +0,14 — nema razlike. Ipak, očekivani učinak uz μ ≈ 0,3 je samo ≈ 0,1–0,2 pp, jer je i sama razlika unutar − preko granica riječi mala (≈ 0,5 pp). Test ne može razlikovati MERGE2 od DROP-a. Manjak dvorunskih riječi (E15) ostaje činjenica s nepoznatim uzrokom.
+
+## 19. Stanje nakon 8 ciklusa
+
+Statistički putovi koji ne zahtijevaju ključ sve su bliže iscrpljenju: svaka nova podjela podataka daje rezultate na razini p ≈ 0,01–0,1 koji ne prežive korekciju. Najvrjedniji rezultati projekta su:
+1. **E9** — prosti zbrojevi rečenica u riješenom tekstu (≈ 8,7σ) i iz toga izveden validator (E11/E13b) neovisan o engleskom LM-u.
+2. **E17** — potiskivanje dvojki vrijedi preko prijeloma retka: generator je radio u vidljivom redoslijedu; navigacija nad ciphertextom isključena.
+3. **E18c** — fallback mijenja samo ≈ 3 % pozicija, pa su raniji screenovi ključeva robusni.
+4. **E15** — snažan manjak dvorunskih riječi u LP2.
+5. **E19** — T7 je u Pearsonovom obliku osjetljiv na outliere; preporučena rangovna verzija.
+6. **E8, E14, E17c, E18b** — preciznim modelima i kontrolama odbačene cijele klase (per-word ključevi i bijekcije, running key, gematrijski pokazivači, izbor operacije prema prethodnoj runi).
+
+**Prijedlog daljnjeg rada:**
+- **A. Doprinos zajednici:** sažeti E9/E11, E17, E18c, E15 i E19 u GitHub issue ili PR za Dukotah projekt (izazovi C14–C16), kako bi ih drugi neovisno provjerili.
+- **B. Nove ključne obitelji uz E13b validator:** LP1 tekst kao running key s ispravnim F-tretmanom; ključevi izvedeni iz brojeva u LP1/LP2 (magični kvadrati, 3301/1033, tablica sa str. 15) kroz prime-sentence kriterij.
+- **C. Pregled `open-liber-primus` i Carceyjeva C11 dekodera.**
+
+# CIKLUS 9 — smjer B: novi izvori ključa kroz E13b
+
+## 20. E21 — LP1 tekst, kvadrat SOME WISDOM, tablica sa str. 15, 3301/1033 — ODBAČENO U TESTIRANOM MODELU
+
+**Instrument:** E13b — F-odluke donosi engleski quadgram beam (širina 8); kriteriji su udio prostih rečenica (neovisan) i LM. Null (300 slučajnih ključeva, E13c): prime 0,132 ± 0,025, LM −8,873 ± 0,027 (max −8,804).
+**Kontrola:** riješeni tekst šifriran LP1 ciphertextom kao running keyem s interrupterima → dekodirano **100 %**, LM −4,66 ✔.
+**Validacija podataka:** kvadrat SOME WISDOM pretvoren u gematrijske vrijednosti ima sve retke i stupce = **1033** ✔ (potvrđuje transkripciju i gematriju).
+
+Unaprijed popisani ključevi (ciklički, P = C ∓ K):
+| obitelj | konf. | max prime (z) | max LM |
+|---|---|---|---|
+| K1 LP1 otvoreni tekst (2.799 runa), svi pomaci | 5.598 | 0,229 (+3,8) | −8,790 |
+| K3 LP1 otvoreni tekst → prosta vrijednost mod 29 | 5.598 | 0,229 (+3,8) | −8,807 |
+| K2 LP1 ciphertext (2.614 runa), svi pomaci | 5.228 | 0,211 (+3,1) | −8,791 |
+| K4 kvadrat SOME WISDOM (red / stupac), 25 rotacija | 100 | 0,166 | −8,815 |
+| K5 tablica str. 15 (spiralno / po redovima), 16 rotacija | 64 | 0,160 | −8,828 |
+| K6 znamenke 3301 / 1033 | 16 | 0,149 | −8,927 |
+
+Ukupno **16.604 konfiguracije**; najbolji rezultati odgovaraju očekivanom maksimumu nulla (Bonferroni p ≈ 1). Ispravan ključ dao bi prime ≈ 0,44 i LM ≈ −4,7.
+**Ograničenja.** Running key je samo ciklički i kontinuiran (bez reseta po stranici); LP1 otvoreni tekst nije potpun (nedostaju INTUS i dijelovi koji nisu u relikd `solved_*`). Running key s LP1 tekstom Dukotah je već ispitao (R11/R37); E21 dodaje drugi, neovisan kriterij. U glavnoj datoteci `e21` po defaultu uzima svaki 50. pomak; `--full` ponavlja sve (≈ 18 min).
+
+## 21. Sljedeći koraci (nakon ciklusa 9)
+
+1. **Doprinos zajednici (A):** pripremiti tekst GitHub issuea za Dukotah projekt s E9/E11/E13b, E17, E18c, E15 i E19 i uputom za reprodukciju.
+2. **Varijante E21:** running key s resetom po stranici / po `$`-sekciji; poravnanje LP1 sekcija sa LP2 sekcijama (prva LP1 sekcija → prva LP2 sekcija…).
+3. **Pregled `open-liber-primus` i C11 dekodera (C).**
+
+# CIKLUS 10 — varijante E21, usporedba, pregled GitHuba
+
+## 22. E22 — reset ključa po jedinici i poravnanje sekcija — ODBAČENO U TESTIRANOM MODELU
+
+Isti instrument kao E21 (F-odluke engleskim beamom; kriteriji: prosti zbrojevi rečenica + LM). Jedinice LP2: 55 stranica; 8 `$`-sekcija (početci na runama 0, 729, 1874, 3612, 5506, 6527, 7960, 9640). LP1 sekcije: WARNING 184, WELCOME 515, WISDOM 157, KOAN 780, LOSS OF DIVINITY 755, KOAN 2 (jpg107-167) 319, AN INSTRUCTION 89 runa.
+- **V1 reset po stranici:** ključ = LP1 otvoreni tekst / prosta vrijednost / LP1 ciphertext, isti pomak o na svakoj stranici, svi pomaci, ±.
+- **V2 reset po `$`-sekciji:** isto, ključ kreće ispočetka na početku svake sekcije.
+- **V3 poravnanje:** LP2 sekcija k ↔ LP1 sekcija k (ciklički unutar sekcije; osma LP2 sekcija → prva LP1), izravan i obrnut redoslijed, pomaci 0–149, ±.
+
+**Kontrole** (riješeni tekst šifriran svakom varijantom s interrupterima): reset po stranici **99,9 %**, po sekciji **100 %**, poravnanje **100 %** ✔.
+
+**Usporedba svih varijanti** (puni run: 34.048 konfiguracija; null = slučajni ključevi s istom strukturom jedinica, 100 + 100):
+
+| varijanta | konf. | max prime (z) | max LM (z) |
+|---|---|---|---|
+| E21 kontinuirano (LP1 otv./prosta/cipher) | 16.424 | 0,229 (+3,8) | −8,790 (+3,1)* |
+| V1 reset po stranici (3 obitelji) | 16.424 | 0,229 (+4,1) | −7,246 (+3,9) |
+| V2 reset po sekciji (3 obitelji) | 16.424 | 0,234 (+4,0) | −7,231 (+3,6) |
+| V3 poravnanje sekcija (2 obitelji × 2 smjera) | 1.200 | 0,223 (+3,6) | −7,261 (+2,6) |
+| null (slučajni ključ) | — | 0,128 ± 0,025 (max 0,200) | −7,35 ± 0,03 (max −7,27) |
+| **ispravan ključ (kontrola)** | — | **≈ 0,44** | **≈ −4,4** |
+
+\* E21 koristi LM beama (druga skala; null −8,87 ± 0,03, ispravno ≈ −4,7).
+
+**Zaključak usporedbe.** Nijedna varijanta se ne izdvaja; svi maksimumi (z ≈ 3,6–4,1) odgovaraju očekivanom maksimumu nulla za 1.200–16.000 testova (Bonferroni p ≈ 1). Ispravan ključ dao bi z ≈ +12 po oba kriterija. **LP1 tekst nije ključ za LP2 ni kontinuirano, ni s resetom po stranici ili sekciji, ni poravnat po sekcijama** — u granicama: Vigenère/Beaufort-tip (P = C ∓ K), ključ se troši rune po runu, ᚠ-interrupteri, nepotpun LP1 tekst (bez INTUS).
+
+## 23. E23 — tokovi prostih brojeva i φ ostavljaju otisak u Δ — novi argument protiv njih — ODBAČENO U TESTIRANOM MODELU
+
+**Ideja.** Za ključ kᵢ = pₙ ili pₙ − 1 vrijedi Δ = Cᵢ − Cᵢ₋₁ = ΔP ± (razmak između uzastopnih prostih brojeva). Razmaci su parni i mali (najčešći ostatak mod 29 je 6), pa ključ ne „razmaže" engleske razlike ΔP i Δ postaje neravnomjeran. LP2 ima ravnomjeran Δ (χ² = 41,4 za Δ = 1..28).
+**Simulacija** (riješeni engleski tekst, duljina LP2, φ tok, ±, sa i bez collision-retry pravila q = 0,8075):
+
+| početak toka | bez retry | s retry |
+|---|---|---|
+| p ≈ 2 | 122 ± 15 | 82–98 ± 16 |
+| p ≈ 7.927 | 118 ± 17 | 92 ± 17 |
+| p ≈ 104.743 | 106 ± 18 | 76–83 ± 9–12 |
+| p ≈ 1,3·10⁶ | 87 ± 13 | 70 ± 10 |
+| p ≈ 2,0·10⁶ | 83 ± 13 | 63–81 ± 15–21 |
+| kontrola: slučajni ključ + retry | — | 26–29 ± 7–9 |
+| **LP2** | | **41,4** |
+
+U ≈ 290 simulacija tokova pₙ / pₙ − 1 **nijedna** nije bila ravna kao LP2 (najmanje 50,3). Slučajni ključ s retry pravilom daje 26–29.
+**Važno za open-liber-primus:** njihova „najbolje pristajuća ideja" (#25: collision-retry + tokovi prostih brojeva/φ) prolazi njihove testove broja dvojki i IoC-a, ali **ne prolazi Δ-test**. Za tokove koji počinju ispod p ≈ 2·10⁶ s engleskim otvorenim tekstom, prost/φ tok nije ključ LP2. Ovaj argument ne ovisi o F-interrupterima ni o dekoderu, nego samo o raspodjeli razmaka prostih brojeva.
+**Ograničenja.** Otvoreni tekst pretpostavljen engleski (Runeglish); tokovi s vrlo velikim početkom (> 2·10⁶) imaju širu raspodjelu razmaka i blaži otisak; nije testirano za nekonsekutivne tokove (npr. svaki n-ti prosti broj).
+
+## 24. Pregled GitHuba i weba (2026-12-05)
+
+Nijedna nova dešifrirana stranica nije objavljena.
+- **Dukotah/cicada3301:** nema novih commitova nakon 2026-12-01.
+- **open-liber-primus** (v2.0, 2026-12-01): 84 „class testa" koji isključuju cijele klase šifri; glavni otvoreni trag je manjak dvojki, a najbolja hipoteza collision-retry pravilo (kod nas E18 i E23). Imaju otvoren zadatak „Doublet rate by boundary type" (prijedlog #303) — to je upravo naš **E17** (dvojke preko prijeloma retka, stranice, rečenice).
+- **Pastebin, 12. 11. 2026** („Fable 5.2", AI): već navodi **15,5 % dvorunskih riječi naspram 24,1 %** i rjeđe točke u neriješenom dijelu — naš **E15 nije nov**, nego neovisna reprodukcija.
+- **ozkilim/liber-primus** (swarm, 29. 11.): ideje „osnovni ključevi" i „podrijetlo manjka dvojki" označene kao mrtve.
+- **2retooz… 27 × 27** (zadnja izmjena 22. 11.): i dalje tvrdnja o čitanju str. 0–2 putanjom kroz 27 × 27; bez neovisne potvrde (prompt §8B).
+- **fabmas787/trithemius** (2. 12.): alati (C99 engine, solveri), bez tvrdnje o rješenju.
+- GitHub API za tuđe repozitorije nije dostupan iz ove sesije; repozitoriji su pregledani kloniranjem.
+
+## 25. Sljedeći koraci (nakon ciklusa 10)
+
+1. **E23b:** proširiti Δ-test na druge „matematičke" tokove (Fibonacci mod 29, svaki n-ti prosti, φ(n), π(n), znamenke) — brz, o ključu neovisan filtar koji kaže koje obitelji uopće mogu dati ravan Δ.
+2. **E9 + E23 kao par filtara:** kandidat ključ mora dati ravan Δ (E23) i prosti potpis rečenica (E9/E13b).
+3. Pregledati `open-liber-primus` class testove i usporediti s našim isključenjima.
+
+# CIKLUS 11 — Δ-filtar za matematičke nizove i screen preživjelih
+
+## 26. E23b — koje obitelji ključeva uopće mogu dati ravan Δ? — POTVRĐENO (analitički filtar)
+
+**Metoda.** Ako je ključ aditivan (P = C ∓ K), vrijedi Δ = ΔP ± Δk, gdje je Δk razlika susjednih elemenata ključa. Raspodjela Δ je konvolucija engleske raspodjele ΔP (runski W&P) i raspodjele Δk. Očekivani χ²(Δ = 1..28) ≈ 27 + λ, λ = T · 28 · Σ (q_d − 1/28)², T = 12.815. Analitika je validirana simulacijom: φ prostih analitički 105, simulirano 125 ± 18 (analitika je konzervativna); Fibonacci 146 / 154 ± 10; slučajni ključ 27 / 25 ± 6. **LP2: 41,4.**
+
+| obitelj ključa | očekivani χ² | ocjena |
+|---|---|---|
+| n², trokutni, σ(n), φ(n), pₙ², 2ⁿ, slučajni | 27–29 | spojivo |
+| running key LP1 / engleski, svaki 5. i 7. prosti | 32–35 | spojivo |
+| znamenke e i π (baza 10), svaki 3. prosti, d(n) | 41–52 | spojivo |
+| svaki 2. prosti, razmaci prostih, pₙ od p ≈ 10⁶ | 60–80 | granično |
+| **pₙ, pₙ − 1 (φ prostih), Fibonacci, Lucas, 3301ⁿ, π(n), n** | **105–1.517** | **ODBAČENO** |
+
+**Zaključak.** Bez ikakvog dekodiranja isključene su kao aditivni ključ LP2 (uz engleski otvoreni tekst) upravo obitelji koje se u zajednici najčešće testiraju: **uzastopni prosti brojevi i φ prostih (metoda stranice AN END), Fibonacci, Lucas, progresivni Cezar, potencije 3301, π(n)**. Vrijedi i uz collision-retry pravilo (E23). Filtar ne ovisi o F-interrupterima, dekoderu ni početnom pomaku, osim kod prostih brojeva vrlo velikog početka.
+**Ograničenje.** Pretpostavlja aditivnu šifru (Vigenère/Beaufort) i engleski Runeglish; ne vrijedi za nelinearne operacije ni za ključ koji se ne troši jednoliko.
+
+## 27. E24 — screen obitelji koje prolaze filtar — ODBAČENO U TESTIRANOM MODELU
+
+E13b instrument (F-odluke engleskim beamom; prosti zbrojevi rečenica + LM), 12 obitelji (φ(n), σ(n), d(n), n², trokutni, pₙ², svaki 3./5./7. prosti, 2ⁿ, znamenke π i e), početni pomaci 0–499 (2ⁿ: svih 28), ±: **11.056 konfiguracija**.
+- Najbolji prime-rate: 0,223 (svaki 7. prosti, z = +3,6); najbolji LM: −8,769 (d(n), z = +3,9). Bonferroni p ≈ 1 / 0,67.
+- Ispravan ključ: ≈ 0,44 / ≈ −4,7. → **Nijedna obitelj nije ključ** (aditivno, kontinuirano, uz ᚠ-interruptere).
+
+## 28. Stanje i sljedeći koraci (nakon ciklusa 11)
+
+Kombinacija E23b (filtar bez dekodiranja) i E24 (dekodiranje preživjelih) zatvara „jednostavne matematičke nizove kao aditivni ključ" za cijeli LP2. Ono što preostaje u skladu je sa svim mjerenjima:
+- **ključ koji izgleda slučajno** (OTP, hash ili PRNG izlaz, ključni tekst nepoznat), uz collision-retry pravilo (E18, E19) — u skladu s ravnim Δ, IoC-om i 0,67 % dvojki;
+- **neaditivne ili višeslojne operacije**, na koje Δ-filtar ne primjenjuje.
+
+Sljedeći koraci:
+1. **E25 — 512-bitni hash i AN END:** provjeriti hipotezu da je ključ LP2 izveden iz kriptografske hash funkcije (npr. iterirani SHA-512/whirlpool niz bajtova mod 29) — testirati poznate sjemenke (naslovi, 3301, 1033, „DIVINITY", LP1 tekst) kroz Δ-filtar i E13b.
+2. Pregled class testova open-liber-primusa i dopuna naših isključenja u njihovom formatu (lokalno, bez objave).
+
+# CIKLUS 12 — ključ iz hash funkcija i usporedba s open-liber-primusom
+
+## 29. E25 — ključ izveden iz kriptografske hash funkcije — ODBAČENO U TESTIRANOM MODELU
+
+**Model.** Ključni tok = bajtovi hash funkcije pretvoreni u 0–28:
+- **Sjemenke (31, unaprijed popisane):** 3301, 1033, DIVINITY, CIRCUMFERENCE, FIRFUMFERENFE, INTUS, LIBER PRIMUS, PARABLE, AN END, INSTAR, EMERGENCE, KOAN, naslovi LP1, CICADA(3301), PRIMES, TOTIENT, TRUTH, SELF, PILGRIM, SHED, MOBIUS, DEEP WEB, WISDOM, ENLIGHTENMENT te **512-bitni hash sa stranice AN END** (`36367763ab73…c2a8b4`, provjeren u scream314 i relikd transkripciji).
+- **Kodiranje:** velika slova, mala slova, runski UTF-8 (pretvorba po pravilu E10), za hash i 64 sirova bajta.
+- **Funkcije:** SHA-512, SHA-256, SHA-1, MD5, SHA3-512, BLAKE2b. *Whirlpool nije dostupan u ovom okruženju.*
+- **Načini:** CTR = H(sjemenka ‖ i), CHAIN = H(H(…)).
+- **Preslikavanje bajtova:** b mod 29; odbacivanje b ≥ 232 (nepristrano); heksa-znamenke 0–15.
+- **Smjer:** P = C ∓ K.
+
+**Kontrola:** riješeni tekst šifriran ključem DIVINITY/SHA-512/CTR/odbacivanje, s interrupterima → dekodirano **100 %**, LM −4,66 ✔. Takva šifra ima ravan Δ (χ² 21,5), dakle hash ključevi prolaze E23 filtar i moraju se dekodirati.
+
+**Rezultat.** **6.552 konfiguracije.** Raspodjela rezultata identična je nullu: prime 0,131 ± 0,025 (null 0,132 ± 0,025), LM −8,872 ± 0,027 (null −8,873 ± 0,027). Najbolji prime 0,234 (z = +4,0, Bonferroni p ≈ 0,18); najbolji LM −8,781 (z = +3,4, Bonferroni p ≈ 1). Nijedna sjemenka ni funkcija nije ključ.
+**Ograničenja.** Prostor mogućih sjemenki je neograničen; testiran je samo popis tematskih riječi. Nisu testirani HMAC, KDF-ovi ni Whirlpool (algoritam „deep web" hasha u Cicadinim materijalima nije potvrđen). Pretpostavlja se aditivna šifra i trošenje ključa rune po runu.
+
+## 30. Usporedba s open-liber-primus class testovima (lokalno, bez objave)
+
+Pregledana su njihova **162 class testa** (v2.0, 2026-12-01). Statistike koje koriste: **doublets** (62), **periodic_ioc** (60), **ioc** (32), **lag_z** (8). Ishod: 110 isključeno, 52 neisključeno. Testirane klase: ponavljajući ključ (Vigenère, Quagmire, sa i bez F-pravila), autokey (otvoreni tekst / ciphertext, lag 1–20), difference/chain šifre, linearne rekurencije, tokovi prostih brojeva i φ (sa i bez collision-retry pravila), Gronsfeld/Gromark.
+
+| naš rezultat | imaju li ga? | odnos |
+|---|---|---|
+| E23/E23b Δ-filtar (prosti, φ, Fibonacci, Lucas, 3301ⁿ, π(n)… isključeni po raspodjeli Δ) | **ne** (nema Δ statistike) | njihova klasa „tokovi + collision retry" je kod njih *neisključena* (doublets p = 0,32; IoC prolazi); **naš Δ-test je isključuje** za početak ispod p ≈ 2·10⁶ |
+| E9/E11/E13b prosti zbrojevi rečenica kao validator | ne | nov, o LM-u neovisan kriterij |
+| E17 dvojke preko prijeloma retka/stranice | otvoren zadatak (prijedlog #303) | mi imamo rezultat: 4/539 (0,74 %), p = 4·10⁻⁵ |
+| E18c fallback mijenja ≈ 3 % pozicija → screenovi robusni | ne | dopuna njihovoj collision hipotezi |
+| E19 T7 osjetljiv na outliere (Pearson 0,38 → 0,09) | ne (T7 je Dukotahov) | — |
+| E15 manjak dvorunskih riječi | Pastebin 12. 11. (nije njihov) | neovisna reprodukcija |
+| E8/E14a per-word ključ i bijekcija | djelomično (periodic_ioc s resetom) | naši testovi oblika D_k pokrivaju i neperiodične per-word bijekcije |
+| E25 hash ključevi | ne vidim class test | nov negativan rezultat |
+
+## 31. Stanje nakon 12 ciklusa (djelomično zastarjelo — vidi §36)
+
+**Isključeno (aditivni ključ, engleski otvoreni tekst):** sve testirane matematičke obitelji (E11, E13, E17, E23b, E24), LP1 tekst u svim poravnanjima (E21, E22), brojevi iz LP1/LP2 (E21), gematrijski pokazivači (E17c), izbor operacije po prethodnoj runi (E18b), tematski hash ključevi (E25), čista transpozicija i navigacija nad ciphertextom (E17).
+**Što podaci dopuštaju:** šifrant je radio u vidljivom redoslijedu, s pravilom koje ≈ 81 % potencijalnih dvojki zamjenjuje znakom nalik svježem ključu, i s ključem koji izgleda slučajno (ravan Δ, ravan IoC). Ili je operacija neaditivna, ili je ključ iz izvora koji nije među testiranima (nepoznat tekst, sjemenka, PRNG).
+
+**Mogući sljedeći smjerovi:**
+1. **E26 — neaditivne operacije:** množenje mod 29 (afino s promjenjivim a, jer je 29 prost), potenciranje, permutacija abecede ovisna o ključu — prvo izvesti Δ-otiske tih obitelji (analogno E23b).
+2. **E27 — PRNG-ovi:** Mersenne Twister, LCG-ovi, `rand()` iz glibc i PHP-a sa sjemenkama 3301/1033 i tematskim brojevima (Dukotah je testirao 32-bitne sjemenke za neke PRNG-ove — prvo provjeriti njihov ledger).
+3. **E28 — Whirlpool i HMAC varijante E25**, ako se Whirlpool može instalirati (pip).
+
+# CIKLUS 13 — svi smjerovi (E26–E29) i usporedba
+
+## 32. E26 — učestalost ᚠ: pravilo „F otvorenog teksta = nešifrirani ᚠ" ne vrijedi za LP2 — POTVRĐENO
+
+- U riješenim šifriranim stranicama svaki F otvorenog teksta napisan je kao nešifrirani ᚠ (WELCOME 11 F, KOAN 2: 2, AN END: 1 — beam je pronašao upravo toliko interruptera). Taj F u riješenom tekstu čini **1,57 %** runa.
+- Uz to pravilo LP2 bi imao ≈ 1,57 % + 98,4 %/29 = **4,97 % ᚠ (≈ 643)**. Opaženo: **458 (3,54 %)**, gotovo točno 1/29 (447). **p = 2·10⁻¹⁵.**
+- Isti argument isključuje **množenje mod 29** kao glavnu operaciju (0 je fiksna točka: F → ᚠ uvijek), kao i svaku operaciju u kojoj F otvorenog teksta ostaje ᚠ.
+- **Posljedica:** LP2 (u cjelini) ne koristi konvenciju F-interruptera iz LP1, ili njegov otvoreni tekst gotovo nema slova F. U oba slučaja ispravno dekodiranje ne treba F-interruptere — to opravdava retry-dekoder bez njih (§33).
+
+**Novi trag (POTENCIJALNO ZANIMLJIVO).** Udio ᚠ po `$`-sekcijama: 4,66 / 2,27 / 3,86 / 3,75 / 3,62 / 3,63 / 2,38 / 3,95 %. ᚠ je **najheterogenija runa od svih 29** (χ² = 16,6, df 7, p = 0,02; ostale rune medijan 5,0, max 12,3). Sekcija 0 (str. 0–2, 729 = 27² runa) ima višak (34 naspram 25; p = 0,05) — spojivo s F-interrupterima samo u toj sekciji; sekcije 1 i 6 imaju manjak (≈ 2,3 %).
+
+## 33. Retry-dekoder — kritična rupa u svim ranijim screenovima
+
+**Problem.** Ako šifrant kod dvojke pomakne ključ na sljedeći element (collision-retry koje troši ključ; open-liber-primus #25), svaki raniji dekoder — i naš E13b — s **pravim** ključem čita samo **3,5–4,4 %** runa, jer se nakon prvog ponavljanja trajno desinkronizira. To znači da su E11, E13, E17c, E21, E22, E24 i E25 bili slijepi za tu klasu šifri.
+**Rješenje.** Beam dekoder bez F-interruptera s opcijama r = 0–3 ponavljanja na svakoj poziciji (opcija r je dopuštena samo ako je konzistentna: enc(p, K[j+t]) = C_{i−1} za sve t < r). Prva verzija (samo r ≤ 1) davala je 3,7–89 % jer dvostruka ponavljanja (~0,1 % pozicija) trajno desinkroniziraju.
+**Kontrola:** 18 neovisnih šifriranja (q = 0,8075, oba smjera, slučajni ključevi): točno **98,8–100 %**, LM −4,66. Tako šifriran tekst ima 0,54–0,70 % dvojki — gotovo točno kao LP2 (0,67 %).
+
+## 34. E27–E29 kroz retry-dekoder — ODBAČENO U TESTIRANOM MODELU
+
+Null (300 slučajnih ključeva kroz retry-dekoder): prime 0,129 ± 0,025 (max 0,211), LM −8,862 ± 0,028 (max −8,785). Ispravan ključ: ≈ 0,44 / ≈ −4,7.
+
+| smjer | što | konf. | max prime | max LM |
+|---|---|---|---|---|
+| **E27 PRNG** | MT19937 (numpy randint, numpy raw32, Python randrange, Python bits32), glibc `rand()` (TYPE_3), MSVC `rand()`, minstd, Java `nextInt(29)`; 330 sjemenki (0–299 i 30 tematskih: 3301, 1033, datumi i Unix vremena objava 2012–2014, prvih 4 bajta AN END hasha…) | 5.280 | 0,223 | −8,770 |
+| **E28 Whirlpool** | 31 sjemenka × kodiranja × CTR/chain × 3 preslikavanja × ± | 1.092 | 0,251* | −8,741* |
+| **E28 HMAC** | HMAC-SHA512/256, ključ × poruka iz 10 tematskih riječi | 720 | 0,223 | −8,768 |
+| **E29 hash (ponovljeni E25)** | 6 funkcija kao u E25 | 6.552 | 0,246* | −8,766 |
+| **E29 matematičke obitelji (ponovljeni E24)** | 12 obitelji, pomaci 0–498 | 5.556 | 0,206 | −8,772 |
+| **E29 LP1 running key (ponovljeni E21)** | otvoreni tekst i ciphertext, pomaci korakom 2 | 5.414 | 0,217 | −8,763 |
+| **ukupno ciklus 13** | | **24.614** | | |
+
+Implementacije su provjerene: glibc `srand(1)` → 1804289383, 846930886, …; MSVC `srand(1)` → 41, 18467, 6334; Java `Random(42).nextInt(10)` → 0, 3, 8, 4, 0; Whirlpool("abc") počinje s 4E2448A4C6F486BB ✔.
+
+\* **Provjera izdvojenih rezultata.** Whirlpool (sjemenka PARABLE, runski UTF-8, chain, heksa) 0,251 i SHA-1 (DEEP WEB, mala slova, chain) 0,246 provjereni su dekodiranjem sa širinom 32: pali su na **0,103** odnosno 0,229 uz LM −8,887 (ispod nulla); tekst je besmislen. Empirijski null (200.000 slučajnih tekstova): P(≥ 0,251) = 1·10⁻⁵ → u ≈ 25.000 testova očekuje se ≈ 0,25 takvih ishoda (P ≈ 0,22 da se pojavi barem jedan). Najbolji LM po Whirlpoolu (−8,741) ima prime 0,137. Pravi ključ bio bi visok po **oba** kriterija. → **slučajnost / fluktuacija beama**.
+
+## 35. Usporedba svih smjerova (stanje nakon ciklusa 13)
+
+| smjer | metoda isključenja | dekoder | ishod |
+|---|---|---|---|
+| uzastopni prosti, φ prostih, Fibonacci, Lucas, 3301ⁿ, π(n), n | Δ-otisak (E23/E23b), neovisan o dekoderu | — | **ODBAČENO** |
+| φ(n), σ(n), d(n), n², trokutni, pₙ², svaki 3./5./7. prosti, 2ⁿ, znamenke π i e | dekodiranje | stari (E24) + **retry (E29)** | ODBAČENO |
+| LP1 tekst kao ključ (kontinuirano, reset po stranici/sekciji, poravnanje) | dekodiranje | stari (E21, E22) + retry (E29, kontinuirano) | ODBAČENO (reset varijante samo starim dekoderom) |
+| hash ključevi SHA-2/SHA-3/SHA-1/MD5/BLAKE2b | dekodiranje | stari (E25) + retry (E29) | ODBAČENO |
+| Whirlpool, HMAC | dekodiranje | retry (E28) | ODBAČENO |
+| PRNG-ovi (MT, glibc, MSVC, minstd, Java) | dekodiranje | retry (E27) | ODBAČENO (330 sjemenki) |
+| množenje mod 29; „F = nešifrirani ᚠ" | učestalost ᚠ (E26) | — | **ODBAČENO** (p = 2·10⁻¹⁵) |
+| afine/permutacijske šifre sa slučajnim parametrima | — | — | **NIJE TESTIRANO** (statistički neodvojive od OTP-a) |
+
+## 36. Stanje i sljedeći koraci (nakon ciklusa 13)
+
+**Najvažnije novo u ciklusu 13:** (1) ᚠ-test pokazuje da LP2 ne koristi F-interruptere kao LP1 (osim možda sekcije 0); (2) nijedan raniji dekoder nije mogao pročitati šifru s collision-retry pravilom koje troši ključ — sada postoji provjereni dekoder (≥ 98,8 %) i glavne obitelji su ponovno testirane njime. Ni s njim nema signala.
+**Sljedeći koraci:**
+1. **E30 — sekcija 0 (str. 0–2) zasebno:** jedina sekcija s viškom ᚠ; dekodirati je sa F-interrupterima i retry modelom zajedno, za sve dosadašnje obitelji ključeva (malo runa → brzo).
+2. **E31 — ponoviti E22 (reset po stranici/sekciji, poravnanje) i E13c (φ/prosti s velikim pomacima) retry-dekoderom.**
+3. Proširiti PRNG sjemenke (npr. 0–10⁵ za brze generatore) uz brzi IoC-prefiltar: s retry-dekoderom, ali širine 4.
+
+# CIKLUS 14 — sekcija 0 zasebno (E30) i reset varijante retry-dekoderom (E31)
+
+## 37. E30 — sekcija 0 (LP2 str. 0–2) s F-interrupterima i collision-retry zajedno — ODBAČENO U TESTIRANOM MODELU
+
+**Zašto:** jedina sekcija s viškom ᚠ (34/729; E26) — ako ijedna sekcija koristi LP1 konvenciju F-interruptera, to je ona.
+**Dekoder:** beam širine 16 s opcijama: obično / ᚠ kao interrupter (izlaz F, ključ stoji) / collision-retry r = 1–3 (ključ se troši).
+**Kontrola:** 6 isječaka riješenog teksta duljine 729 (12–14 F), šifrirani s nešifriranim F i retry pravilom (φ i slučajni ključevi, oba smjera) → točno **99,0–100 %**, LM −4,3 do −4,8 ✔.
+**Kriterij:** LM po runi (samo 9 rečenica, pa je prime-kriterij slab). Null: 600 slučajnih ključeva: −8,561 ± 0,102 (max −8,275).
+
+| obitelj | konf. | max LM (z) |
+|---|---|---|
+| φ prostih, pomaci 0–2999 (ovdje *nisu* isključeni Δ-filtrom, jer je sekcija kratka) | 6.000 | −8,179 (+3,8) |
+| pₙ mod 29, pomaci 0–2999 | 6.000 | −8,230 (+3,2) |
+| 22 matematičke obitelji (uključujući Fibonacci, Lucas, n, π(n)…), pomaci 0–499 | 22.000 | −8,212 (+3,4) |
+| LP1 otvoreni / prosta vrijednost / ciphertext, svi pomaci | 16.424 | −8,189 (+3,6) |
+| 29 tematskih riječi kao Vigenère (uključujući VASUDEVA, ATMAN, BRAHMAN) | 460 | −8,212 (+3,4) |
+| hash ključevi (7 funkcija uključujući Whirlpool) | 7.644 | −8,171 (+3,8) |
+| PRNG (8 generatora × 330 sjemenki) | 5.280 | −8,209 (+3,5) |
+| **ukupno** | **63.808** | **−8,171** (Bonferroni p ≈ 1) |
+
+(U glavnoj datoteci `e30` hash obitelji nisu uključene radi brzine; puni run, uključujući hash, napravljen je zasebnom skriptom.) Ispravan ključ: LM ≈ −4,5. → Nijedna obitelj ne otvara sekciju 0, ni uz LP1 konvenciju F-interruptera ni uz collision-retry.
+
+## 38. E31 — reset po stranici/sekciji i poravnanje retry-dekoderom — ODBAČENO U TESTIRANOM MODELU
+
+Isto kao E22 (§22), ali retry-dekoderom (bez F-interruptera, jer E26 isključuje konvenciju na razini knjige). LP1 otvoreni tekst i ciphertext, pomaci korakom 3; poravnanje sekcija svi pomaci 0–149; ±. **8.420 konfiguracija.**
+Null: 100 + 100 slučajnih ključeva s istom strukturom: prime 0,129 ± 0,024, LM −7,329 ± 0,031 (max −7,249).
+
+| varijanta | max prime (z) | max LM (z) |
+|---|---|---|
+| reset po stranici, LP1 ciphertext | 0,234 (+4,4)* | −7,223 (+3,5) |
+| reset po stranici, LP1 otvoreni | 0,223 (+4,0) | −7,218 (+3,6) |
+| reset po sekciji, LP1 ciphertext | 0,217 (+3,5) | −7,217 (+3,4) |
+| reset po sekciji, LP1 otvoreni | 0,206 (+3,1) | −7,209 (+3,7) |
+| poravnanje sekcija (otvoreni / prosta vrijednost) | 0,200 / 0,183 | −7,246 / −7,244 |
+
+\* Provjera: P(≥ 41/175) pod nullom = 1,2·10⁻⁴ (100.000 simulacija) → u 8.420 testova očekuje se ≈ 1,0 takav ishod; LM te konfiguracije (−7,322) jednak je srednjoj vrijednosti nulla. → slučajnost. Ispravan ključ: ≈ 0,44 / −4,4.
+
+## 39. Ažurirana usporedba svih smjerova (nakon ciklusa 14)
+
+| smjer | stari dekoder (F-interrupteri) | retry-dekoder (bez F) | F + retry (samo sekcija 0) | ishod |
+|---|---|---|---|---|
+| φ/prosti tokovi, Fibonacci, Lucas, n, π(n), 3301ⁿ | E13c | — | E30 | ODBAČENO (+ Δ-filtar za cijelu knjigu) |
+| ostale matematičke obitelji | E24 | E29 | E30 | ODBAČENO |
+| LP1 tekst kontinuirano | E21 | E29 | E30 | ODBAČENO |
+| LP1 tekst reset po stranici/sekciji, poravnanje | E22 | **E31** | — | ODBAČENO |
+| hash (SHA-2/3, SHA-1, MD5, BLAKE2b) | E25 | E29 | E30 | ODBAČENO |
+| Whirlpool, HMAC | — | E28 | E30 (Whirlpool) | ODBAČENO |
+| PRNG (MT, glibc, MSVC, minstd, Java) | — | E27 | E30 | ODBAČENO |
+| tematske riječi kao Vigenère | E11 | — | E30 | ODBAČENO |
+| množenje mod 29, „F = nešifrirani ᚠ" | učestalost ᚠ (E26) | | | ODBAČENO |
+
+Sve obitelji koje smo definirali sad su testirane u oba modela trošenja ključa. Ukupno u ciklusima 9–14: ≈ 165.000 dekodiranja s kontrolama.
+
+## 40. Stanje i sljedeći koraci (nakon ciklusa 14)
+
+Ostale su samo hipoteze koje ovaj pristup ne može dohvatiti: ključ iz izvora koji nije na našim popisima (nepoznat tekst ili sjemenka) ili neaditivna / višeslojna operacija sa slučajnim parametrima. Daljnje „pogađanje izvora ključa" ima sve manju očekivanu vrijednost.
+**Prijedlozi:**
+1. **E32 — teorija sekcije 0:** 729 = 27² runa, višak ᚠ, i jedina sekcija na kojoj je postojao javni kandidat (27 × 27, §8B). Provjeriti kandidat 27 × 27 našim validatorima (Δ, ᚠ, LM, prosti zbrojevi), ako se dobije točan tekst i putanja.
+2. **E33 — model „knjiga kao jednokratni ključ":** procijeniti, uz pretpostavku nepoznatog ključnog teksta, može li se iz same statistike LP2 (dvojke preko granica, lag-5, T7) zaključiti išta o *vrsti* ključnog teksta (npr. engleski running key je isključen u E14c; ostaje slučajni/strojno generiran ključ).
+3. Zaključni sažetak projekta (jedna stranica), ako želiš zaustaviti ovaj smjer.
+
+# CIKLUS 15 — kandidat 27 × 27 (E32), vrsta ključa (E33), pregled originalnih uputa
+
+## 41. E32 — metoda 27 × 27 (2retooz, str. 0–2) nema dokaznu snagu — ODBAČENO kao dokaz dešifriranja
+
+**Napomena o izvođenju:** njihov preuzeti C++ dekoder nije pokrenut (izvršavanje preuzetog koda nije dopušteno u ovoj sesiji). Umjesto toga metoda je implementirana neovisno prema njihovom Reportu 00 i **provjerena na njihovom primjeru**: red 14, čvor X–OE–X (st. 4–6) → ključ X–I–X → rotacija 2 → X–X–I; ciphertext st. 14–18 → **WEATHER** ✔. Matrica je identična našoj transkripciji (seg 0–2).
+**Test slobode.** Ključ = bilo koji čvor od 3 susjedne ćelije (8 smjerova, središte sa ili bez φ, ključ bez 0): **6.552 različita ključa**. Ciphertext = bilo koji ravni niz duljine L (8 smjerova). Broji se koliko parova (ključ, niz) daje englesku riječ (5.000 najčešćih riječi runskog W&P):
+
+| L | str. 0–2 | 16 drugih isječaka LP2 (729 runa) | 20 permutacija | analitički |
+|---|---|---|---|---|
+| 3 | 352.746 | — | 355.329 ± 3.241 | 354.827 |
+| 4 | 30.783 | 31.519 ± 1.099 (4 isječka) | 30.643 ± 440 | 30.841 |
+| 5 | 1.303 (rang 6/17) | 1.274 ± 56 | 1.284 ± 44 | 1.271 |
+| 6 | 51 (rang 5/17) | 43 ± 7 | 40 ± 5 | 41 |
+
+**Zaključak.** U *bilo kojoj* matrici od 729 runa — pa i u ispremiješanoj ili u drugom dijelu LP2 — ovom metodom postoji ≈ 350.000 engleskih riječi od 3 rune, ≈ 31.000 od 4, ≈ 1.300 od 5 i ≈ 45 od 6 runa. Objavljeno čitanje ima 39 blokova, većinom od 2–5 runa, pa se može sastaviti u bilo kojoj matrici. Stranice 0–2 nisu ni po čemu posebne (rang 5–6 od 17). Njihova pravila prijelaza sužavaju izbor, ali sami autori navode da je „izbor točne sljedeće lokacije otvoren problem". → Čitanje „As I go, the weather turns cold…" **nije dokaz dešifriranja** (u skladu s upozorenjem iz prompta §8B).
+
+## 42. E33 — kakav mora biti ključ? (test neovisan o dekoderu) — POTVRĐENO
+
+Simulacija: engleski otvoreni tekst + ključ tipa X + collision-retry koji troši ključ (q = 0,8075). Statistike: χ² učestalosti runa, χ² Δ₁, χ² Δ₂, udio dvojki. **LP2: 26,4 / 41,4 / 20,0 / 0,66 %.** (20 simulacija po tipu u punom runu.)
+
+| tip ključa | unigram χ² | Δ₁ | Δ₂ | ocjena |
+|---|---|---|---|---|
+| slučajni uniformni, bajt mod 29, ključ 1–28 | 24–34 | 23–27 | 27–30 | spojivo (Δ₁ LP2 malo viši, z ≈ 2–3) |
+| φ(n), σ(n), svaki 3./5./7. prosti, 2ⁿ | 26–48 | 25–48 | 26–56 | spojivo / granično |
+| heksa-znamenke 0–15 | 92–103 | 28–32 | 30–33 | granično/odbačeno (unigram z ≈ 4–6) |
+| **engleski running key** | **643–683** | 33–35 | 32–37 | **ODBAČENO** (z 11–14) |
+| **LP1 running key** | **705–710** | 39–51 | 36–44 | **ODBAČENO** (z 15–22) |
+| decimalne znamenke, znamenke π i e | 410–475 | 51–64 | 28–35 | ODBAČENO |
+| d(n), n², trokutni, pₙ² | 320–985 | 25–52 | 27–67 | ODBAČENO |
+
+**Zaključak.** Ključ LP2 (aditivna šifra, engleski otvoreni tekst) mora imati **gotovo uniformnu raspodjelu simbola i razlika**. **Bilo koji tekst na prirodnom jeziku kao running key isključen je samom učestalošću runa** (z > 10), neovisno o dekoderu, F-interrupterima, retry pravilu i poravnanju. To isključuje cijelu klasu „book cipher / ključni tekst iz neke knjige" (uključujući LP1, Blakea, Upanišade… ako su napisani Runeglishom). Spojivi ostaju strojno generirani ili visokoentropijski ključevi (OTP, hash, PRNG) i nekoliko matematičkih nizova koji su već dekodirani u E24/E29/E30 bez rezultata.
+**Usputno:** Δ₁ raspodjela LP2 (χ² 41,4) malo je manje ravna nego što daje slučajni ključ s retry pravilom (≈ 25 ± 6; z ≈ 2–3). Najveća odstupanja: Δ = 9 (510) i Δ = 2 (503) iznad, Δ = 17 (401) ispod prosjeka 458. **POTENCIJALNO ZANIMLJIVO**, slabo.
+
+## 43. Što su originalne upute (master prompt) predvidjele — i što se pokazalo
+
+| uputa (master prompt) | što smo našli |
+|---|---|
+| §19 P17: „je li moguće da svi dosadašnji dekoderi imaju istu pogrešnu pretpostavku?" | **Da, dvije:** (1) F-interrupteri iz LP1 — LP2 ih nema (E26, p = 2·10⁻¹⁵); (2) ključ koji se ne troši kod ponavljanja — uz collision-retry stari dekoderi s pravim ključem čitaju 3,5–4,4 % (E33/retry). Oboje ispravljeno. |
+| §8D (Round 48): „raniji dekoderi pod nekim modelima nisu uspijevali ni s pravim ključem; prvo poboljšati instrument" | Potvrđeno i popravljeno (retry-dekoder ≥ 98,8 %). |
+| §4 (Faza 4): moguća objašnjenja manjka dvojki — „ograničenje ponavljanja izlaza; brisanje, preskakanje ili ponovno generiranje znakova" | Podaci podupiru **ponovno generiranje** znaka nalik svježem ključu u ≈ 81 % slučajeva (E18, E19); +1 korekcija (prompt) i svaki konstantni pomak odbačeni (E18a). |
+| §19 P16: „čitamo li rune ispravnim redoslijedom?" | **Da** — potiskivanje dvojki vrijedi preko prijeloma retka (E17). |
+| §19 P18: „više šifri s istim otiskom, a različitim mehanizmima" | Da za broj dvojki; Δ-raspodjela i učestalost runa ih razlikuju (E18a, E23, E33). |
+| §19 P10: „jesu li svi dijelovi šifrirani istim algoritmom?" | Gotovo sve statistike homogene (E19, E20); iznimka je ᚠ po sekcijama (E26, p = 0,02). |
+| §19 P14 i §13: „matematički odnos gematrije riješenih stranica i teksta" | Rečenice riješenog teksta imaju prost zbroj u 44 % slučajeva (8,7σ; E9) → validator (E11/E13b). |
+| §8B: kandidat 27 × 27 — „može li se putanja definirati unaprijed?" | Ne: ista metoda daje jednako mnogo engleskih riječi u bilo kojoj matrici (E32). |
+| §4 (Faza 4) signal na razmaku 5 | Postoji (p ≈ 0,001 vs M0), bez engleskog otiska; nije periodički ključ (E8, E12, E14). |
+| §19 P6: T7 | Uglavnom dva duga područja bez dvojki; Pearson osjetljiv na outliere (E19). |
+
+**Nije još napravljeno iz uputa:** §9 2048-bitni podaci (str. 49–51), §11 postupak iz poruke 2016. (464, kumulativno oduzimanje Fibonaccijevih vrijednosti), §10 prediktivna vrijednost magičnih kvadrata, §14F originalne slike (JPEG/DCT/OutGuess), §15 kalibracija lažnih pozitiva AI čitanja, §13 test „DIVINITY → 376 mod 29 = 28" na unaprijed odabranim riječima.
+
+## 44. Sljedeći koraci (prijedlog nakon ciklusa 15)
+
+1. **E34 — postupak iz 2016. (§11)** kao generator ključa: pronaći izvornu poruku u arhivi, rekonstruirati niz (464 → kumulativno oduzimanje Fibonaccijevih vrijednosti → prosti brojevi) i provući ga kroz E23b/E33 filtre te retry-dekoder.
+2. **E35 — 2048-bitni podaci (§9):** učitati Dukotah `payload_resolved.bin`, provjeriti entropiju s korekcijom za malu veličinu uzorka, testirati kao ključ (256 bajtova → 0–28) za LP2 i kao RSA objekt.
+3. **E36 — §13 test „DIVINITY → ᛠ":** unaprijed definirani popis naslova/ključnih riječi, raspodjela zbroj mod 29 i usporedba s nullom.
+4. **E37 — slabo odstupanje Δ₁ (Δ = 2, 9, 17):** je li u nekoj sekciji jače i ponavlja li se u drugoj transkripciji.
+
+# CIKLUS 16 — preostale točke iz originalnih uputa (E34–E37)
+
+## 45. E34 — postupak iz 2016. i svi periodički ključevi uz collision-retry — ODBAČENO (bez dekodiranja)
+
+**Što je „postupak 2016." iz uputa (§11).** U arhivi zajednice (Dukotah korpus, wiki) on odgovara konstrukciji Fibonaccijeve tablice sa str. 15: 3301 je **464.** prosti broj, a aₙ = |3301 − p(Fₙ + 1)| (provjereno u ciklusu 5). Tablica i njezine varijante daju **kratke periodičke ključeve** (16–25 elemenata). Dukotah je potpisanu poruku iz 2016. već testirao kao sjemenke/ključeve (R37-C1: 83 niza, 17.392 dekodiranja) i sve tri njezine rečenice („words are the map / meaning is the road / numbers are the direction", R9/R10) — negativno. Taj dio nismo ponavljali.
+**Rupa koju smo zatvorili.** Periodički ključ uz collision-retry koje troši ključ pomiče fazu na ≈ 2,8 % pozicija, pa ga klasični periodic-IoC testovi (naši i tuđi) **ne vide**. Parovi (i, i + p) bez ponavljanja između njih (≈ 0,972ᵖ parova) i dalje nose engleski oblik razlika. **Test oblika** globalnih razlika na lagu p (kao E8, ali na cijelom toku), null: Markov s opaženom Δ₁:
+- **Kontrole** (engleski + slučajni periodički ključ + retry): p = 8 → Z ≈ 18–19; 16 → 12; 25 → 10; 40 → 6; 60 → 0,5–2,6.
+- **LP2:** najveći Z = **2,2** (p = 10); 95. percentil maksimuma nulla ≈ 2,9–3,2.
+→ **Periodički ključ bilo kojeg sadržaja s periodom ≤ 40 isključen je i uz collision-retry** (uključujući tablicu sa str. 15, kvadrat SOME WISDOM, tematske riječi, „464"-nizove). Periodi > 50 nisu pokriveni ovim testom.
+**Usputno (POTENCIJALNO ZANIMLJIVO, slabo):** na lagu 3 oblik je *suprotan* engleskom (Z = −3,3; family-wise dvostrano p = 0,06). Isti predznak bio je i unutar riječi u E8 (k = 3: −2,46). Najveći manjkovi su upravo na D₃ = 15 i 14, koje su u engleskom među najčešćima.
+
+## 46. E35 — 2048-bitni podaci (str. 49–51) — ODBAČENO kao ključ i kao RSA potpis; statistički slučajni
+
+Izvor: Dukotah `payload_resolved.bin` (256 B, SHA-256 `3b9b07d9…`; tri ispravljene ćelije prema A-04).
+- **Statistika naspram 20.000 slučajnih 256-bajtnih uzoraka:** 161 različita vrijednost (slučajni 162,0 ± 5,0), empirijska entropija 7,170 bit/bajt (7,175 ± 0,053 — **ispravna usporedba**, ne s 8 bita), serijska korelacija −0,041 (−0,004 ± 0,062), udio jedinica 0,497. Sve p > 0,5 → **neodvojivo od slučajnih bajtova** (u skladu s šifratom, ključem ili hashom).
+- **Kao cijeli broj:** big-endian je paran (2048 bita; mali faktori 2, 3, 7, 13, 29, 179), dakle **nije RSA modul**; little-endian neparan, složen. Nije prost.
+- **Kao RSA potpis Cicadinim javnim ključem** (4096-bitni glavni ključ i podključ, e = 65537, iz `cicada-3301-pubkey`): s^e mod n nema PKCS#1 v1.5 strukturu (00 01 FF…) ni u BE ni u LE → **nije sirovi RSA potpis tim ključem**. gcd s n = 1.
+- **Kao ključ za LP2** (retry-dekoder): b mod 29, odbacivanje b ≥ 232, heksa-znamenke; izravno i obrnuto; svi pomaci; ± — **3.996 konfiguracija**, prime 0,130 ± 0,025 (max 0,223), LM −8,860 ± 0,027 (max −8,786) — identično nullu.
+**Ograničenja:** ne isključuje RSA šifrat za nepoznati ključ ni hibridnu enkripciju; ne isključuje drugu interpretaciju baze-60 ćelija.
+
+## 47. E36 — „DIVINITY → 376 mod 29 = 28 (ᛠ)" — ODBAČENO kao obrazac
+
+Unaprijed popisanih 18 naslova/ključeva (A WARNING, WELCOME, SOME WISDOM, A KOAN, THE LOSS OF DIVINITY, AN INSTRUCTION, AN END, PARABLE, INTUS, DIVINITY, CIRCUMFERENCE, FIRFUMFERENFE, LIBER PRIMUS, WELCOME PILGRIM, INSTAR, EMERGENCE, TOTIENT, PRIMES). Ostatak 28 javlja se **1/18** (null 0,40 ± 0,63; p = 0,34). Prostih zbrojeva 6/18 (null 3,75; p = 0,15), emirpova 2 (p = 0,09). → DIVINITY → ᛠ je pojedinačna podudarnost.
+*Zanimljivost (post hoc, nije testirana):* **AN END = TOTIENT = 311** (prost i emirp) — naslov stranice dešifrirane totient metodom ima isti gematrijski zbroj kao riječ TOTIENT.
+
+## 48. E37 — slabo odstupanje Δ₁ — NEPOTVRĐENO (vjerojatno slučaj)
+
+- χ²(Δ = 1..28) = 41,4, p = 0,038; Δ = 2: 504, Δ = 9: 510, Δ = 17: 404 (očekivano 460).
+- Raspodjela Δ **homogena po sekcijama** (χ² = 207, df 189, p = 0,18); odstupanja su raspršena (Δ = 9 jače u sekcijama 0 i 7, Δ = 17 niže u 1, 6 i 7).
+- relikd i krisyotam transkripcija **identične su u svih 12.956 runa**, pa to nije neovisna provjera transkripcije (obje potječu iz iste master-transkripcije). Za neovisnu provjeru trebalo bi čitanje originalnih slika.
+
+## 49. Stanje nakon 16 ciklusa (djelomično zastarjelo — vidi §55)
+
+Sve točke iz originalnih uputa koje se mogu provesti bez obrade slika sada su obrađene (vidi §43). Iz uputa ostaju:
+- **§14F originalne slike** (JPEG/DCT/OutGuess, crvena tinta, geometrija) — zahtijeva preuzimanje slika iz arhive; Dukotah je OutGuess i dio slikovnih analiza već pokrio.
+- **§15 kalibracija lažnih pozitiva AI čitanja** — metodološki, bez izgleda za dešifriranje.
+- **§12 Advaita/Vedānta** — upute same daju nizak prioritet; E33 isključuje svaki tekst na prirodnom jeziku kao running key.
+
+**Mogući daljnji smjerovi (moj prijedlog):**
+1. **E38 — lag-3 anomalija:** provjeriti je li stvarna (podjela na polovice, po sekcijama) i koji mehanizam daje anti-engleski oblik na lagu 3.
+2. **E39 — neovisna transkripcija iz slika** za nekoliko stranica (OCR/ručna provjera spornih runa), jer su sve korištene transkripcije iste.
+3. **Zaključni sažetak projekta** — jedna stranica s najjačim rezultatima, isključenjima i otvorenim pitanjima.
+
+# CIKLUS 17 — lag-3 (E38), originalne slike, nove analize (E40–E42)
+
+## 50. E38 — anomalija na lagu 3 — POTENCIJALNO ZANIMLJIVO (ponovljena u polovicama, mehanizam nepoznat)
+
+- Z₃ (oblik razlika na lagu 3 naspram engleskog): cijela knjiga **−3,1 do −3,3**; str. 0–26: −1,9 / −2,0; str. 27–54: −2,7 / −2,8; parne stranice −2,6 / −3,0; neparne −1,5 / −1,7. **Isti predznak u svim neovisnim polovicama.**
+- Jače unutar riječi (T₃ = −3,2·10⁻⁴) nego preko granica (−1,4·10⁻⁴).
+- **Mehanizmi koji je NE objašnjavaju:** engleski + slučajni ključ bez retry (Z₃ ≈ 0,0 ± 0,9), s collision-retry (−0,0 do −0,5 ± 0,8–1,3), s redraw (−0,5 do −0,8 ± 0,7–1,0). Ciphertext autokey s lagom 3 (C_i = C_{i−3} ± P_i): korelacija s otiskom +0,19 / +0,11 (z ≈ +1,0 / +0,6) — ne objašnjava.
+- Korelacija odstupanja D₃ s engleskim profilom razlika: **r = −0,61** (null +0,01 ± 0,20; z = −3,2). Najveći manjkovi su na D₃ = 15 i 14 — upravo vrijednostima koje su u engleskom česte na lagu 3.
+- Family-wise (lagovi 2–60, dvostrano): p ≈ 0,06. → Nije potvrđeno, ali je postojano; vrijedi ga modelirati (vidi §55).
+
+## 51. Originalne slike — autentičnost i struktura datoteka (I1–I3)
+
+**Izvor:** cijhho123/cicada3301 „liber primus images full" (75 slika, kombinirana numeracija 00–74; LP2 str. n = 17 + n). **74/75 SHA-256 podudara se s Dukotah manifestom** (iznimka: LP1 str. 04). **Svih 56 relikd LP2 slika bajt-identično je originalima.**
+- **Dimenzije:** svih 75 slika 2400 × 3600; DPI 400 (66) ili bez oznake (9). Bez komentara, nijedna progresivna.
+- **Dvije skupine kodiranja (novo, iz metapodataka):**
+  - **boja** (2 kvantizacijske tablice, 4:2:2, IJG kvaliteta ≈ 92): LP2 str. 0–15, 22, 23, 26, 27, 32–40, 49, 53–57;
+  - **sivo** (1 tablica, kvaliteta ≈ 92): LP2 str. **16–21, 24, 25, 28–31, 41–48, 50–52** (23 stranice; uključuje str. 50 s brojevima).
+  - LP2 str. 0–15 su **sve** u boji (i bez crvenog), a od str. 16 nadalje u boji su samo stranice s crvenim → upućuje na **dvije serije obrade** pri izradi knjige.
+  - LP1 stranice imaju miješane kvalitete (99 / 75 / 92).
+- **Podaci nakon EOI:** samo LP1 05.jpg (72.700 B) — već dokumentirano kod Dukotaha (TRAILING-DATA).
+- **Crvena tinta** (LP2): str. 0, 3, 6, 7, 8, 15, 23, 27, 33, 39, 40, 53, 54, 56, 57 — **točno se podudara** s Dukotahovim popisom stranica s crvenim inicijalom (R22-D) → neovisna potvrda. Na str. 33 crveni su inicijal i prve rune odlomka (naslovi), uz crvene točkaste separatore. Klinasti znakovi na dnu str. 33 već su dokumentirani i testirani (Dukotah B2) — negativno.
+
+## 52. E40 — razlikuju li se skupine stranica iz metapodataka slika? — NEPOTVRĐENO (slabo)
+
+Grupe definirane **samo iz slika** (neovisno o tekstu). Null: slučajni skup stranica iste veličine.
+| usporedba | dvojke | udio ᚠ | dvorunske riječi | učestalost runa (χ²) |
+|---|---|---|---|---|
+| sive (22) naspram boje (33) | p = 0,56 | **+0,66 pp, p = 0,045** | p = 0,56 | **p = 0,03** |
+| LP2 0–15 naspram 16–55 | p = 0,16 | p = 0,95 | p = 0,21–0,28 | **p = 0,006–0,02** |
+U seriji 0–15 najviše odstupa runa **X** (4,36 % naspram 3,20 %, z = 3,25). Uz ≈ 12 testova ništa ne preživljava strogu korekciju. Ukupno su učestalosti runa homogene po stranicama i sekcijama (vidi E41).
+
+## 53. E41 — „preuniformnost" raspodjele runa po stranicama — NEPOTVRĐENO
+
+χ²(55 stranica × 29 runa) = **1.351** uz df 1.512 — manje varijacije nego slučaj (iid: 1.509–1.514 ± 50–58, p = 0,005–0,02). Ali mehanizam protiv dvojki sam smanjuje varijaciju: M0 1.425 ± 53 (p = 0,09); engleski + slučajni ključ + retry 1.419–1.436 ± 44–50 (p = 0,045–0,07). → Uglavnom objašnjeno mehanizmom; ostatak je slab.
+
+## 54. E42 — linearne rekurencije 2. reda (lagged Fibonacci) kao ključ — ODBAČENO za male lagove
+
+k_i = a·k_{i−j} + b·k_{i−k} (mod 29), a, b = ±1, j < k ≤ 40 (3.120 kombinacija; uključuje Fibonacci i Lucas). Test bez ključa: IoC kombinacije C_i − a·C_{i−j} − b·C_{i−k} unutar stranica; null Markov, max-stat.
+- **Kontrole** (engleski + LFG ključ + retry): (1, 2) → z ≈ 110–117; (3, 7) → 10–16; (5, 17) → 5,5–7,4; (13, 31) → 5,5.
+- **LP2:** najveći z = 4,01 (24, 30, +, +) uz 300 null uzoraka (max-stat 4,53 ± 0,50) → **family-wise p = 0,86**. S 60 uzoraka isprva je izgledalo kao 5,12 — pouka o kalibraciji. Polovice za (24, 30): +1,5 / +3,3.
+→ Isključeni su LFG ključevi s k ≲ 15 (snaga z ≥ 10); za veće lagove snaga je umjerena (z ≈ 5–7), pa ostaje mogućnost.
+
+## 55. Prijedlozi (nakon ciklusa 17) — izvršeni u ciklusu 18
+
+**Slike (najveća vrijednost):**
+1. **E43 — neovisna transkripcija iz slika (template matching):** obje korištene LP2 transkripcije (krisyotam i relikd) identične su (E37). Segmentirati rune na nekoliko stranica, naučiti 29 predložaka iz stranica bez dvojbe, usporediti s transkripcijom i procijeniti stopu pogrešaka. Posebno provjeriti **86 dvojki**: ako su neke pogrešno transkribirane, mijenjaju se i dvojke i T7.
+2. **E44 — crveni naslovi:** izdvojiti crvene rune svake sekcije (naslov i inicijal) i testirati ih kao zasebne kratke tekstove (u LP1 naslovi su šifrirani istim ključem kao tijelo).
+3. **E45 — serije izrade:** LP2 0–15 i 16–55 obrađene su različito; usporediti font i položaj runa (širina retka, razmaci) između serija.
+
+**Statistika:**
+4. **E46 — model lag-3:** pretražiti obitelji generatora (filtar s memorijom 3, LFG s retry, dvije rune po koraku) koje istovremeno daju Z₃ ≈ −3, 0,67 % dvojki i lag-5 unutar riječi.
+5. **E47 — LFG s velikim lagovima** (k > 15) dekodiranjem: za LFG je ključ određen s k početnih vrijednosti — prevelik prostor za grubu silu, ali se može tražiti *linearnom algebrom* nad pretpostavljenim isječcima otvorenog teksta (cribovi iz riječi poput THE, AND).
+
+# CIKLUS 18 — svi prijedlozi iz §55 (E43–E47) i ukupna analiza
+
+## 56. E43 — neovisna provjera transkripcije iz originalnih slika — POTVRĐENO (transkripcija je točna)
+
+**Metoda (vlastiti kod):** uklanjanje velikih komponenti (ilustracije, ukrasni križevi, veliki inicijali) → retci iz vodoravne projekcije → glifovi (spojene komponente, visina > 0,5 retka) → prihvaćeni samo retci u kojima je broj glifova jednak broju runa u transkripciji → glif 24 × 32 → klasifikacija najbližim centroidom naučenim **na drugim stranicama** (leave-one-page-out).
+- **Pokrivenost:** 36/55 stranica, 333/594 redaka, **7.409 runa (57 % LP2)**. Na ostalima segmentacija ne uspijeva zbog ilustracija.
+- **Slaganje: 99,42 %**; nakon isključenja 2 retka s pomakom segmentacije (str. 13 i 46, redak 5) **99,973 %**. Preostala 2 neslaganja (str. 11, redak 5, položaji 22–23) pregledana su vizualno: na slici je **ᛟ·ᛞ, točno kao u transkripciji** — artefakt (ostaci grančice ilustracije na kraju retka).
+- **Stvarnih grešaka transkripcije: 0 od ≈ 7.360 provjerenih runa** (95 % gornja granica stope grešaka ≈ 0,04 %).
+- **Sve 47 dvojke** u provjerenim retcima potvrđene su slikom (obje rune). → **86 dvojki i T7 nisu artefakt transkripcije.**
+
+## 57. E44 — crveni naslovi — POTVRĐENO (struktura), ODBAČENO (kao kratki tekstovi s jednostavnim ključem)
+
+- Crvene rune pročitane **izravno iz slike** klasifikatorom iz E43 i locirane u transkripciji: **13 od 17 skupina točno (razlika 0)**, ukupno 14 pouzdano (s razlikom ≤ 1). To je druga neovisna potvrda transkripcije (crvene rune nisu bile u skupu za učenje).
+- Naslovi uvijek počinju **odmah iza crvenog inicijala** (runa 1 stranice): str. 0 (12 runa), 3 (15), 8 (11), 15 (9), 23 (15), 27 (18), 33 (9 i drugi naslov na runi 92), 40 (7), 54 (8); str. 6 naslov na runi 72. **Str. 53 ima cijeli crveni odlomak od 50 runa (rune 129–178).**
+- **Naslovi kao zasebni tekstovi** (ključ kreće od naslova): Cezar/Atbash, 24 tematske riječi, φ/p tok s pomacima 0–299, ± — svih 14 skupina na razini nulla iste duljine. Najbolji str. 40 („PLYTHEARTHEO", −3,44 naspram −4,11 ± 0,21) je besmislen; uz 14 naslova očekivano.
+
+## 58. E45 — tipografija dviju serija izrade — ODBAČENO (nema razlike)
+
+Visina runa 114 / 112 px, širina 43,8 / 43,1, razmak redaka 188 / 189 px — **isti font i raspored** u seriji LP2 0–15 i 16–55 (p = 0,05–0,6). Sive stranice imaju više runa po retku (22,5 naspram 21,2; p = 0,0002), ali to je posljedica ilustracija koje na stranicama u boji sužavaju tekst. Dvije serije razlikuju se samo u načinu spremanja JPEG-a, ne u slaganju teksta.
+
+## 59. E46 — mehanizam za lag-3 anomaliju — NIJE PRONAĐEN
+
+Engleski + slučajni ključ + retry, uz mehanizam primijenjen s vjerojatnošću ε = 0,05 / 0,15:
+| mehanizam | Z₃ |
+|---|---|
+| ciphertext autokey (C_i += C_{i−3}) | −0,2 … +0,5 |
+| plaintext autokey (± P_{i−3}) | −0,5 … +1,3 |
+| ključ ponovljen s laga 3 (K_i = K_{i−3}) | +0,5 … +3,0 (pogrešan predznak) |
+| ključ negiran s laga 3 (K_i = −K_{i−3}) | −1,9 … −0,1 |
+| kompenzacija razlike | +0,4 … +1,8 |
+LP2: Z₃ = −3,3. Nijedan jednostavan mehanizam ne daje −3 bez narušavanja drugih statistika. Uz family-wise p ≈ 0,06 **najvjerojatnije je slučajno odstupanje**.
+
+## 60. E47 — lagged Fibonacci s velikim lagovima (k ≤ 100) — NEODLUČENO (test nema snage)
+
+Test omjera vjerodostojnosti s engleskom raspodjelom kombinacije P_i − a·P_{i−j} − b·P_{i−k}: 19.800 kombinacija; LP2 max z = 3,86 (6, 78, −, −), null max-stat 3,95 ± 0,28 → **p = 0,61**. **Ali kontrole s retry pravilom:** (1, 2) → 13,8; (3, 7) → 3,8; (5, 17) → 2,8; (13, 31) → 2,6; (24, 55) → 0,9; (40, 97) → 0,8. Collision-retry pomiče fazu na ≈ 2,8 % pozicija, pa linearne veze preko > 30 pozicija gotovo nestaju. IoC test iz E42 jači je za male lagove. **Zaključak:** LFG s k ≲ 15 isključen (E42); s većim lagovima uz retry **ne može se isključiti testom bez ključa**.
+
+## 61. UKUPNA ANALIZA nakon 18 ciklusa
+
+### 61.1 Što sada pouzdano znamo o LP2 (neovisno o ključu)
+1. **Transkripcija je točna** (0 grešaka u ≈ 7.360 runa; dvojke potvrđene; crvene rune neovisno pročitane) — E43, E44.
+2. **Šifrant je radio u vidljivom redoslijedu**, redak po redak, stranicu po stranicu — E17.
+3. **Pravilo protiv dvojki:** ≈ 81 % potencijalnih dvojki zamijenjeno je znakom nalik svježem ključu; preživljavanje je bez strukture — E18, E19.
+4. **Nema LP1 konvencije F-interruptera** — E26.
+5. **Ključ je visokoentropijski:** učestalost i razlike runa ravne su kao kod slučajnog ključa (E23b, E33). Isključeni su: svaki prirodni jezik kao running key, uzastopni prosti brojevi i φ, Fibonacci i Lucas, periodički ključevi s periodom ≤ 40 (i uz retry), LFG s malim lagovima.
+6. **Testirane konkretne obitelji ključeva** (≈ 170.000 dekodiranja s kontrolama, oba modela trošenja ključa): matematički nizovi, LP1 u svim poravnanjima, brojevi iz knjige, hash funkcije (uključujući Whirlpool i HMAC), PRNG-ovi (MT, glibc, MSVC, minstd, Java), 2048-bitni podaci, tematske riječi, naslovi — **ništa**.
+7. **Otvoreni tekst** (ako je LP2 pisan kao LP1) trebao bi imati proste zbrojeve rečenica (E9) i manje dvorunskih riječi od LP1 (E15).
+
+### 61.2 Slabi tragovi (nijedan ne preživljava strogu korekciju)
+lag-5 unutar riječi (E12; p ≈ 0,001 naspram M0, ali bez engleskog otiska) · lag-3 anti-oblik (E38/E46; p ≈ 0,06) · T7 (E19; Pearson ovisan o outlierima, Spearman p ≈ 0,006) · heterogenost ᚠ po sekcijama (E26; p = 0,02) · višak X u seriji 0–15 (E40) · preuniformnost (E41; p ≈ 0,05–0,09).
+
+### 61.3 Što to znači
+Statistički otisak LP2 **odgovara jednokratnom ključu (ili kvalitetnom kriptografskom toku) s pravilom protiv dvojki**. Za takvu šifru vrijedi Shannonov rezultat: **bez ključa ili njegova izvora otvoreni tekst se ne može dobiti statističkom kriptoanalizom**, ma koliko dobar bio dekoder. Svi naši negativni rezultati dosljedni su toj slici. Mogućnost rješenja ovisi samo o tome je li ključ **izveden iz nečega dostupnog** (artefakt iz Cicadinih materijala, sjemenka, tekst ili postupak koji još nije pogođen) ili je doista slučajan.
+
+### 61.4 Preporuke
+1. **Najveća preostala vrijednost:** sustavno provući **sve binarne i tekstualne artefakte iz Cicadinih materijala 2012–2017** (OutGuess izlazi, potpisane poruke, MP3, onion stranice, brojevi iz LP2) kroz E33 filtar (je li tok dovoljno ravan) i retry-dekoder. To je jedini razred izvora ključa koji je i uvjerljiv i još nije sustavno testiran ovim instrumentima.
+2. Prestati s „pogađanjem" matematičkih nizova i tekstova — ti razredi su statistički isključeni (E23b, E33, E34).
+3. Zaključni sažetak projekta (jedna stranica) za arhivu.
+
+# CIKLUS 19 — E48: Cicadini artefakti 2012–2017 kao izvor ključa (preporuka §61.4/1)
+
+## 62. E48 — artefakti kao ključni tok — ODBAČENO U TESTIRANOM MODELU
+
+**Hipoteza:** ključ LP2 je niz bajtova iz nekog Cicadinog artefakta („the key is all around you”), preslikan u 0–28.
+**Izvori (lokalni Dukotah korpus A, 224 datoteke + 75 originalnih LP slika):** MP3 *Interconnectedness* (6,65 MB; isti sadržaj kao heks u `_data-blob_.asc`), 3 potpisana LP hash-block payloada (991 B: izvorni + OutGuess 01/02), 2 GIF-a 2016–2017, svi PGP potpisi poruka 2012–2015 spojeni kronološki (28.672 B), 2048-bitni podaci (E35), entropijski dio (nakon SOS zaglavlja) svih 75 JPEG-ova LP-a.
+**Preslikavanja bajta:** `mod` (b mod 29), `rej` (odbaci b ≥ 232), `b5` (bitovi u skupinama po 5, odbaci ≥ 29). Heks-znamenke već su isključene (E33).
+**Kodna naredba:** `python3 cicada_istrazivanje.py e48 --ext ext` (≈ 8 min); `--full` dodaje sve slike u sken (3) i beam-dekoder (6) (≈ 35 min).
+
+| korak | što | rezultat |
+|---|---|---|
+| (1) analitički filtar (E23b/E33 konvolucija) | prolaze MP3, payloadi, PGP potpisi, GIF-ovi (mod/rej); 16/225 slikovnih tokova; 2048-bitni podaci ne prolaze (prekratki, neravni) | samo „ravni” tokovi idu dalje |
+| (2) **pozitivna kontrola** | LP1 engleski šifriran PGP tokom od pomaka 9000 s retry pravilom | sken pronalazi pomak (kraj puta 9014/9017), **margina +298 / +328** |
+| (3) **iscrpni sken SVIH pomaka** (jedan ključ preko LP2 od str. 0; 600 runa; DP dopušta 0–3 retry pomaka po 30 runa) | 66 testova (zadano) / 328 (`--full`, sve slike) | max margina nad nul-maksimumom **+20,5 / +25,1**; nul-margine se kreću −55 … +25 → **ništa** |
+| (4) stranica n ↔ vlastita slika (17+n) kao ključ, bilo koji pomak | 220 testova | max **+19,2** → ništa |
+| (5) svaka stranica neovisno, payloadi 991 B, bilo koji pomak | 55 str. × 3 payloada × 4 konfiguracije, kalibracija na podijeljenom nultom uzorku | max z 4,1–4,7, family-wise **p ≈ 0,17–0,33** → ništa (dekodirani tekst najboljeg kandidata: šum) |
+| (6) retry beam-dekoder, prosti zbrojevi + LM | 8.952 dekodiranja (radni skript: 200 pomaka/tok, model G i model „ključ ispočetka na svakoj stranici”) + 500 (`--full`) | max prosti 0,234 (z 4,2; očekivani max za 8.952 testova ≈ 3,8), max LM z 2,5 prema null-u P-modela (n = 120); ispravno bi bilo ≈ 0,44 / −4,7 |
+
+**Napomena o metodi:** beam-dekoder (0,35 s/dekodiranje) može pokriti samo mrežu pomaka — za MP3 to je 1 od 33.000 mogućih početaka. Zato je uveden **iscrpni sken** (S_w(o) = Σ log p_eng(C − K[o+…]) za sve pomake odjednom + DP preko retry pomaka): MP3 se pretraži u ≈ 10 s, a kontrola pokazuje razdvajanje ≈ 300 nat naspram raspona nula ≈ 25 nat. Prva verzija testa (5) uspoređivala je maksimum 4 konfiguracije s nulom jedne konfiguracije i dala lažni p < 0,005 — ispravljeno (isti broj konfiguracija u nuli, podijeljena kalibracija, skupni sd).
+
+**Zaključak:** nijedan lokalno dostupan Cicadin binarni artefakt, u tri prirodna preslikavanja, bilo kojim početnim pomakom, nije ključ LP2 u modelu „ključ se troši runa po runa + retry pravilo, engleski Runeglish bez F-interruptera”.
+**Granice (NIJE TESTIRANO):** artefakti koji nisu u lokalnom korpusu (MANIFEST navodi 531 stavku, lokalno 224: onion stranice, slike i OutGuess izlazi 2012–2013, mp4 2016–2017 kao video-tok); druga preslikavanja (veliki cijeli broj → baza 29, XOR dvaju tokova, dekomprimirani MP3 audio-uzorci); ključ koji se troši unatrag ili s preskakanjem (DP dopušta samo 0–3 pomaka naprijed); otvoreni tekst koji nije engleski.
+
+## 63. Stanje nakon 19 ciklusa — prijedlozi
+
+1. E48 zatvara preporuku §61.4/1 za **sve što je lokalno dostupno**. Iscrpni sken (E48 korak 3) sada je brz alat: bilo koji novi kandidat-tok (datoteka bilo koje veličine) testira se za sekunde do minute — **preporuka: ako se pronađe arhiva 2012–2013 artefakata (slike, OutGuess izlazi, onion HTML), provući ih istom naredbom**.
+2. Proširenje skena na negativne pomake (ključ koji „stoji” kod F-interruptera) i na preskakanje ključa — jeftino (D_w preko d ∈ {−1 … 3}).
+3. Inače vrijedi §61.3: bez izvora ključa LP2 se ne može riješiti statistički; zaključni sažetak (jedna stranica) i dalje je otvorena ponuda.
+
+# CIKLUS 20 — E49: arhiva artefakata 2012–2017 i prošireni sken (prijedlozi §63/1 i §63/2)
+
+## 64. E49 — svi dostupni artefakti 2012–2017 + ključ koji smije „stati” — ODBAČENO U TESTIRANOM MODELU
+
+**Podaci:** repozitorij `cijhho123/cicada3301` (preslika Uncovering Cicada wikija, razvrstano po godinama). Dohvat bez cijelog repozitorija:
+`git clone --filter=blob:none --sparse https://github.com/cijhho123/cicada3301 ext3/cij` pa `git sparse-checkout add "2012/additional media" "2012/MIDI puzzle" "2013/additional files" "2013/additional images" "2014/additional images" "2015/images" "2016/2016" "2017/additional images" "EXTRA WIKI PAGES/Instar emergence (mp3 and hidden poem)"` (≈ 215 MB). Samo čitano, ništa objavljeno.
+**Izvori (163, 58 MB):** **Cicada OS 2013** (`761.MP3`, `DATA/_560.00`, `560.17`, ~~`560.13`~~ (*ispravak §83: lokalno samo LFS pokazivač, nije skeniran*), `tmp/folly`, `wisdom`, `prime_echo`, `.rev` inačice; `message.txt` glasi „The key is all around you”), MIDI 2012 (`song.mid`), slike i plakati 2012–2013, slike iz 2014 (Onion, LP stranice s wikija, OutGuess iz str. 6), 2015–2017, *Instar emergence*, Twitter feed 2013 i ostali `.txt` iz 2012–2013, plus svi tokovi iz E48. **Izostavljeno:** 12 re-enkodiranih mp4 videa (1080p YouTube kopije, nisu izvorni bajtovi).
+**Kodna naredba:** `python3 cicada_istrazivanje.py e49 --ext ext` (≈ 7,5 min); `--full` dodaje test po stranicama (≈ 45 min).
+
+**Prošireni DP:** dopušta i pomak ključa d = −1 po prozoru od 30 runa (ključ „stoji”, npr. LP1-stil F-interrupter). Kontrola: ključ stoji na 3 % runa → stari DP margina +31, prošireni +135 do +235; na 0 % gubitak je malen (+280 → +255); na 8 % oba zakazuju (granica metode).
+
+| korak | rezultat |
+|---|---|
+| analitički filtar | 207 tokova odbijeno (npr. `song.mid`, `prime_echo`, Twitter feed, LP stranice s wikija Pg1–4, `761 extra metadata.png`); prošli: Cicada OS DATA, `761.MP3`, `folly`/`wisdom`, većina slika |
+| iscrpni sken, jedan ključ od str. 0 (478 skenova) | z: sredina −0,14, sd 1,01, **max 4,65** (`vjuNp.jpg`, repost iz 2012). Izravna provjera s 400 nula iste duljine: p = 0,0025 → × 478 = **1,00**; isto za `Poster2012Seul.jpg` i `Necrome.jpg`. Pozitivna kontrola ≈ z 35 |
+| svaka stranica neovisno (5 velikih izvora × 3 preslikavanja × ±, 1.650 testova) | max z 4,69 (Interconnectedness MP3, str. 44); izravno: +17,7 nat iznad nule (ključ bi dao ≈ +145), p ≤ 0,016 (60 nula) → **nije značajno**; `folly` str. 30 p = 0,005 → × 1.650 = 1,00 |
+
+**Zaključak:** nijedan dostupan artefakt iz 2012–2017 (uključujući datoteke iz Cicada OS-a 2013, gdje stoji „the key is all around you”) nije ključni tok za LP2. To vrijedi za tri preslikavanja bajta, oba predznaka, bilo koji početni pomak, ključ preko cijelog LP2 ili posebno za svaku stranicu, uz retry pravilo i uz ključ koji povremeno stoji (≤ 3 %).
+**NIJE TESTIRANO:** izvorne (ne re-enkodirane) video datoteke; OutGuess izlazi iz slika 2012–2013 (to su uglavnom potpisani tekstovi, a prirodni jezik je isključen u E33); onion HTML; transformirani izvori (dekodirani audio-uzorci, XOR dviju datoteka, `.rev`⊕original, slike kao pikseli, a ne bajtovi datoteke).
+
+## 65. Stanje nakon 20 ciklusa
+1. Razred „ključ = bajtovi nekog objavljenog Cicadinog artefakta” sada je **iscrpno testiran za sve što je javno arhivirano** (E48 + E49), s jakom pozitivnom kontrolom i ispravnom korekcijom za višestruko testiranje. Rezultat je negativan.
+2. Preostaju samo **transformirani izvori** (pikseli slika, PCM audio, XOR/kombinacije datoteka) i **tajni izvori** (nepoznata sjemenka ili jednokratni ključ). Prvi razred je beskonačan i nema prirodnog kandidata koji bi se mogao opravdati unaprijed. Drugi se, po §61.3, ne može riješiti statistikom.
+3. Preporuka: zatvoriti fazu „traženja izvora ključa” i napisati **zaključni sažetak** (jedna stranica: što je dokazano, što je isključeno, što je nemoguće bez ključa). Ako se ipak nastavlja, jedini razumno ograničen sljedeći korak je skup **piksela originalnih LP slika** (75 stranica, npr. LSB ravnine ili kanali boja) kao ključni tok, pod istim skenom.
+
+# CIKLUS 21 — E50: pikseli LP slika, lokalni filtar, krivulja snage, sve stranice neovisno + usporedba E48–E50
+
+## 66. E50 — rezultati — ODBAČENO U TESTIRANOM MODELU (uz jednu ispravku metode)
+
+**Kodna naredba:** `python3 cicada_istrazivanje.py e50 --ext ext` (≈ 30 min; traži Pillow); `--full` dodaje korak (6) (≈ 2 h).
+
+| korak | što | rezultat |
+|---|---|---|
+| (1) pikseli 75 originalnih LP slika (2400×3600) | 7 preslikavanja: RGB/siva mod 29, RGB s odbacivanjem, LSB ravnine (siva, R, RGB) i bit 1 u skupinama po 5 | **0/525 prolazi** globalni filtar; najravniji tok (siva LSB, slika 72) ima unigram 105 (LP2: 26,4; prag 45). Bijela pozadina čini piksele jako neravnima |
+| (2) kontrola filtra | LP1 šifriran najravnijim pikselnim tokom | unigram χ² šifrata 157–190 ± 100–180 (LP2: 26,4) → filtar je ispravan, ali **tok nije stacionaran** (veliki raspon) |
+| (3) **ispravka metode: lokalni filtar** | najravniji prozor od 13.000 runa (korak 1.000) umjesto cijelog toka | **328 tokova** ima LP2-ravan prozor, a u E48/E49 nisu bili skenirani: 216 tokova bajtova LP JPEG-ova (E48 je zadano skenirao samo 16; `b5` nikad za sve), 7 pikselnih LSB tokova i 105 datoteka iz E49 (npr. LP stranice 107/167/229 i Onion slike s wikija, `download.png`, 2013 slike) |
+| (4) iscrpni sken tih 328 tokova (prošireni DP) | 656 skenova | max z 3,4–4,3 (ovisno o kalibraciji); najbolji (bajtovi slike 52, `b5`, +1) izravno: 200 nula iste duljine, **nul max −2139 > opaženo −2146**, p ≈ 0,01 → × 1.134 = 1,00; dekodiranje LM −8,71 = šum |
+| (5) **krivulja snage** (LP1 engleski umetnut u stranicu) | 3/4/6/10/20 prozora po 30 runa | z kontrole: 10 / 6 / 14 / **33** / **44**; najslabija kontrola: −0,7 / 1,5 / 0,1 / **29** / **38** → test je pouzdan tek od ≈ 300 runa |
+| (6) svaka stranica neovisno, **svi** globalno ravni tokovi iz E49 (478 × 55 = 26.290 testova, 6 prozora) | radni skript `e50_pages.py` + `--full` | max z 7,40 (`cAuUz.jpg`, plakat 2012, str. 27); rep je teži od normalnog (z > 4 u 0,23 % testova, normalno 0,003 %). Izravno za 6 najboljih: 300 nula iste duljine, Gumbelova prilagodba p = 6·10⁻⁵ … 7·10⁻⁴ → × 26.290 = **1,00**; dekodirano LM −8,7 … −9,0 (engleski ≈ −4,7). Dodavanje prozora z ne povećava. **Šum** |
+
+**Što se promijenilo u ocjeni E48/E49:** globalni filtar iz E48/E49 bio je **preoštar za nestacionarne datoteke** (zaglavlja, bijele površine, tekstualni dijelovi). Lokalni filtar to ispravlja i sad su skenirani svi tokovi s ravnim dijelom. Rezultat je i dalje negativan, ali pokrivenost je sada potpuna za sve tri vrste izvora (bajtovi datoteka, bajtovi LP JPEG-ova, pikseli LP slika).
+
+**Ograničenje (važno):** LP2 stranice imaju 66–277 runa (medijan 263), dakle **nijedna nema 300+ runa**. Model „svaka stranica ima vlastiti početak ključa” zato se testira samo sa 180 runa (6 prozora), gdje kontrola u najgorem slučaju pada na z ≈ 0. Negativan rezultat za taj model je **slabiji** (≈ 80–90 % snage). Model „jedan ključ kroz LP2” (600 runa) ima punu snagu.
+
+## 67. Usporedba svih testova izvora ključa (E48–E50)
+
+| test | izvori | modeli ključa | broj testova | snaga (kontrola) | najbolji rezultat | zaključak |
+|---|---|---|---|---|---|---|
+| E48 beam (mreža pomaka) | 27 ravnih tokova (Dukotah) | G, P | 8.952 | potpuna, ali samo na mreži (1 od 33.000 pomaka) | prosti 0,234, z 4,2 (očekivani max 3,8) | slabo, zamijenjeno skenom |
+| E48 sken G | Dukotah + 16/75 LP JPEG | G, svi pomaci | 66 (328 `--full`) | +298 … +328 nat (z ≈ 35) | +25 nat | ništa |
+| E48 sken S | stranica ↔ vlastita slika | S | 220 | z ≈ 14–20 (7–8 prozora, jer stranice imaju ≤ 277 runa) | +19 nat | ništa |
+| E48 sken P | 3 payloada (991 B) | P, svi pomaci | 660 | z ≈ 14–20 (7–8 prozora) | p ≈ 0,17–0,33 | ništa |
+| E49 sken G | 163 izvora 2012–2017 + Cicada OS | G, prošireni DP | 478 | z ≈ 35 (≤ 3 % zastoja) | z 4,65, Bonferroni 1,00 | ništa |
+| E49 po stranicama | 5 velikih (Cicada OS, MP3) | P, prošireni DP | 1.650 | z ≈ 14–20 (7–8 prozora; 10 nije dosegnuto) | z 4,69, +17,7 nat | ništa |
+| E50 (1)–(2) | pikseli 75 LP slika | svi | 525 analitički | filtar provjeren simulacijom | najravniji unigram 105 | isključeno bez skena |
+| E50 (3)–(4) | 328 lokalno ravnih tokova | G, prošireni DP | 656 | z ≈ 35–44 | z 4,3, nul max je veći | ništa |
+| E50 (6) | svi 478 ravni tokovi E49 | P, 180 runa | 26.290 | z ≈ 14, najgore ≈ 0 | z 7,4, Gumbel·Bonferroni 1,00, dekodirano šum | ništa (snaga ograničena) |
+
+**Usporedba s očekivanjima iz izvornih uputa:** uputa je tražila „lažno pozitivne rezultate odbaciti kontrolama i korekcijom za višestruko testiranje”. To se dogodilo četiri puta u ovom bloku: E48(5) p < 0,005 → 0,2; E49 z 4,65 → 1,00; E50(4) z 5,19 (60 nula) → nul max veći (200 nula); E50(6) z 7,40 → 1,00. **Pouka:** z izračunat iz male nule (≤ 60 replika) ili iz normalne aproksimacije za maksimum skena sustavno precjenjuje značajnost. Uvijek treba izravna nula iste duljine (≥ 200) i Gumbelov rep.
+
+## 68. Stanje nakon 21 ciklusa
+1. Razred „ključ = bajtovi ili pikseli bilo kojeg javno arhiviranog Cicadinog artefakta” **iscrpno je testiran** za model jednog ključa kroz LP2 (puna snaga), a za model „ključ ispočetka na svakoj stranici” s ≈ 80–90 % snage. Rezultat je negativan.
+2. Jedino što bi znatno povećalo snagu modela po stranici jest jezični model jači od unigrama (bigrami ili kvadrigrami u DP-u). To je izvedivo, ali ~29× sporije. Ako se nastavlja, to je sljedeći tehnički korak (E51).
+3. Inače preporuka iz §65 ostaje: zaključni sažetak.
+
+# CIKLUS 22 — prijenos u Claude Code, provjera reproducibilnosti i E51: Viterbi po runi + runski kvadrigram u skenu po stranicama (prijedlog §68/2)
+
+Datum: 2026-12-09 · Okruženje: Linux, Python 3.13, numpy 2.5.3, 4 jezgre · podaci preuzeti s `priprema_podataka.py` (fiksni commiti; `ext3/cij` ≈ 500 MB).
+
+## 69. Provjera nakon prijenosa — REPRODUCIRANO
+
+| naredba | rezultat | zapis |
+|---|---|---|
+| `data` | 12.956 runa, SHA-256 `023312066df4…1585` | §1 ✔ identično |
+| `known` | DIVINITY preskoci 48, 74, 84, 132, 159, 160, 250 (−4,33); FIRFUMFERENFE 49, 58 (−4,23); AN END 56 (−4,46); PARABLE izravno | §2 ✔ identično |
+| `stats --reps 600` | 86/12.901 = 0,667 %; χ²(Δ) = 42,056; lag-5 102/2.073; T7 r₁ = +0,3800, p = 0,00033; Δ = 9: 510, Δ = 2: 503, Δ = 17: 401 | §3, §42 ✔ identično |
+| `e33` (10 sim.) / `e33 --full` (20 sim.) | LP2 26,4 / 41,4 / 20,0 / 0,66 %; sve ocjene (spojivo / granično / ODBAČENO) iste kao u §42 | §42 ✔ kvalitativno |
+
+**Napomena:** Monte Carlo srednje vrijednosti u E33 malo izlaze iz raspona u §42 (npr. engleski running key unigram 635 naspram 643–683, Δ₁ 45,6 naspram 33–35; LP1 z 13,6 naspram 15–22; heksa z 3,6–4,9 naspram 4–6). Uzrok je mali broj simulacija (10–20 po tipu) i druga verzija numpyja; nijedna ocjena se ne mijenja. Deterministički dijelovi (data, known, stats) identični su do zadnje znamenke.
+
+## 70. E51, faza 1 — novi sken: Viterbi po runi s točnim retry pravilom + runski n-gram — POTVRĐENO (snaga)
+
+**Problem (§66/§68):** sken iz E48–E50 (`_e48_scan`) zbraja unigramske log-vjerojatnosti u prozorima od 30 runa i dopušta retry pomak ključa samo između prozora. Retry se događa na ≈ 2,8 % runa (≈ 0,8 puta po prozoru), pa poravnanje unutar prozora često puca, a unigram nosi samo 0,40 nat/runa informacije. Zato je model „ključ ispočetka na svakoj stranici” (≤ 277 runa) imao ograničenu snagu.
+
+**Novi sken `_e51_scan` (kod: `cicada_istrazivanje.py e51`):**
+- stanje s = j − i (pokazivač ključa minus položaj runa), vektorizirano preko **svih** početnih pomaka odjednom (kao E48);
+- prijelaz po **svakoj runi**: r = 0 (normalno) ili r = 1..3 retry pokušaja, dopušten **samo ako vrijedi točan uvjet** collision-retry pravila enc(P_i, K[j−v]) = C_{i−1} za v = 1..r, što je ekvivalentno P_i(s) = P_{i−1}(s−v+1); u slučajnom poravnanju to vrijedi na ≈ 1/29^r položaja pa se obrađuje rijetko i ne daje šumu slobodu; kazna r·log q (q = 0,8075);
+- ocjena: runski n-gram (Witten-Bell, relikd `baseline-rune-words`) uz povijest najboljeg puta (Viterbi); memorija O(duljina ključa), bez (n × 29) matrica;
+- `_e51_path` rekonstruira najbolji put (početni pomak, otvoreni tekst) na isječku ključa — na kontroli: početak točno 50.000, 6 retry koraka, **100 % runa točno**, beam LM −4,44.
+
+**(0) Informacija jezičnog modela** (log p po runi na riješenom LP1, koji nije u korpusu; šum = −3,367): red 1 −2,973 (dobitak 0,40 nat/runa) · red 2 −2,625 (0,74) · red 3 −2,342 (1,03) · **red 4 −2,048 (1,32)**.
+
+**(1) Krivulja snage** (LP1 engleski šifriran slučajnim tokom od 100.000 uz retry, umetnut na početak str. 3/20/40; po duljini 12 kontrola i 36 nula; z = (kontrola − sredina nula)/sd nula; ćelija = z sred. / najslabiji / nul max):
+
+| runa | E50 sken (prozori 30, unigram, prošireni DP) | E51 Viterbi, unigram | E51 Viterbi, bigram | **E51 Viterbi, kvadrigram** |
+|---|---|---|---|---|
+| 30 | 0,5 / −1,1 / 2,0 | 1,2 / −0,7 / 3,1 | 6,7 / 4,3 / 2,0 | **14,2 / 11,5** / 3,0 |
+| 60 | 4,3 / −0,9 / 2,9 | 9,3 / 2,3 / 2,1 | 13,0 / 6,0 / 2,9 | **26,4 / 17,2** / 2,1 |
+| 90 | 7,1 / −0,1 / 3,2 | 13,1 / 5,8 / 2,5 | 17,3 / 9,8 / 2,4 | **41,6 / 30,5** / 2,2 |
+| 120 | 11,4 / 2,7 / 2,4 | 18,2 / 12,5 / 2,9 | 22,4 / 15,6 / 2,9 | **46,4 / 34,1** / 2,4 |
+| 180 | 15,4 / 9,7 / 3,5 | 21,5 / 17,7 / 2,1 | 35,1 / 29,4 / 3,1 | **58,8 / 48,8** / 3,6 |
+| 270 | 24,0 / 10,1 / 2,1 | 33,0 / 30,5 / 3,3 | 65,9 / 62,4 / 2,1 | **80,1 / 76,9** / 4,3 |
+
+Oba poboljšanja doprinose: Viterbi po runi (stupac 2 naspram 1) i jači LM (stupci 3–4). Kvadrigram na **30 runa** jači je od starog skena na 180 runa; najkraća LP2 stranica (66 runa) ima najslabiju kontrolu z ≈ 17.
+*Usporedba sa §66:* stari sken na 180 runa ovdje daje 15,4 / 9,7 (§66: 14 / 0,1). Srednja vrijednost se slaže; najslabija kontrola starog skena jako varira među izvlačenjima (6 naspram 12 kontrola), što i jest bio problem. Kod E51 (kvadrigram) najslabija kontrola je uvijek ≥ 0,65 × srednje (najniže na 60 runa: 17,2 / 26,4).
+
+**(2) Robusnost** (kvadrigram, 180 runa, str. 20; 6 kontrola, 12 nula): predznak +1 (P = C + K) z 64,1 (najslabiji 55,4) · ključ „stoji” na 1 % runa (F-interrupter, prijelaz nije modeliran) 40,2 (28,9) · na 3 % 20,5 (**6,9**). Zastoji ključa > 3 % nisu pokriveni.
+
+**(3) Kriterij (postavljen prije mjerenja):** na 180 runa najslabija kontrola z ≥ 5 i medijan ≥ 10 → kvadrigram **48,8 / 59,1 — PROLAZI** (stari sken 9,7 / 15,6). Brzina: 1.000.000 pomaka × 263 runa = 2,8 s po jezgri; na istom ulazu (240 runa) E51 je **4,7–5,6× sporiji** od E50 skena (izmjereno; procjena „~29×” iz §68 bila je pesimistična). Za ključeve od više milijuna simbola uvedena je blokovna obrada (blokovi od 2¹⁸ stanja s preklopom 3n; egzaktno isti rezultat, provjereno na 4 slučaja uključujući kontrolu preko granice bloka; 2,4× brže za L = 6 M).
+
+## 71. E51 (4) — 3 LP hash-block payloada, svaka stranica neovisno, puna snaga — ODBAČENO U TESTIRANOM MODELU
+
+Ponovljen E48(5) novim skenom: 3 payloada (991 B) × 3 preslikavanja (mod/rej/b5) × ± × 55 stranica = **990 testova**, kvadrigramski Viterbi na **cijeloj** stranici (E48 je koristio ≤ 10 prozora unigrama). Nula: **200 slučajnih ključeva iste duljine po stranici i po duljini** (pravilo 4).
+- z svih testova: sredina +0,04, sd 1,03 (dobro kalibrirano), max **5,36**.
+- Najbolja tri, izravno (200 nula iste duljine, Gumbelov rep, Bonferroni × 990):
+
+| stranica | izvor | opaženo | nula (sred. ± sd, max) | Gumbel p → × 990 | dekodirano LM |
+|---|---|---|---|---|---|
+| 16 | payload hash-block, mod, −1 | −1730,5 | −1840,1 ± 20,6, max −1767,5 | 0,0013 → **1** | −8,15 (šum) |
+| 46 | payload hash-block, rej, −1 | −1750,7 | −1859,9 ± 23,8, max −1785,6 | 0,0023 → **1** | −8,30 |
+| 54 (76 runa) | payload hash-block, rej, −1 | −414,7 | −474,9 ± 11,4, max −430,3 | 0,00092 → **0,91** | −6,99 |
+
+Pravi ključ bi na stranici od 263 runa dao ≈ sredina nule + 50 sd (≈ +1.000 nat), ne +110. Dekodirani tekstovi su šum (`BMSNGPREOCNGSNG…`). → Nijedan payload nije ključ nijedne stranice u ovom modelu, sada s punom snagom (najslabija kontrola z ≥ 17 i za najkraću stranicu).
+
+
+## 72. E51 (6) `--full` — svaka stranica neovisno, svi 478 globalno ravni tokovi iz E49 (= E50(6)), puna snaga — ODBAČENO U TESTIRANOM MODELU
+
+**Što:** 478 (izvor × preslikavanje × predznak) × 55 stranica = **26.290 testova**, isti skup kao E50(6), ali kvadrigramski Viterbi po runi na **cijeloj** stranici (E50: 6 prozora unigrama = 180 runa, najslabija kontrola z ≈ 0). Snaga sada: najslabija kontrola z ≥ 17 i za najkraću stranicu (66 runa), ≈ 49 na 180 runa (§70).
+**Nula:** mreža duljina ključa 2·10³ / 2·10⁴ / 2·10⁵ / 2·10⁶ (40 / 24 / 16 / 8 ponavljanja svih 55 stranica), sredina po stranici, skupni sd po duljini (ddof-ispravak): sd 19,6 / 17,0 / 15,2 / 13,8; log-linearna interpolacija. Kandidati zatim izravno: 200 nula iste duljine i iste stranice, Gumbelov rep, Bonferroni × 26.290, dekodiranje.
+**Trajanje:** 15.205 s (4,2 h) na 4 jezgre (stara inačica skena; blokovna inačica, uvedena tijekom izvoda, daje iste rezultate 2,4× brže za L = 6 M).
+
+- Raspodjela z: sredina **+0,01**, sd **1,02**, max **7,41**; z > 4 u 0,228 % testova.
+- **„Teški rep” nije anomalija:** z je standardizirani *maksimum* preko pomaka, dakle približno Gumbelov. Za standardiziranu Gumbelovu varijablu P(z > 4) = 1 − exp(−e^(−5,707)) ≈ **0,33 %**, a maksimum 26.290 takvih testova ima mod (ln N − γ)/1,2825 ≈ **7,49** i očekivanje ln N/1,2825 ≈ 7,94. Opaženo (0,23 %, max 7,41) je **točno ono što daje čisti šum**. Isto objašnjava „teži rep od normalnog” u E50(6) (§66, 0,23 %).
+
+| z | str. | izvor | preslik. | ± | opaženo | nula (200, ista L) | Gumbel p → × 26.290 | dekodirano LM |
+|---|---|---|---|---|---|---|---|---|
+| 7,41 | 19 | 2016 `Saproling.png` | b5 | −1 | −1699,6 | −1833,9 ± 19,5, max −1764,7 | 1,5·10⁻⁴ → **1** | −7,72 |
+| 6,53 | 17 | 2012 `Poster2012Seul.jpg` | mod | −1 | −1722,1 | −1835,4 ± 17,7, max −1775,4 | 2,5·10⁻⁴ → **1** | −7,76 |
+| 6,24 | 16 | 2017 `download.png` | rej | +1 | −1671,4 | −1764,8 ± 18,2, max −1676,0 | 5,9·10⁻⁴ → **1** | −7,70 |
+
+Sljedeći (bez izravne provjere): `Onion_4_adress_runes.jpg` str. 43 (6,09), `EB1911_-_Volume_06.djvu.jpg` str. 19 (5,67), `Poster_2012 us.` str. 43 (5,66), wiki LP stranica str. 52 (5,65), `cAuUz.jpg` str. 36 (5,63).
+Pravi ključ dao bi z ≈ 50 (≈ +900 nat iznad nule), a najbolji kandidat je +134 nat. Dekodirani tekst (`RCSYGTHJOEXLPLOTIRONE…`) je šum. Najbolji kandidati E51 nisu isti kao u E50(6) (tamo `cAuUz.jpg` str. 27, z 7,40), što je također znak šuma: pravi ključ bio bi na vrhu u oba skena.
+
+**Unakrsna provjera:** najbolji kandidat E50(6) (`cAuUz.jpg`, str. 27, z 7,40 u starom skenu) pod E51 sa 200 izravnih nula iste duljine: z od −1,49 do +0,54 za sva 3 preslikavanja i oba predznaka (Gumbel p 0,25–0,97) → potvrđeno da je bio šum. Ni jedan kandidat nije visoko u oba skena.
+
+## 73. E51 (7) `--full` — stranica n ↔ bajtovi vlastite slike, puna snaga — ODBAČENO U TESTIRANOM MODELU (uz ispravku koda)
+
+Ponovljen E48(4) novim skenom: 55 stranica × 3 preslikavanja (JPEG entropijski dio, mod/rej/b5) × ± = **330 testova**.
+**Ispravka:** u prvom izvodu `--full` z za test s jednom stranicom računao se prema sredini nule **stranice 0** (niz duljine 1 broadcastan na 55 sredina, uzet element [0]). Zato su kratke stranice dobile lažni z ≈ 95 (str. 49, 66 runa); izravna provjera s 200 nula odmah je pokazala p = 0,18 / 0,033 (× 330 = 1). Ispravljeno (`_e51_own`, indeks stranice), mreža nula izdvojena u `_e51_grid`, korak (7) ponovljen (radni skript `arhiva/radni_skripti/e51_run7.py`, isti kod kao `e51 --full`). (6) nije bio pogođen: ondje je svaki test vektor od 55 stranica poravnat s vektorom sredina.
+**Rezultat (ispravljeno):** z sredina −0,18, sd 0,98, **max 3,98** (str. 27 ↔ slika 44, rej, −1).
+
+| z | str. ↔ slika | preslik. | ± | opaženo | nula (200, ista L) | Gumbel p → × 330 | dekodirano LM |
+|---|---|---|---|---|---|---|---|
+| 3,98 | 27 ↔ 44.jpg | rej | −1 | −1448,0 | −1507,8 ± 15,6, max −1426,3 | 0,0035 → **1** | −7,80 |
+| 3,71 | 30 ↔ 47.jpg | rej | −1 | −1660,8 | −1710,3 ± 16,5, max −1650,6 | 0,014 → **1** | −7,84 |
+| 2,76 | 46 ↔ 63.jpg | rej | −1 | −1712,9 | −1758,0 ± 13,6, max −1715,3 | 0,012 → **1** | −8,07 |
+
+→ Nijedna LP2 stranica nije šifrirana bajtovima vlastite slike, ni u jednom preslikavanju ili pomaku.
+
+## 74. Usporedba (E48–E51) i stanje nakon 22 ciklusa
+
+| test | model ključa | broj testova | snaga (najslabija kontrola) | najbolji rezultat | zaključak |
+|---|---|---|---|---|---|
+| E48–E50 sken G (jedan ključ kroz LP2) | G | 66 + 478 + 656 | z ≈ 35–44 | nul max veći / Bonferroni 1,00 | ništa (puna snaga; nije ponavljano) |
+| E50 (6) po stranicama | P, 180 runa, unigram | 26.290 | **z ≈ 0** (§66) | z 7,40 → šum | snaga ograničena |
+| **E51 (4)** payloadi po stranicama | P, cijela stranica, kvadrigram | 990 | **z ≥ 17** (66 runa), ≈ 49 (180) | z 5,36, Gumbel·Bonf. 1 | ništa |
+| **E51 (6)** svi ravni tokovi po stranicama | P, cijela stranica, kvadrigram | 26.290 | z ≥ 17 | z 7,41 (= Gumbelov mod 7,49 za šum), Bonf. 1 | ništa |
+| **E51 (7)** stranica ↔ vlastita slika | P | 330 | z ≥ 17 | z 3,98, Bonf. 1 | ništa |
+
+**Što se promijenilo:** rupa u snazi iz §66/§68/2 je zatvorena. Model „ključ ispočetka na svakoj stranici, bilo koji pomak” najopćenitiji je model *neprekinutog* ključa: pokriva i „jedan ključ kroz LP2” i „ključ ispočetka po sekciji”, jer i tada svaka stranica troši neprekinut dio toka. Sada je testiran s punom snagom za sve javno arhivirane artefakte (bajtovi), za payloade i za bajtove vlastitih slika. Rezultat je negativan.
+**Granice (NIJE TESTIRANO u E51):** ključ koji „stoji” na > 3 % runa (kontrola na 3 %: najslabiji z 6,9); 328 lokalno ravnih tokova iz E50(3) i pikselni tokovi u modelu po stranicama (testirani samo u modelu G); preskakanje ključa > 3 položaja; otvoreni tekst koji nije Runeglish/engleski; transformirani izvori (PCM, XOR, video).
+**Metodološka pouka (nova):** z standardiziranog *maksimuma* ima Gumbelov rep; P(z > 4) ≈ 0,33 % i maksimum ≈ 7,5 za 26.290 testova očekuju se od čistog šuma. Prag za „kandidata” u skenu mora se zato izražavati Gumbelovim p iz izravne nule, a ne normalnim z.
+**Ispravka iz ovog ciklusa:** greška u indeksu stranice u (7), opisana u §73; otkrivena izravnom provjerom s 200 nula (pravilo 4 iz CLAUDE.md se isplatilo).
+
+**Stanje nakon 22 ciklusa:**
+1. Razred „ključ = bajtovi nekog javno arhiviranog Cicadinog artefakta” zatvoren je za oba modela neprekinutog ključa s punom snagom (G: E48–E50; po stranici: E51).
+2. Preostali razredi su transformirani izvori (beskonačni, bez prirodnog kandidata) i tajni izvori (po §61.3 nerješivo statistikom).
+3. Zaključni sažetak napisan je u `ZAKLJUCNI_SAZETAK.md`.
+4. Ako se nastavlja: (a) E51 sken za 328 lokalno ravnih tokova i pikselne LSB tokove u modelu po stranicama (≈ 1–2 h); (b) proširiti Viterbi prijelazom „ključ stoji” s kaznom (F-interrupteri, posebno sekcija 0, §32/§37); (c) lag-3 anomalija (§50/§59) i dalje je jedini otvoreni statistički trag.
+
+
+# CIKLUS 23 — (a) lokalno ravni tokovi po stranicama (E52), (b) LP1 F-interrupteri (E53), pet pomoćnih agenata, V-DELETE (E54), afina pravila (E55), kombinirani model (E56)
+
+Datum: 2026-12-09 · Okruženje kao u ciklusu 22 · kontejner je dvaput ponovno pokrenut (prekinuti `e53` i agent 4) → dugi izvodi sada imaju kontrolne točke (`_ck_imap`, `podaci/ckpt/*.jsonl`, izvan gita).
+
+## 75. Organizacija: pet agenata
+
+Na zahtjev korisnika pokrenuto je pet neovisnih agenata (samo čitanje projekta, rad u vlastitim radnim mapama, bez objave i bez pokretanja tuđih programa). Izvještaji su u `arhiva/agenti_c23/`. Brojke iz izvještaja agenata potječu iz koda koji su agenti stvarno pokrenuli u ovoj sesiji; one koje su ugrađene u glavni kod i ponovno izmjerene označene su s „ponovljeno (E5x)”.
+| agent | zadatak | glavni nalaz |
+|---|---|---|
+| 1 | revizija koda E51 | jezgra ispravna; 2 stvarne greške (B1, B2) i 1 aproksimacija (B3) → §76 |
+| 2 | kriptografija: realni generatori naspram otiska LP2 | svi uniformni izvori daju isti otisak; nijedan realni postupak ne daje lag-5, lag-3 i T7 → §78 |
+| 3 | filozofija i sadržaj LP | teme i izvori; testabilne hipoteze (član za granice riječi, prosti zbrojevi kratkih rečenica, konstante u bazi 29); cribovi → §79 |
+| 4 | već dešifrirano: obrasci izbora ključa | obrasci A–H; DH, BASE29 brojevi, φ/σ s proizvoljnim početkom ODBAČENO; `560.13` nikad skeniran (LFS pokazivač) → §83 |
+| 5 | javno stanje 1.–9. 12. 2026. | nema novog dešifriranja; Dukotah C11: postoje konstrukcije (V-DELETE, V-SILENT) s istom statistikom dvojki; lag-6 afino pravilo (gahitchi) → §77 |
+
+## 76. Revizija koda E51 (agent 1) i ispravci
+
+**Potvrđeno ispravno** (testovi agenta u `arhiva/agenti_c23/agent1_izvjestaj.md`): retry uvjet je točan inverz `_encrypt_retry`/`_e49_enc` (oba predznaka, r = 1–3, rubovi; 12/12); Witten-Bell retci se zbrajaju na 1 (razlika od neovisne implementacije ≤ 9,5·10⁻⁷); blokovna obrada egzaktna (41/41); `_e51_path` točan; nula sa sg = −1 egzaktno jednaka nuli za sg = +1 (10/10); ddof ispravan.
+**Greške i ispravci (ciklus 23):**
+- **B1** — `L = len(k) − n − 8`: zadnjih 9 simbola toka nikad nije moglo biti kraj puta (gubitak ≤ 9 pomaka po toku; 1,2 % za payload od 991 B; ključ duljine točno n bacao je grešku). **Ispravljeno** (`L = len(k) − n + 1`, i u `_e51_path`); provjereno: ključ koji završava 0/4/9 simbola prije kraja toka nalazi se (start točan, 100 % runa).
+- **B2** — `_e51_grid` je koristio skupni sd za sve stranice, a sd po stranici je 10,8–30,1 (raste s duljinom stranice) → z po stranici ima sd 0,55–1,54, rangiranje kandidata u E51(6)/(7) bilo je pristrano prema dugim stranicama, a slaganje „max 7,41 ≈ Gumbelov mod 7,49” (§72) dijelom je posljedica miješanja skala. **Ispravljeno**: sd = skupni sd po duljini × faktor stranice (procijenjen iz svih ponavljanja).
+- **B3** — Viterbi čuva jednu povijest po stanju (nije egzaktan max): u 60 prirodnih kontrola gubitak > 0,01 nat u 2 slučaja, najviše 2,7 nat, argmax pravi u 59/60 → zanemarivo prema ≈ +1.000 nat pravog ključa. Nije mijenjano.
+- B4/B5 (ekstrapolacija nule do 9,7 M; nula „bajt mod 29” naspram uniformne): bez sustavnog pomaka.
+**Posljedica za §72–§73:** zaključci ostaju. Agent je izmjerio da pravi ključ i na najkraćoj stranici (66 runa) dobiva skupni z ≥ 12,2 (srednje 13,2), a opaženi maksimumi bili su 7,41 (6) i 3,98 (7) → pravi ključ bio bi na vrhu i ušao bi u izravnu provjeru bez obzira na pristranost rangiranja. Tvrdnju „najslabija kontrola z ≥ 17” iz §70/§74 treba čitati za E51(4) (izravne nule po stranici); za (6)/(7) u skupnoj skali vrijedi ≥ 12,2. **Granica modela (nova):** ako se ključ resetira usred kratke stranice, dio od ≲ 30 runa nije prepoznatljiv (str. 49: 33 rune z ≈ 2,2, 22 rune z ≈ −0,8).
+
+## 77. Javno stanje 1.–9. 12. 2026. (agent 5; dopuna §0)
+
+- **Nema novog dešifriranja ni djelomičnog čitanja LP2**, ni novog izvora ključa. „5 novih stranica / RSA blok” i dalje nije pronađeno.
+- **Dukotah/cicada3301** (11 commitova): C16 (2.470 tokova, V-DELETE/V-SILENT, 21/22 ćelija negativno), C11 key families (958 tokova na pomaku 0, 8 početaka sekcija, 11 registara; negativno 22/22), C5b riješen (detektor „sesija” za T7, na LP2 nije primijenjen), novi izazovi C17–C18.
+- **Važno za nas:** Dukotah C11 pokazuje da najmanje četiri konstrukcije daju istu statistiku dvojki (KEYSKIP = naš collision-retry, V-DELETE, V-SILENT, V-TWOLAYER), a dekoder izgrađen za KEYSKIP s pravim ključem ne čita ostale. **Naši negativi E48–E53 vrijede samo za KEYSKIP** — vidi §81.
+- **gahitchi/cicada_3301** (objavljen 12-08): afino pravilo unutar riječi na lagu 6 (c[i+6] ≡ 24 − 2·c[i]), T7 po polovicama, „redoslijed riječi nije engleski”, XOR odnos u Cicada OS-u (560.13 = b64.txt ⊕ gematria.jpg). Agent je reproducirao 77/1.267 i polovice 42/35, i T7 po polovicama (+0,518 / +0,236). Tvrdnja iz issuea #33 („SUMMOSTUR” iz WELCOME) na stvarnom ciphertextu ne stoji.
+- 2retooz (27 × 27) je oslabio tvrdnju („not complete”); open-liber-primus bez promjena.
+
+## 78. Realni generatori i postupci naspram otiska LP2 (agent 2) — sažetak
+
+32 modela × 500 replika (engleske runske riječi istih duljina kao LP2, C = P + K uz retry); statistike kao `stats`/`e33`/`e38`; vrijednosti LP2 reproducirane.
+- **Svi uniformni izvori ključa** (urandom s odbacivanjem, AES/gpg/openssl, MT `randrange`, Py2.7 `choice`, bajt mod 29, RC4 i reset po stranici/riječi, LFSR 5 bita, 2d10 mod 29, base64 mod 29) daju **isti otisak** i međusobno su nerazlučivi: dvojke z ≈ −0,3, unigram ≈ 0, Δ₁ ≈ +2,0, a ostaju **w5 ≈ +3,7, S3 ≈ −3,2, T7 ≈ +3,7** neobjašnjeni. → Izvor ključa ne može se odrediti iz ovih statistika.
+- ODBAČENO U TESTIRANOM MODELU: retry q = 1 (0 dvojki), retry koji gleda 2–3 rune unatrag (Δ₂ z = −17), retry samo unutar riječi (0 dvojki unutar riječi naspram 60), 2d6 → (6a+b) mod 29 i naivni LFSR (unigram z ≈ −2,2), ključ ispočetka na svakoj riječi / transpozicija + Vigenère / plaintext autokey (unigram), dvostanjske „sesije” q (heterogenost po stranicama −2,0).
+- **Pravilo protiv dvojki s q ≈ 0,81 upućuje na ručni postupak** (softver bi imao q = 1).
+- Lag-5: ključ neovisan o tekstu trebao bi ≈ 70 % razlika na lagu 5 u pet vrijednosti — nije realni generator. Lag-3: ključ koji izbjegava ponavljanje na lagu 3 daje najviše S3 = −5,4·10⁻⁵ (LP2 ≈ 4× jače) → takvi mehanizmi otpadaju. U nultom modelu lag-5, S3 i T7 su nekorelirani (|r| < 0,03).
+- Prijedlozi: katalog generatora kao naredba; lokalna kovarijacija anomalija u prozorima od ≈ 500 runa; nestacionarni q.
+
+## 79. Filozofija i sadržaj (agent 3) — sažetak i hipoteze
+
+- Teme LP1: autonomija spoznaje, hodočašće „prema unutra”, circumference kao ego/unutarnji glas, tri prianjanja (potrošnja, čuvanje, dogma), svetost prostih brojeva i šifriranja. Doslovna podudaranja: Blake („For every thing that lives is Holy”), Rim 2,14 („a law unto themselves”), popularna parafraza Kalama sutte (A WARNING), Crowley (zagonetka 2013); tumačenje: Emerson *Circles*. Preklapanje LP1 fraza s 85 korpusa nije veće od generičke proze.
+- U LP1 ključ je uvijek pojam koji tekst proglašava svetim (DIVINITY, CIRCUMFERENCE → FIRFUMFERENFE, φ(p)); takve riječi kao Vigenère/sjemenke već su testirane (§8, §29, §34, §37).
+- Nalazi neovisni o ključu (agent; pretpostavka da su granice riječi stvarne): LP2 je prozni tekst (medijan 12 riječi po rečenici, LP1 6); **prosti zbrojevi rečenica u LP1 koncentrirani su u kratkim rečenicama** (≤ 8 riječi 0,57, n = 70; ≥ 9 riječi 0,16, n = 32; post hoc); nijedan engleski registar ne objašnjava manjak dvorunskih riječi (latinski isključen); LP2 ne ponavlja rečenice LP1; nema refrena.
+- Hipoteze za testiranje: **H1** član za granice riječi u `_e51_scan` (jednorunske riječi ∈ {A, I}; 99 takvih položaja u LP2); **H5** validator prostih zbrojeva samo na rečenicama ≤ 8 riječi; **H3** konstante i veliki brojevi u bazi 29 (π, e, φ, hash AN END, payload kao cijeli broj). Cribovi (A/I, THE, DIVINITY, CIRCUMFERENCE u 7 dugih „utora”…) u izvještaju agenta. Status: **NIJE TESTIRANO**.
+
+## 80. E53 — LP1 F-interrupteri u Viterbiju, sekcija 0 — ODBAČENO U TESTIRANOM MODELU
+
+**Model:** F otvorenog teksta → nešifrirani ᚠ, ključ ne napreduje (LP1 konvencija, §2). U Viterbiju: na C_i = ᚠ dodatni prijelaz s+1 → s uz P_i = F; retry uvjet za sljedeću runu ostaje točan; blokovna obrada s preklopom i prema gore (egzaktno, provjereno); `_e51_path` rekonstruira i interruptere. Sekcija 0 (str. 0–2) ima 34/729 ᚠ (§32: višak); F u LP1 tekstu 1,57 %.
+**(1) Krivulja snage** (z sred. / najslabiji; LP1 tekst umetnut na str. 0/1/2, 12 kontrola, 36 nula):
+
+| runa | E51 na kontroli s F-int. | **E53 na kontroli s F-int.** | E53 na kontroli bez F-int. |
+|---|---|---|---|
+| 66 | 18,6 / 2,8 | **20,0 / 18,5** | 20,0 / 18,5 |
+| 120 | 29,9 / 9,2 | **34,6 / 30,6** | 34,6 / 30,7 |
+| 180 | 57,1 / 32,2 | **57,2 / 54,2** | 57,1 / 54,1 |
+| 262 | 51,5 / 27,0 | **54,7 / 48,4** | 54,7 / 48,4 |
+
+E53 ne gubi snagu na kontrolama bez interruptera (dekodirani otvoreni tekst je isti: F se dobiva ili interrupterom ili dešifriranjem). Rekonstrukcija puta na kontroli s interrupterima: start točan, 3–5 interruptera, 99,2–100 % runa.
+**(2) Payloadi × 55 stranica** (990 testova, 200 nula po stranici i duljini): z sredina +0,05, sd 1,06, max 5,24 (str. 16, hash-block mod −1: Gumbel p 0,0011 × 990 = 1; beam LM −8,15). Drugi 3,86 → 1.
+**(3) Sekcija 0 (str. 0–2) × 478 globalno ravnih tokova** = 1.434 testa: z sredina +0,00, sd 1,07, **max 6,04** (Gumbelov mod šuma 5,22): `Necrome.jpg` b5 +1, str. 1: opaženo −1611,3, nula (200, L = 112.456) −1686,5 ± 15,9, max −1630,3 → Gumbel p 0,0016 × 1.434 = **1**; beam LM −8,83 (šum), put sa 5 interruptera je šum.
+**Napomene:** ovaj izvod je pokrenut prije ispravaka B1/B2 (skupni sd; zadnjih 9 pomaka) i prekinut restartom nakon prve od tri izravne provjere; zaključak ne ovisi o tome (sve konačne odluke iz izravnih nula). E53 za svih 55 stranica obuhvaćen je kombiniranim modelom E56 (§85).
+**Ponovljeno s ispravljenim kodom** (`e53` zadano nakon B1/B2 i preuređenja u `_e5x_run`, log `arhiva/radni_skripti/e53_zadano_c23.log`, 947 s):
+- (2) payloadi: isti vrh (str. 16, z 5,24, Gumbel p 0,0011 × 990 = 1).
+- (3) sekcija 0 × 478: z sredina −0,00, sd 1,13, max **6,84**. Isti kandidati kao prije: `Necrome.jpg` b5 str. 1/2, z 6,84 / 6,40 (B2 skala po stranici podigla je z). Izravne nule daju Gumbel p 0,0016 / 0,0014 / 0,0029 × 1.434 = **1**. Putovi su šum.
+- Skupni sd mreže samo za str. 0–2 nije monoton (19,7 / 17,1 / 11,2 / 17,0) jer ima malo ponavljanja po duljini. To utječe samo na rangiranje; odluke se temelje na izravnim nulama.
+- Zaključak nepromijenjen: **ODBAČENO U TESTIRANOM MODELU**.
+
+## 81. E54 — snaga skena pod Dukotahovom konstrukcijom V-DELETE — POTVRĐENO (granica): E51 je slijep, prijelaz „brisanje” vraća snagu
+
+**V-DELETE** (reimplementirano prema opisu u Dukotah `CHALLENGES.md`/C11; njihov kod nije pokretan): strogi filtar (dvojka uvijek preskače simbol ključa), zatim se svaka šifrirana runa briše s vjerojatnošću 0,187 zajedno sa svojim otvorenim tekstom i simbolom ključa. Statistika dvojki ista kao LP2 (Dukotah M1).
+**Prijelaz „brisanje” (dl):** iz stanja s−d u s (d = 1..dl), bez uvjeta, kazna d·log 0,187; blokovi s preklopom (3 + dl)·n (egzaktno).
+
+| runa | E51 na V-DELETE | dl = 1 na V-DELETE | dl = 2 na V-DELETE | dl = 2 na KEYSKIP |
+|---|---|---|---|---|
+| 120 | **0,9 / −1,1** | 23,4 / 16,1 | 19,4 / 10,4 | 47,2 / 41,6 |
+| 180 | **1,7 / −1,3** | 19,5 / 11,0 | 30,3 / 13,9 | 67,2 / 57,4 |
+| 262 | **0,7 / −1,7** | 32,4 / 24,0 | 44,8 / 30,9 | 90,8 / 78,6 |
+
+**Zaključak:** **E51 (i stoga E48–E53) s pravim ključem ne prepoznaje V-DELETE** — svi naši dosadašnji negativi vrijede samo za KEYSKIP. S prijelazom dl = 2 snaga je dobra (najslabija kontrola ≥ 10 od 120 runa), a na KEYSKIP se ništa ne gubi. Rekonstrukcija puta pod V-DELETE: start točan, 73–85 % vidljivih runa točno, tekst čitljiv. **V-SILENT** (mod 36, 7 nijemih simbola) i **V-TWOLAYER** (drugi skriveni pomak) nisu aditivne šifre mod 29 nad istim tokom → **NIJE TESTIRANO**.
+
+## 82. E55 — afino pravilo unutar riječi na lagu 6 (gahitchi) — POTENCIJALNO ZANIMLJIVO
+
+**Test (definiran prije pokretanja):** lagovi 1–12, sva 812 pravila c[i+k] ≡ a·c[i] + b (a = 1..28), parovi unutar riječi; nula = uniformne rune s pravilom protiv dvojki (q = 0,8075) i istim duljinama riječi; family-wise max z preko lagova i pravila; replikacija u polovicama (str. 0–27 / 28–54); pozitivna kontrola; usporedba preko granica riječi.
+- **LP2, lag 6:** 27x+24 (c[i+6] ≡ 24 − 2·c[i]) **77/1.267**, z 5,13 — **jedino pravilo koje je najbolje u obje polovice** (A z 3,92, B 3,32); preko granica riječi 405/11.683 (očekivano 402,9) — nema efekta. Brojke agenta 5 i gahitchija **REPRODUCIRANE**.
+- Nula, 10.000 replika (`e55 --reps 10000`): unaprijed zadani family-wise max z: LP2 6,33 (dominira lag 12 s 10 parova) → **p = 0,195**. Lokalni p na lagu 6: **0,0022**; Gumbel lokalni 0,0037 × 12 lagova = **0,044**. Replikacija istog najboljeg pravila u obje polovice na bilo kojem od 12 lagova: u nuli **0,019**.
+- **Naknadna (post hoc) ispravka statistike:** max z je loš izbor (lagovi s malo parova imaju teški rep; pozitivna kontrola s 3 % umetnutih parova otkrivena je samo 10/50 puta). Min lokalnog p preko lagova (leave-one-out kalibracija iste nule) daje family-wise **p = 0,0165**, a kontrola se tada otkriva 42/50 puta. Jer je statistika promijenjena nakon pogleda, ne vrijedi kao preregistrirana.
+- **Ocjena:** dosljedno u polovicama i ograničeno na unutar riječi, ali family-wise p ≈ 0,02–0,04 (post hoc) / 0,2 (preregistrirano) → **POTENCIJALNO ZANIMLJIVO**, na istoj razini kao lag-3 (§50) i lag-5 (§9). Za aditivnu šifru s ključem neovisnim o tekstu takav odnos ne bi trebao postojati; mehanizam nije poznat. Agent 2 (§78) je pokazao da realni generatori ključa ne daju ni lag-5 ni lag-3; lag-6 afino pravilo nije uključeno u njegov katalog.
+
+## 83. Već dešifrirano: kako Cicada bira ključ (agent 4) — tri testa ODBAČENO U TESTIRANOM MODELU; ispravak §64
+
+Agent 4 je nakon restarta nastavljen. Izvještaj je u `arhiva/agenti_c23/agent4_izvjestaj.md` i sadrži tablicu poznatih rješenja 2012–2014 i LP1 s izvorom ključa za svako; dio stavki provjeren je računom (3301·509·503, 761 = THE INSTAR EMERGENCE, XOR triju payloada 2014, p·q RSA 2014, Vigenère ključ male OutGuess slike = otvoreni tekst prethodne stranice).
+**Obrasci izbora ključa:**
+- (A) riječ iz ranijeg Cicadinog teksta (DIVINITY, CIRCUMFERENCE, „WELCOME PILGRIM TO THE”);
+- (B) funkcija imenovana u riješenom tekstu (φ);
+- (C) svojstvo slike;
+- (D) **ranija Cicadina datoteka kao XOR-pad s eksplicitnim pomakom** (2013. triput: 761.mp3, `_560.00`, `560.13` + „Offset:12821”);
+- (E) book code;
+- (F) transformacije bez parametara (Atbash, Atbash+3, NOT, obrnuti bajtovi, XOR);
+- (G) faktorizacija;
+- (H) gematrija kao validator.
+
+A, B, C i E daju niskoentropijski ključ, što je za LP2 već isključeno (§42, §45, §23/§26). S otiskom LP2 spojivi su samo D, programski slučajni tok (`RAND`/`BASE29` iz specifikacije 2013.) i hash.
+
+**Testovi agenta** (svaki s pozitivnom kontrolom, nulom iste duljine i modela, Gumbelom, Bonferronijem; model ± i Atbash-kompozicija, retry q = 0,8075):
+
+| test | model | testova | kontrola z | max z | Gumbel p × testovi | status |
+|---|---|---|---|---|---|---|
+| A: k_i = g^i mod p, p ∈ {3301, 1033, 761, 509, 503, 167}, svi primitivni korijeni | G (`_e48_scan`) | 16.064 | 26,6–42,6 | 5,12 | 1 | ODBAČENO U TESTIRANOM MODELU (samo G) |
+| B1: 15 velikih Cicadinih brojeva u bazi 29 (payload 49–51, AN END hash, P.S. 2012, RSA 2014, PGP 7A35090F moduli, hash-block payloadi), MSD/LSD | po stranici (E51) | 6.600 | 22,4–60,5 | 4,77 | 1 | ODBAČENO U TESTIRANOM MODELU |
+| B2: isto | G | 120 | — | 2,80 | 1 | ODBAČENO U TESTIRANOM MODELU |
+| C1: φ(n), σ(n), φ(n)−1 mod 29, n₀ ≤ 2·10⁶ | G | 12 | 40,7 | 1,67 | 0,72 | ODBAČENO U TESTIRANOM MODELU |
+| C2: isto, ispočetka na svakoj stranici, n₀ ≤ 5.000 | po stranici (E51) | 660 | 70,0 | 4,24 | 1 | ODBAČENO U TESTIRANOM MODELU |
+
+**Ispravak §64:** `DATA/560.13` (118.818.811 B prema LFS pokazivaču, sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`) i `560.13.rev` lokalno su samo **Git LFS pokazivači od 134 B**. E49 ih je filtrom „≥ 1.500 B” preskočio, a §64 ih pogrešno navodi među izvorima. Provjereno u ovom ciklusu: u `podaci/ext` i `podaci/ext3` nema drugih LFS pokazivača. **`560.13` nikad nije skeniran → NIJE TESTIRANO.** To je jedina poznata datoteka koju je Cicada koristila kao pad s eksplicitnim pomakom (obrazac D). Dukotah ju je testirao na 0,782 % pomaka (prema agentu 4, DLED R12-A1, R40-B3).
+Dohvat iz ove sesije nije uspio:
+- `git lfs pull` odbija git proxy, jer repozitorij nije dodan sesiji;
+- dodavanje repozitorija `cijhho123/cicada3301` odbio je sustav dopuštenja;
+- archive.org blokira mrežna politika.
+
+Potrebna je korisnikova odluka (dodati repozitorij samo za čitanje ili datoteku ručno staviti u `podaci/`).
+**Netestirani kandidati** (rangirano, iz izvještaja):
+- K1: `560.13` iscrpno, G i po stranici;
+- K2: Atbash/Beaufort/Atbash+3 kompozicija za sve tokove E48–E52 (dosad samo P = C ∓ K);
+- K3: invertirani bitovi i obrnuti redoslijed bajtova (za mod-preslikavanje NOT = drugi predznak + Caesar 23, dakle nepokriveno);
+- K4: XOR parova Cicadinih datoteka;
+- K5: XOR na 5-bitnom indeksu (neaditivno, treba novi Viterbi);
+- K6: DH po stranici;
+- K7: hash identifikatora stranice;
+- K8: onion blobovi (nisu lokalno).
+
+Svi su NIJE TESTIRANO.
+
+## 84. E52 — 328 lokalno ravnih tokova (E50(3)) po stranicama, E51 kvadrigram — ODBAČENO U TESTIRANOM MODELU
+
+**Pitanje (§74/4a):** E50(3) je lokalnim filtrom (prozori 13.000 runa) izdvojio tokove koji su ravni samo lokalno, a skenirani su samo jednim ključem kroz LP2 (model G, slabiji od 300 runa). Daje li neki od njih ključ za pojedinu stranicu?
+**Izvedba:** `e52 --full` (log `arhiva/radni_skripti/e52_full.log`; 4 jezgre; ≈ 3,9 h; kontrolne točke):
+- tokovi i stranice:
+  - (1) odabir je reproduciran: **328 tokova** (pikseli 21 / 7,2 M simbola, E48 tokovi 216 / 166,0 M, datoteke 91 / 38,8 M);
+  - (3) svaki tok × ± × 55 stranica = **36.080 testova** (cijela stranica, svi pomaci, retry pravilo, runski kvadrigram);
+- kontrola i kalibracija:
+  - (2) pozitivna kontrola na **stvarnom nestacionarnom toku**: LP1 tekst (269 runa) šifriran tokom „slika 06 R LSB b5” od pomaka 447.287, unutar lokalno ravnog prozora → početak puta **točan**, 100 % runa, z **70,9**;
+  - nula po duljini ključa (2.000–2.000.000) i po stranici, ispravljena kalibracija B2: skupni sd 19,5 → 13,8, faktor stranice 0,60–1,34.
+
+**Rezultat:** z sredina −0,08, sd 1,08, **max 8,03**; z > 4 u 0,338 % (Gumbelov rep, §72: 0,33 %); Gumbelov mod maksimuma šuma za 36.080 testova ≈ **7,73**.
+
+| z | stranica | tok | opaženo | nula (200, ista duljina) | Gumbel p × 36.080 | beam LM |
+|---|---|---|---|---|---|---|
+| 8,03 | 22 (131 runa) | LP slika 04.jpg b5, −1 | −715,2 | −781,6 ± 10,7 (max −736,5) | 0,00026 → **1** | −6,80 |
+| 7,96 | 52 (179) | LP slika 03.jpg rej, −1 | −1042,7 | −1119,3 ± 13,1 (max −1076,2) | 0,00044 → **1** | −7,54 |
+| 7,58 | 26 (265) | LP slika 53.jpg mod, +1 | −1636,2 | −1726,4 ± 14,8 (max −1680,1) | 0,00036 → **1** | −7,63 |
+
+**Provjera dekodiranjem i nova napomena o beam LM.** Beam LM kandidata (−6,8 do −7,6) viši je od „šuma ≈ −8,9”. Usporedba „−8,9” ipak nije ispravna: u `_e51_check` se beam pokreće od početka **najboljeg** puta, izabranog između ~10⁶ pomaka pomoću runskog kvadrigrama, a to podiže i engleski LM. Nula istog postupka (radni skripti `beam_nul.py`, `beam_reg.py`): najbolji put slučajnog toka iste duljine daje beam LM:
+- str. 22: −7,76 ± 0,19 (30 nula);
+- str. 52: −7,95 ± 0,14;
+- str. 26: −8,15 ± 0,19.
+
+Opaženi su iznad svih 30 nula, ali i ocjene skena kandidata su ekstremne (maksimumi od 36.080). Regresija u nuli (str. 22, 80 nula): r = 0,24 između ocjene skena i beam LM-a. Na opaženoj ocjeni (6 sd iznad sredine, ekstrapolacija) predviđeno je −7,38 ± 0,24, a opaženo je −6,80 (rezidual z +2,4; najbolji od 3 kandidata). Pravi ključ daje ≈ −4,4 (§70). **Tekst je nečitljiv** (str. 22: „MNLSOMNYMUPYAMOTIARSCMYLIOAAGETEAUEOROWSBAGE…”; str. 52: „DEBEEABXOECURWOTECJAEAPTTHETWHEDGNG…”; str. 26: „OEULPEOEICBECURXLCPREPFDEAODSROEF…”).
+**Posljedica za buduće provjere:** „šum ≈ −8,9” vrijedi za slučajan početak; za kandidate iz skena referentna vrijednost je ≈ −7,4 do −8,2 (ovisno o duljini stranice i toka).
+**Zaključak:** nijedan od 328 lokalno ravnih tokova (uključujući 21 pikselni tok LP slika) nije ključ nijedne stranice LP2 **u modelu KEYSKIP** (P = C ∓ K, retry q ≈ 0,81, bez F-interruptera, ključ kontinuiran unutar stranice, početak bilo gdje u toku) → **ODBAČENO U TESTIRANOM MODELU**. Snaga: najslabija kontrola z ≥ 12 i na stranici od 66 runa (§76), a pravi ključ bio bi daleko iznad 8. Nije pokriveno:
+- V-DELETE i F-interrupteri za ove tokove (E56 pokriva 478 globalno ravnih tokova, ne ovih 328);
+- Atbash/Beaufort kompozicije (K2);
+- reset ključa usred stranice za dijelove ≲ 30 runa.
+
+## 85. E56 — kombinirani model (KEYSKIP + F-interrupteri + V-DELETE brisanje, dl = 2), 478 globalno ravnih tokova × 55 stranica — ODBAČENO U TESTIRANOM MODELU
+
+**Pitanje:** §81 je pokazao da su svi dosadašnji negativi (E48–E53) vrijedili samo za KEYSKIP. Je li neki od 478 globalno ravnih tokova ključ neke stranice ako je šifra V-DELETE ili ima LP1 F-interruptere?
+**Model:** Viterbi po runi (`_e51_core`) s tri dodatne vrste prijelaza:
+- točan retry uvjet;
+- na C_i = ᚠ dodatni prijelaz „ključ stoji” (P = F);
+- brisanje 1–2 simbola ključa bez uvjeta, uz kaznu d·log 0,187.
+
+Ostalo kao E51: runski kvadrigram, cijela stranica, svi pomaci. Izvedba: `e56 --full` (log `arhiva/radni_skripti/e56_full.log`; 4 jezgre; 5,6 h; kontrolne točke).
+**(1) Krivulja snage** (LP1 tekst umetnut na početak str. 0/1/2; 9 kontrola po vrsti, 24 nule po duljini i modelu; z sred. / najslabiji):
+
+| runa | E51 / KEYSKIP | E51 / KEYSKIP+F-int. | E51 / V-DELETE | **E56 / KEYSKIP** | **E56 / KEYSKIP+F-int.** | **E56 / V-DELETE** |
+|---|---|---|---|---|---|---|
+| 66 | 26,9 / 18,2 | 23,3 / 6,2 | −0,2 / −1,5 | 20,8 / 5,1 | 20,5 / 3,5 | 6,6 / 0,5 |
+| 120 | 41,3 / 34,2 | 30,9 / 8,0 | −0,3 / −1,7 | 58,4 / 35,2 | 58,4 / 35,2 | 19,8 / 6,7 |
+| 180 | 62,2 / 56,7 | 43,7 / 13,4 | 2,1 / −0,6 | 65,1 / 51,4 | 64,7 / 52,6 | 30,7 / 25,1 |
+| 262 | 121,0 / 110,5 | 79,2 / 17,5 | 2,1 / −1,4 | 73,3 / 60,4 | 73,1 / 59,1 | 36,1 / 26,3 |
+
+E56 pokriva sve tri konstrukcije od ≈ 120 runa naviše; najslabija kontrola je V-DELETE na 120 runa (z 6,7). Na stranicama od ≈ 66 runa snaga za V-DELETE je slaba (najslabija kontrola 0,5), a za KEYSKIP slabija od E51 (5,1 naspram 18,2): veća sloboda puta podiže maksimum nule. **Za KEYSKIP i dalje vrijedi E51 (§72, §84); E56 dopunjuje, ne zamjenjuje.**
+**(2) Payloadi × 55 stranica** (990 testova, 200 nula po stranici i duljini): z sredina +0,07, sd 1,04, max 4,42 (str. 45, hash-block b5 +1: Gumbel p 0,0037 × 990 = **1**); drugi 4,04 (str. 1) → 1.
+**Kalibracija:** skupni sd nule 9,6 / 7,9 / 6,9 / 6,1 (L = 2·10³ … 2·10⁶; manji od E51 jer slobodniji put smanjuje raspršenje maksimuma), faktor stranice 0,57–1,29.
+**(4) 478 tokova × 55 stranica = 26.290 testova:** z sredina −0,08, sd 1,07, **max 6,61** (Gumbelov mod maksimuma šuma ≈ 7,49). Izravne provjere (200 nula iste duljine i modela):
+
+| z | str. | tok | opaženo | nula | Gumbel p × 26.290 |
+|---|---|---|---|---|---|
+| 6,61 | 9 | Cicada OS `DATA/_560.00.rev` mod −1 | −1027,6 | −1055,1 ± 6,8 (max −1034,2) | 0,0037 → **1** |
+| 6,07 | 0 | 2015 `Plannedp.jpg` mod −1 | −1013,7 | −1050,2 ± 7,7 (max −1017,6) | 0,0015 → **1** |
+| 5,97 | 11 | 2012 `vjuNp.jpg` b5 +1 | −1051,9 | −1099,7 ± 8,2 (max −1064,0) | 0,00042 → **1** |
+
+**Dekodiranje:** putovi su nečitljivi:
+- str. 9: „UISEDIFLYENADDOCCSOPERODUTTOOBECOSSOUNFRENAD…”;
+- str. 0: „HATUGOTTEWHATNGWOOFCITLEMISHYPIDMWALLALEXFOR…”;
+- str. 11: „IANREURTHTEAFOOLMASFUNSCSTEAMAREACLEWIRECLUC…”.
+
+Engleski quadgram puta je −5,0 do −5,4, ali taj put je optimiran uz slobodu brisanja, pa vrijednost nije usporediva s −4,7 za fiksni ključ. Beam LM −8,65 do −9,17 računa `_beam_retry` bez brisanja, pa za ovaj model nije mjerodavan; odluka se temelji na z i izravnoj nuli.
+**Zaključak:** **ODBAČENO U TESTIRANOM MODELU.** Model: 478 globalno ravnih tokova (E49/E50(6)) × 55 stranica; ključ kontinuiran unutar stranice, početak bilo gdje; KEYSKIP, LP1 F-interrupteri i V-DELETE (vjerojatnost brisanja 0,187, do 2 uzastopna brisanja). Time je zatvorena granica iz §81 za te tokove. **Nije pokriveno:**
+- V-DELETE na kratkim stranicama (≲ 80 runa);
+- 328 lokalno ravnih tokova iz E52 u ovom modelu;
+- V-SILENT i V-TWOLAYER;
+- Atbash/Beaufort kompozicije;
+- `560.13`.
+
+## 86. Stanje nakon ciklusa 23 i prijedlozi
+
+**Ispunjeno iz §74/4:**
+- (a) 328 lokalno ravnih i pikselnih tokova po stranicama → ODBAČENO (§84);
+- (b) F-interrupteri u Viterbiju → ODBAČENO za sekciju 0 (§80) i za svih 55 stranica u kombiniranom modelu (§85).
+
+**Novo u ciklusu 23:**
+- revizija koda E51: B1/B2 ispravljeni, zaključci §72–§73 ostaju (§76);
+- **granica KEYSKIP**: E51 je slijep za V-DELETE (§81), a ta je granica zatvorena za 478 tokova (§85);
+- lag-6 afino pravilo REPRODUCIRANO, POTENCIJALNO ZANIMLJIVO (§82);
+- realni generatori ne objašnjavaju lag-5/lag-3/T7 (§78);
+- obrasci Cicadinog izbora ključa i tri nova negativna testa (§83);
+- **ispravak §64:** `560.13` nikad nije skeniran (§83);
+- metodološka napomena: referenca beam LM-a za kandidate iz skena nije −8,9 nego ≈ −7,4 do −8,2 (§84).
+
+**Kontrolne točke:** dugi izvodi (`e52`, `e53`, `e56` i nule E51-mreže) pišu u `podaci/ckpt/*.jsonl` i nastavljaju se nakon prekida. Ključ posla je `repr(job)`, pa promjena definicije posla zahtijeva brisanje datoteke.
+
+**Prijedlozi za ciklus 24** (redom po omjeru vrijednosti i troška):
+1. **`560.13`** (118,8 MB, jedini Cicadin pad s eksplicitnim pomakom) — G i po stranici (E51, E56). Preduvjet: korisnik dopušta repozitorij `cijhho123/cicada3301` (samo čitanje, LFS) ili datoteku stavlja u `podaci/ext3/cij/2013/additional files/Cicada OS/cicados/DATA/560.13` (sha256 `db79072c…`). Trošak ≈ 118,8 M simbola × 3 preslikavanja × ±: E51 ≈ 6 h, E56 ≈ 15 h na 4 jezgre (procjena iz brzina §84/§85).
+2. **K2/K3:** Atbash, Beaufort i Atbash+3 kompozicije te NOT i obrnuti bajtovi za 478 + 328 tokova u E51. Jeftinije je proširiti `_e51_job` na C′ = f(C) nego graditi nove tokove.
+3. **E56 za 328 lokalno ravnih tokova** (≈ 4 h × 2,6 ≈ 10 h).
+4. **Lag-6 / lag-5 / lag-3:** lokalna kovarijacija anomalija u prozorima ≈ 500 runa (agent 2) i zajednički model. Pita se jesu li to isti položaji i iste riječi, što bi upućivalo na jedan mehanizam (npr. ručno ponavljanje ključa unutar riječi).
+5. Hipoteze agenta 3: H1 (A/I za jednorunske riječi u LM-u skena), H5 (validator prostih zbrojeva na rečenicama ≤ 8 riječi).
+6. Instrumenti za V-SILENT i V-TWOLAYER (Dukotah C11) — prvo krivulja snage, pa sken.
+
+
+---
+
+# CIKLUS 24 — `560.13` (Cicada OS) kao izvor ključa (E58) i kompozicije tokova (E57) (prijedlozi §86/1 i §86/2)
+
+Datum: 2026-12-10 · Claude Code (oblak, 4 jezgre).
+
+## 87. Dohvat `560.13` i E58: max-stabilna nula za tok od 118,8 M — ODBAČENO U TESTIRANOM MODELU
+
+**Dohvat** (korisnik je dopustio dohvat iz `cijhho123/cicada3301` samo za čitanje, a zatim i preuzimanje DATA/560.13):
+- Neuspjeli putovi:
+  - anonimni git kanal za čitanje ne poslužuje LFS;
+  - `media.githubusercontent.com` vraća 404;
+  - LFS batch API odbija git proxy;
+  - `add_repo` s pravom pisanja odbijen je i nije ponavljan.
+- Uspjeli put: `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13`, datoteka iz arhiviranog ISO-a Cicada OS-a (2013.).
+  - Mreža: osobno okruženje `cicada_lp2` s dopuštenim hostovima `archive.org` i `ia800905.us.archive.org`, oba odobrena od korisnika.
+  - Datoteka: 118.818.811 B, sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`. **POTVRĐENO:** sha256 i veličina odgovaraju LFS pokazivaču iz `podaci/ext3/cij`.
+  - Datoteka je spremljena u `podaci/dl560/560.13`, izvan gita.
+- Program iz ISO-a nije pokretan; čitaju se samo bajtovi.
+
+**Zašto baš ta datoteka:** 2013. je Cicada dala „Dataset:13 Offset:12821 Data:…”, što se rješava XOR-om s `560.13` od tog pomaka (agent 4, §83, obrazac D). To je jedini poznati Cicadin pad s eksplicitnim pomakom koji nikad nije skeniran (§83, ispravak §64).
+
+**Metoda (nova):** ravna nula za 118,8 M simbola izravno bi bila preskupa: 200 nula × 118,8 M × 55 stranica.
+- Viterbi-maksimum preko L početaka približno je maksimum m = L/L0 neovisnih blokova duljine L0. Gumbelova raspodjela je max-stabilna: ako je max za L0 Gumbel(loc, β), onda je za L ≈ Gumbel(loc + β·ln(L/L0), β).
+- Nula se mjeri na L0 = 2·10⁶ (48 replika po segmentu) i ekstrapolira na 118,8 M (faktor ≈ 59), odnosno 107,7 M (rej) i 172,3 M (b5).
+- Funkcije: `_e58_gumbel_null`, `_e58_p`.
+
+**Rezultati (`e58`, zadano, koraci 0–2):**
+
+| korak | rezultat |
+|---|---|
+| (0) bajtovi | sredina 127,50, χ² 268 (df 255) → uniformno slučajni |
+| (0) filtar | mod 118.818.811 simbola, unigram 28,6, Δ 27,0; rej 107.677.654, 28,0 / 27,0; b5 172.281.572, 28,0 / 27,0 → **sva tri prolaze** (LP2 26,4 / 41,4; prag 45 / 60) |
+| (1) kontrola, pomak 12821 | LP1 tekst 263 runa, KEYSKIP s `560.13` mod −1: sken −458,5, početak puta točno 12821, 100 % točnih runa; ekstrapolirana nula loc −1655,6, β 11,1 → z 83,5, p 1,7·10⁻⁴⁷ |
+| (1) kontrola, slučajni pomak 60.588.784 | −566,7, početak točan, 99,6 % runa; z 82,2, p 9,3·10⁻⁴⁷ |
+| (2) validacija max-stabilnosti | 5 segmenata (str. 0–2 kao jedan tok, str. 5, 20, 33, 49); Gumbel iz 48 nula duljine 2·10⁵ predviđa loc za 2·10⁶. Predviđeni − izmjereni loc: +3,5, −3,0, −2,5, +6,3, +1,3, uz β 7,5–18,4, dakle pogreška ≤ 0,5 β. p-vrijednosti 48 × 5 izravnih nula od 2·10⁶ pod predviđanjem: sredina 0,52, udio < 0,05 je 0,042, udio < 0,01 je 0,008 → **kalibrirano** |
+
+**Zaključak metode:** REPRODUCIRANO / POTVRĐENO na kontrolama.
+- Max-stabilna ekstrapolacija za faktor 10 kalibrirana je u repu (0,042 i 0,008 prema nominalnim 0,05 i 0,01). Kontrola na punoj duljini toka pronalazi točan pomak sa z > 80.
+- Snaga je dakle velika (snaga po stranici, §70). Faktor 59 je iza izravno provjerenog raspona, ali Gumbelova stabilnost ne ovisi o faktoru ako su blokovi neovisni; za Viterbi preko pomaka to vrijedi osim na rubovima blokova.
+
+**(3) Model G** (`e58`, drugi izvod nakon ispravka OOM-a; koraci 0–2 ponovljeni s istim brojkama): str. 0–2 = 729 runa kao jedan tok (27²), jedan ključ iz `560.13` od bilo kojeg pomaka, KEYSKIP, E51 kvadrigram; nula iz 48 × 2·10⁶ (segment (0,3) iz koraka 2) + max-stabilnost.
+
+| preslikavanje, predznak | z | p |
+|---|---|---|
+| rej −1 | +1,11 | 0,126 |
+| mod +1 | −0,58 | 0,693 |
+| mod −1 | −0,62 | 0,712 |
+| b5 +1 | −0,85 | 0,812 |
+| rej +1 | −1,00 | 0,867 |
+| b5 −1 | −1,61 | 0,988 |
+
+Najmanji p × 6 = 0,754 → **ODBAČENO U TESTIRANOM MODELU.** Model: `560.13` mod/rej/b5 ± kao jedan kontinuirani ključ kroz str. 0–2, početak bilo gdje u 118,8 M, KEYSKIP, bez F-int., V-DELETE i kompozicija. Snaga: kontrola od 263 runa ima z ≈ 83, a 729 runa daje još jači signal.
+
+**Tehnička napomena (OOM):** stari `_e48_map` za b5 gradio je int64 matricu bitova (≈ 64 B po ulaznom bajtu). Za 560.13 to je ≈ 11 GB po radniku, pa je jedan radnik ubijen, a `multiprocessing.Pool` je zastao bez greške (prvi zadani izvod prekinut je zbog toga).
+- Ispravak: b5 se računa u dijelovima od 5 MiB; vrijednosti su identične staroj funkciji (provjereno).
+- Ključ se sprema jednom kao uint8 u `podaci/ckpt/kljucevi/` i radnici ga dijele s mmap (`_e58_key`; najveći RSS 782 MB).
+- Pouka: za tokove od 10⁸ i više simbola gradi ključ jednom i dijeli ga; zastoj Poola znači ubijenog radnika → provjeri `dmesg`.
+
+**(4) Svaka stranica neovisno** (`e58 --full`): 55 str. × 3 preslikavanja × ± = 330 testova; ključ `560.13` počinje bilo gdje i kontinuiran je unutar stranice; KEYSKIP; E51 kvadrigram; nula po stranici iz 48 × 2·10⁶ (β 6,2–14,4) uz max-stabilnu ekstrapolaciju.
+- Ukupno: z sredina −0,21, sd 0,91, max 3,85; p < 0,05 ima 0,033, p < 0,01 ima 0,009 (nominalno 0,05 / 0,01); najmanji p 0,00403 × 330 = **1** (zadnji nastavak 16.327 s; izvod je zbog restarta kontejnera rađen u više nastavaka s kontrolnim točkama).
+
+| kandidat | z | p × 330 | početak | beam LM | put |
+|---|---|---|---|---|---|
+| str. 40 b5 +1 | +3,85 | 1 | 136.139.825 | −7,89 | FDNOTWLEAWGFLIURCIIAPXTHBEAMXUNG… |
+| str. 37 b5 +1 | +3,46 | 1 | 171.642.952 | −7,76 | AMTHBSBMLNGHTHNGNGFWPEFUASUXXBEU… |
+| str. 37 rej −1 | +3,21 | 1 | 66.301.657 | −7,86 | OECSUFNNNPGFTURHAEEAEICENAHIIPHX… |
+| str. 45 rej +1 | +2,55 | 1 | 52.967.357 | −8,02 | CFNGUNRBJESRTHWEADTHEGARPFTHEWMM… |
+| str. 45 b5 −1 | +2,26 | 1 | 123.534.724 | −8,60 | CNGUREARATPONHIORNEAEWDSTHRYMUAY… |
+
+Svi beam LM-ovi (−7,76 do −8,60) su unutar reference za najbolji put slučajnog toka (−7,4 do −8,2, §84) ili ispod nje, a tekst je nečitljiv. Raspodjela p je blizu uniformne (0,033 / 0,009), dakle nula je kalibrirana i na stvarnim podacima.
+
+**Zaključak E58:** `560.13` kao izvor ključa za LP2 → **ODBAČENO U TESTIRANOM MODELU**.
+- Model: bajtovi → mod/rej/b5, P = C ∓ K, KEYSKIP (collision-retry, q 0,8075), bez F-interruptera, bez V-DELETE i bez kompozicija.
+- Testirane varijante: (G) jedan kontinuirani ključ kroz str. 0–2; (S) ključ ispočetka na svakoj stranici, bilo koji pomak.
+- Snaga: kontrola od 263 runa ima z ≈ 83.
+- Nije pokriveno:
+  - ključ kontinuiran preko više stranica osim str. 0–2 (npr. kroz cijeli LP2 od jednog pomaka; model G je samo za str. 0–2);
+  - XOR `560.13` s drugom datotekom;
+  - kompozicije (E57) i V-DELETE/F-int. (E56) s `560.13`;
+  - druga preslikavanja bajtova (npr. 16-bitne riječi).
+- Logovi: `arhiva/radni_skripti/c24_e58_full.log`.
+
+## 88. E57: kompozicije tokova (Atbash, Beaufort, Atbash+3, ključ unatrag, NOT) u E51 — ODBAČENO U TESTIRANOM MODELU (payloadi i 478 tokova)
+
+**Plan (§86/2):** ako je Cicada tok ključa ili rezultat dodatno transformirala, E51 traži krivi odnos C–K. Sve testirane kompozicije mogu se napisati kao P = (εC + c) + s·K (mod 29). Zato se sken izvodi na transformiranom ciphertextu C′ = εC + c, što je bijekcija C, pa je pravilo collision-retry očuvano. Ključ unatrag znači obrnuti tok.
+
+| transformacija | (ε, c, obrnuto) |
+|---|---|
+| Atbash | (−1, 28) |
+| Beaufort | (−1, 0) |
+| Atbash+3 | (−1, 2) |
+| ključ unatrag | (1, 0, da) |
+| NOT bajtova (samo za preslikavanje mod) | (255 − b) mod 29 = 23 − K → C′ = C + 6 uz +, C + 23 uz − |
+
+- Funkcije: `_e57_tc` i `_E57_TR`, te proširenje `_e51_job`, `_e51_grid` i `_e51_check` parametrom `tr`.
+
+**(1) Kontrole** (120 runa LP1, KEYSKIP od pomaka 50.000 pa kompozicija; 9 kontrola i 24 nule po transformaciji; z sredina / najslabiji):
+
+| transformacija | E51 bez transformacije | E57 | početak točan, točne rune |
+|---|---|---|---|
+| Atbash | 0,6 / −1,0 | 36,0 / 27,9 | 100,0 % |
+| Beaufort | 0,0 / −1,9 | 36,7 / 28,5 | 99,7 % |
+| Atbash+3 | 0,1 / −1,3 | 42,8 / 34,0 | 99,9 % |
+| ključ unatrag | 0,8 / −1,2 | 42,9 / 32,8 | 99,8 % |
+| NOT | −0,2 / −1,4 | 46,2 / 42,2 | 99,7 % |
+
+→ **Običan E51 je potpuno slijep za kompozicije** (z ≈ 0). To je nova granica svih dosadašnjih negativa E48–E56: oni ne pokrivaju kompozicije. E57 ih čita s punom snagom.
+
+**(2) Payloadi** × 3 preslikavanja × ± × kompozicije × 55 str. = 4290 testova, 200 nula po duljini i transformaciji (1202 s):
+- z sredina −0,01, sd 1,01, max 5,62;
+- po transformaciji max: Atbash+3 5,62, ključ unatrag 4,95, Atbash 4,91, Beaufort 4,26, NOT 3,36.
+
+| kandidat | z | Gumbel p | × 4290 | beam LM | put |
+|---|---|---|---|---|---|
+| Atbash+3, str. 27, `2014-01-liber-primus-hash-block` rej −1 | +5,62 | 0,0011 | 1 | −8,24 | HYATHEATACEBUDTICDOEBUEOHYTNGUEG… |
+| ključ unatrag, str. 49, isti hash-block b5 −1 | +4,95 | 0,0022 | 1 | −6,82 | AOLOFPULMPALIAREOPEEAESIACAEAEUR… |
+
+Beam LM −6,82 je bolji od reference za najbolji put iz skena (−7,4 do −8,2, §84), ali tekst je nečitljiv i p je nakon korekcije 1.
+**Zaključak (2):** **ODBAČENO U TESTIRANOM MODELU** — payloadi × kompozicije, ključ kontinuiran unutar stranice, KEYSKIP, bez F-int. i V-DELETE.
+
+**`--full` (3):** 478 globalno ravnih tokova (s predznakom) × kompozicije × 55 stranica.
+- Skenova je 2068: 478 × 4 transformacije plus 78 tokova s preslikavanjem mod × 2 varijante NOT (C + 6 uz +, C + 23 uz −). To daje **113.740 testova**.
+- Nula: 200 po duljini ključa i transformaciji (mreža L = 2000 … 2·10⁶), s faktorom sd po stranici.
+- Prvi pokušaj je namjerno prekinut (oslobađanje jezgri za E58). Ponovni izvod išao je kroz kontrolne točke po transformaciji (`e57_t{ε}_{c}_{rev}`, `…_nula`) i preživio je jedan restart kontejnera; ukupno ≈ 10,5 h na 4 jezgre.
+- Koraci (1) i (2) su ponovljeni s istim brojkama.
+
+| transformacija | testova | z sredina | sd | max |
+|---|---|---|---|---|
+| Atbash (−1, 28) | 26.290 | +0,01 | 1,06 | 10,44 |
+| Beaufort (−1, 0) | 26.290 | +0,02 | 1,04 | 7,17 |
+| Atbash+3 (−1, 2) | 26.290 | −0,01 | 1,09 | 8,53 |
+| ključ unatrag (1, 0, rev) | 26.290 | +0,01 | 1,05 | 6,76 |
+| NOT, C + 23 (1, 23) | 4.290 | +0,02 | 1,06 | 5,66 |
+| NOT, C + 6 (1, 6) | 4.290 | −0,00 | 1,02 | 6,51 |
+| **ukupno** | **113.740** | +0,00 | 1,06 | 10,44 |
+
+- Udio z > 4 je 0,320 % (Gumbelov rep standardiziranog maksimuma, §72: ≈ 0,33 %).
+- Gumbelov mod maksimuma šuma za 113.740 testova je ≈ 8,63 ((ln n − 0,5772)/1,2825, kao u §72). Uz istu prilagodbu je P(max ≥ 10,44) ≈ 0,093 (izračunato u ovoj sesiji iz iste formule).
+
+Pet najboljih: z 10,44 Atbash str. 1 `Winners leak/inVmnbQ.jpg` b5 +1; 8,53 Atbash+3 str. 43 `Winners leak/KaGgU2j.jpg` mod −1; 8,35 Atbash+3 str. 27 `2014/additional images/spectogram.jpg` b5 −1; 8,00 Atbash str. 1 `Cicada OS/DATA/_560.00.rev` b5 −1; 7,77 Atbash+3 str. 43 `inVmnbQ.jpg` rej +1.
+
+Provjera tri najbolja (`_e51_check`, 200 nula iste duljine ključa i iste transformacije, Gumbel, × 113.740, dekodiranje):
+
+| kandidat | z | opaženo / nula (sred. ± sd, max) | Gumbel p | × 113.740 | beam LM | put |
+|---|---|---|---|---|---|---|
+| Atbash, str. 1, `inVmnbQ.jpg` b5 +1 (L = 1.209.775) | +10,44 | −1619,0 / −1722,3 ± 13,0, max −1677,1 | 0,0001 | 1 | −8,15 | CTHYYOEJSFOMPDSEEATBALLBIANEDDAL… |
+| Atbash+3, str. 43, `KaGgU2j.jpg` mod −1 (L = 109.569) | +8,53 | −1719,5 / −1811,0 ± 14,7, max −1757,4 | 0,00018 | 1 | −7,92 | NGHIAERIANGEAABTHFSFANBONGESWHOM… |
+| Atbash+3, str. 27, `spectogram.jpg` b5 −1 (L = 605.058) | +8,35 | −1406,8 / −1506,2 ± 14,3, max −1458,3 | 0,00011 | 1 | −7,85 | IASCEMIALEMNCCEDOEMGIMBECCHGANGH… |
+
+- Opažene vrijednosti premašuju maksimum 200 nula, ali Gumbelov p od 10⁻⁴ nakon korekcije za 113.740 testova je 1.
+- Beam LM-ovi (−7,85 do −8,15) su u referenci za najbolji put slučajnog toka (−7,4 do −8,2, §84), a tekst je nečitljiv.
+- Tri kandidata dolaze iz različitih datoteka, stranica i transformacija; nema ponavljanja istog para (tok, transformacija) na više stranica.
+
+**Zaključak (3):** **ODBAČENO U TESTIRANOM MODELU** — 478 globalno ravnih javnih Cicadinih tokova × kompozicije Atbash, Beaufort, Atbash+3, ključ unatrag i NOT (samo mod).
+- Model: P = (εC + c) ∓ K, ključ kontinuiran unutar stranice od bilo kojeg pomaka, KEYSKIP, E51 kvadrigram, bez F-int. i V-DELETE.
+- Snaga: kontrole od 120 runa imaju z ≥ 27,9 (najslabija kontrola).
+- Nije pokriveno:
+  - kompozicije za 328 lokalno ravnih tokova (E52) i za `560.13`;
+  - kompozicije zajedno s F-int./V-DELETE (E56 × E57);
+  - druge transformacije (npr. afine s ε ∉ {±1}, permutacije abecede, Vigenère na ključu).
+- Log: `arhiva/radni_skripti/c24_e57_full.log`.
+
+## 89. Stanje nakon ciklusa 24 i prijedlozi
+
+**Rezultat ciklusa 24:**
+- `560.13` (Cicada OS, jedini Cicadin izvor s eksplicitnim pomakom koji prije nije skeniran) dohvaćen je, provjeren (sha256) i skeniran (E58). Model G (str. 0–2 kao jedan tok, 6 testova) i model S (svaka stranica, 330 testova) → **ODBAČENO U TESTIRANOM MODELU** (§87).
+- Nova metoda za tokove od 10⁸+ simbola: max-stabilna Gumbelova nula, validirana 2·10⁵ → 2·10⁶ (p < 0,05 u 4,2 %, p < 0,01 u 0,8 %) i na stvarnim podacima (330 testova: 0,033 / 0,009) → **REPRODUCIRANO** kao instrument (§87).
+- **POTVRĐENO (granica):** običan E51 je slijep za kompozicije (z ≈ 0, §88). Dakle negativi E48–E56 ne pokrivaju Atbash/Beaufort/Atbash+3/ključ unatrag/NOT.
+- E57 tu granicu zatvara za payloade (4290 testova) i 478 globalno ravnih tokova (113.740 testova) → **ODBAČENO U TESTIRANOM MODELU** (§88).
+- Tehnika: OOM kod b5 za velike datoteke ispravljen (`_e48_map` po dijelovima, `_e58_key` uint8 + mmap); kontrolne točke po stranici; kontejner u oblaku se gasi kad sesija miruje (nohup + pozadinski čekač, nastavak kroz kontrolne točke).
+
+**Granice koje ostaju:** svi negativi vrijede za modelirani mehanizam (pravilo 9). Neisprobano ostaje:
+1. E57 (kompozicije) za 328 lokalno ravnih tokova (E52) i za `560.13` (s max-stabilnom nulom).
+2. E56 (F-int. + V-DELETE) za `560.13` i za 328 lokalnih tokova.
+3. Ključ kontinuiran preko cijelog LP2 (ili preko sekcija) iz `560.13` od jednog pomaka — model G proširen na sve stranice, uz pomak-po-sekciji kao alternativu.
+4. Kovarijacija lag-3/5/6 (§82, E55 POTENCIJALNO ZANIMLJIVO): zajednički model s pravilom protiv dvojki.
+5. V-SILENT i V-TWOLAYER: još nema instrumenta.
+
+**Prijedlog za ciklus 25 (redom isplativosti):**
+1. **E57 × `560.13`** (≈ 4–5 h): 5 kompozicija × 3 preslikavanja × ± × 55 str., nula max-stabilnošću (`_e58_gumbel_null` s `tr`). Kontrola: pomak 12821 kroz kompoziciju.
+2. **G-LP2** (≈ 2–3 h): jedan pomak u `560.13` za cijeli LP2 ili po sekcijama; nula max-stabilnošću. Ovo je najprirodniji „Dataset:13 Offset:…” model.
+3. **E57 za 328 lokalnih tokova** (≈ 6–8 h, kontrolne točke).
+4. Ako sve to bude negativno: dovršiti zaključni sažetak kao konačan i, po želji korisnika, prijeći na kovarijaciju lag-3/5/6 ili instrument za V-SILENT.
+
+# CIKLUS 25 — E57 × `560.13` (prijedlog §89/1)
+
+Datum: 2026-12-14 – 15 · Claude Code (oblak, 4 jezgre; dio skenova na korisnikovu laptopu).
+
+## 90. E59: kompozicije s ključem iz `560.13` (model S na prefiksima stranica)
+
+**Plan.** Spojiti E57 (kompozicije, §88) i E58 (`560.13`, §87).
+- Model: P = (εC + c) ∓ K, gdje je K iz `560.13` (mod/rej/b5) od bilo kojeg pomaka. Ključ počinje ispočetka na svakoj stranici (model S), uz KEYSKIP.
+- Kompozicije: Atbash, Beaufort, Atbash+3, ključ unatrag te NOT (samo mod). To daje 26 kombinacija × 55 stranica = 1430 testova.
+- Nula: max-stabilna (48 × 2·10⁶ po stranici i kompoziciji, ekstrapolacija na 107–172 M).
+- Pozitivno bi bilo: p × 1430 < 0,05 i čitljiv otvoreni tekst. Negativno: raspodjela p blizu uniformne i nečitljivi kandidati.
+
+**Zašto prefiks od 64 rune.** Puna stranica bi trajala ≈ 40 h (E58 (4): ≈ 100 s po poslu na 4 jezgre).
+- Izmjereno u ovoj sesiji: sken 64 runa × 118,8 M traje 92 s na jednoj jezgri. Kontrola Atbash, pomak 12821 daje z 13,4 na 48 runa i z 30,2 na 64 rune; bez kompozicije z −0,2.
+- Najkraća stranica LP2 ima 66 runa (medijan 263), pa prefiks od 64 rune pokriva svaku stranicu.
+- Model je isti kao S; manja duljina samo smanjuje snagu, koja ostaje velika (vidi kontrole).
+- Kod: `cmd_e59`, `_e59_ctl`, `E59_N = 64`; `_e51_job` sada prima segment (a, b, n) = prvih n runa stranica a..b−1.
+
+**Zašto se G-LP2 (§89/2) ne skenira zasebno.** Jedan ključ iz `560.13` kroz cijeli LP2 od jednog pomaka je poseban slučaj modela S (E58 (4)): svaka stranica tada ima svoj pomak u istom toku. Pod tim modelom svaka stranica bi u E58 (4) dala z reda 80 (kontrola od 263 runa: z 83,5, §87). Najveći z u E58 (4) bio je 3,85.
+→ G-LP2 (bez kompozicija, bez F-int./V-DELETE) je **ODBAČENO U TESTIRANOM MODELU** kao posljedica modela S (§87); nije zaseban izvod.
+
+**(0) Kontrole** (`e59`): 64 rune LP1, KEYSKIP s `560.13` mod od pomaka 12821 (za ključ unatrag: od pomaka 12821 u obrnutom toku), pa kompozicija. Nula 16 × 2·10⁶ + max-stabilnost.
+
+| kompozicija | E58 bez kompozicije: z | E59: z | p | početak, točne rune |
+|---|---|---|---|---|
+| Atbash | 0,1 | 24,6 | 1,2·10⁻¹⁴ | točan, 100 % |
+| Beaufort | 1,0 | 11,0 | 4,2·10⁻⁷ | točan, 100 % |
+| Atbash+3 | −0,1 | 13,4 | 1,8·10⁻⁸ | točan, 100 % |
+| ključ unatrag | 1,1 | 20,6 | 1,8·10⁻¹² | točan, 100 % |
+| NOT (C + 6, +) | 0,3 | 25,9 | 2,1·10⁻¹⁵ | točan, 100 % |
+
+→ E58 je slijep za kompozicije (z ≈ 0), a E59 ih nalazi. Najslabija kontrola (Beaufort, p 4,2·10⁻⁷ × 1430 ≈ 6·10⁻⁴) i dalje prolazi Bonferroni.
+
+**(1) Max-stabilnost na prefiksima** (Atbash, 55 prefiksa, 48 nula s 2·10⁵ i 48 s 2·10⁶):
+- (predviđeni − izmjereni loc)/β: sredina +0,06, sd 0,40; β 4,7–7,8;
+- p izravne nule pod predviđanjem: sredina 0,51, < 0,05: 0,037, < 0,01: 0,006 → **kalibrirano** (kao §87).
+
+**`--full` (2)–(4)** (log `arhiva/radni_skripti/c25_e59_full.log`; izvod je zbog gašenja kontejnera tekao u više dijelova, dio skenova je napravljen na korisnikovu laptopu, a kontrolne točke su spojene: 637 + 657 skenova, presjek 549, unija 745; zadnji dio 685 skenova za 17.664 s na 4 jezgre, ≈ 26 s po skenu):
+
+**(2) Nula po kompoziciji** (48 × 2·10⁶ po prefiksu, Gumbel): β po prefiksu (−1, 28) 4,7–7,8; (−1, 0) 4,7–8,4; (−1, 2) 4,8–7,9; (1, 0) 4,5–8,1; (1, 6) 4,1–7,8; (1, 23) 5,0–7,7 — isti red veličine kao (1), pa je ekstrapolacija na 10⁸ ista kao u kalibraciji.
+
+**(3) 1430 testova** (26 kombinacija = mod/rej/b5 × ± × kompozicije, NOT samo za mod; × 55 prefiksa od 64 rune):
+- z: sredina −0,12, sd 1,00, max 4,52; p < 0,05: 3,7 %, p < 0,01: 0,8 % → raspodjela p blizu uniformne;
+- najmanji p 0,0017 × 1430 = 1;
+- max z po kompoziciji: NOT 4,52 · Beaufort 3,62 · Atbash 3,47 · ključ unatrag 3,34 · Atbash+3 3,18 (kontrole istog postupka: z 11,0–25,9).
+
+**(4) Tri najbolja** (200 nula iste kompozicije na istom prefiksu, Gumbel + max-stabilnost; beam LM uz **nulu istog postupka**: 8 slučajnih ključeva iste duljine, isti prefiks i kompozicija → sken, najbolji put, beam; dodano u ovom ciklusu, `_e59_bnul`):
+
+| kandidat | z (48 nula) | 200 nula: z, p × 1430 | početak | beam LM | nula beam LM (8): sredina, raspon | tekst (prvih 60) |
+|---|---|---|---|---|---|---|
+| NOT, str. 9, mod −1 | 4,52 | 2,49, 1 | 57.873.236 | −6,58 | −6,85, −7,20 … −6,57 | FCYSWNGTIMMLTPEPDUAUIALEATEWEGBARILUMNEXTHENIAYADLYDIEREOGRD |
+| Beaufort, str. 10, mod −1 | 3,62 | 4,31, 1 | 30.358.731 | −6,36 | −6,80, −7,55 … −6,46 | DTLGERFRSEABLYNGSWAHASOOIDOFPITGSUOCLRECWETINFLUCRYTHESSTACN |
+| Atbash, str. 20, b5 −1 | 3,47 | 2,12, 1 | 144.384.614 | −6,34 | −6,80, −7,18 … −6,47 | XPSONHCOSREDONEWSUHLLDIMHSIAMUGHTESCSYEAIESUDITINTHATHUDLYRI |
+
+- Prvi izvod koraka (4) beam LM je uspoređivao s rasponom iz §84 (−7,4 do −8,2). **Taj raspon ovdje ne vrijedi:** §84 je mjeren na cijelim stranicama i kraćim tokovima, a ovdje se bira najbolji od ≈ 10⁸ pomaka na samo 64 rune, pa je najbolji put šuma znatno „engleskiji” (≈ −6,8). Zato je dodana nula istog postupka i korak (4) ponovljen (skenovi iz kontrolnih točaka, brojke (0)–(3) identične).
+- Dva kandidata su malo iznad najboljeg od 8 nula (−6,36 i −6,34 prema −6,46 i −6,47). To nije značajno: (a) s 8 replika empirijski p ≥ 1/9; (b) kandidati su 3 najbolja od 1430 po ocjeni skena, a ocjena skena i LM najboljeg puta su pozitivno povezani, dok nula od 8 replika ne uključuje taj izbor; (c) engleski tekst daje ≈ −4,7, a sva tri teksta su nečitljiva (pojedine riječi kao THAT, DONE, NEWS su posljedica optimizacije po jezičnom modelu).
+
+**Zaključak §90 — ODBAČENO U TESTIRANOM MODELU.** Model: P = (εC + c) ∓ K, K = `560.13` preslikan s mod/rej/b5, od bilo kojeg pomaka, ključ ispočetka na svakoj stranici (S), KEYSKIP/retry, bez F-interruptera i bez brisanja, kompozicije Atbash, Beaufort, Atbash+3, ključ unatrag i NOT (mod), prvih 64 rune svake stranice, engleski/Runeglish otvoreni tekst. Snaga: kontrole z 11,0–25,9 (najslabija Beaufort, p 4,2·10⁻⁷ × 1430 ≈ 6·10⁻⁴), opaženi max z 4,52 i p × 1430 = 1.
+- Budući da je pomak slobodan na svakoj stranici, isto pokriva i ključ iz `560.13` kontinuiran kroz cijeli LP2 (G-LP2) **s kompozicijama** (KEYSKIP).
+- Granice: druge kompozicije ili preslikavanja bajtova; kompozicije uz F-int./V-DELETE (E56 × E57); otvoreni tekst koji nije engleski.
+- Metodološka lekcija (dopuna pravila 10): referenca beam LM-a ovisi o duljini ključa i duljini segmenta; za 64 rune i 10⁸ pomaka nula je ≈ −6,8 (raspon −7,55 … −6,46), ne −7,4 … −8,2. Za kandidate izabrane iz N testova referenca je još viša (efekt izbora).
+
+## 91. Stanje nakon ciklusa 25 i prijedlozi za ciklus 26
+
+**Stanje.** `560.13` je sada odbačen u testiranim modelima i s kompozicijama (§90), uključujući kontinuirani ključ kroz LP2 (G-LP2). Od Cicadinih artefakata koje znamo nijedan nije ključ u modelima KEYSKIP ± kompozicije; za F-int./V-DELETE (E56) testirani su 478 globalnih tokova (§85), ali ne `560.13` ni 328 lokalnih tokova.
+
+**Ostaje otvoreno** (redom po omjeru cijene i vrijednosti):
+1. **Kovarijacija lag-3/5/6** (§50, §59, §82): analitički, minute; jedini preostali „signali” u samom šifratu. Pozitivno: zajednički uzrok (npr. jedan mehanizam koji objašnjava sva tri) s family-wise p < 0,05 na preregistriranom testu; negativno: neovisni ili objašnjivi generatorom.
+2. **E57 za 328 lokalnih tokova** (kompozicije × lokalno ravni/pikselni tokovi × 55 str.): trajanje izmjeriti na malom uzorku prije izvoda.
+3. **E56 × `560.13`** (F-int./V-DELETE s ključem od 10⁸): na 64 rune E56 ima slabiju snagu (§85: dobra od ≈ 120 runa), pa treba dulji prefiks, što je skuplje od E59. Prije izvoda: kontrola snage na 64 i 120 runa i mjerenje trajanja jednog skena.
+4. **Kalibracija beam LM-a za izabrane kandidate** (efekt izbora iz N testova): jeftina simulacija s kratkim ključevima; pomaže čitati sve buduće kandidate.
+5. V-SILENT / V-TWOLAYER: nema instrumenta; treba prvo definirati model koji je provjerljiv.
+
+**Prijedlog za ciklus 26:** 1 (brzo) pa 2; 3 samo ako korisnik želi dug izvod (laptop i5-1335U je za ove poslove ≈ 4× sporiji od 4 jezgre u oblaku, §90).
+
+# CIKLUS 26 — kovarijacija lag-3/5/6 (prijedlog §91/1)
+
+Datum: 2026-12-15 · Claude Code (oblak, 4 jezgre).
+
+## 92. E60: imaju li lag-3, lag-5 i lag-6 zajednički izvor?
+
+**Plan (zapisan i kodiran prije pokretanja na LP2).** Tri slaba signala unutar riječi, svaki na razini POTENCIJALNO ZANIMLJIVO:
+- **lag-5:** višak ponavljanja c[i+5] = c[i] (§9);
+- **lag-6:** višak pravila c[i+6] ≡ 24 − 2·c[i] (§82);
+- **lag-3:** manjak razlika koje su česte u engleskom (§50).
+
+Ako ih stvara jedan mehanizam (npr. postupak koji djeluje samo na dijelu stranica ili riječi), signali bi se trebali pojavljivati zajedno. Ako su to tri neovisne slučajnosti, ne bi.
+- **Mjere po riječi:** a5 = broj lag-5 ponavljanja, a6 = broj lag-6 pogodaka, a3 = Σ w3(c[i+3] − c[i]), gdje je w3 engleski profil razlika na lagu 3 umanjen za 1/29.
+- **(P) stranice:** standardizirani višak (a − n·p)/√(n·var) po stranici, Pearson r preko 55 stranica.
+- **(W) riječi:** riječi duljine ≥ 7, r unutar slojeva iste duljine (da duljina riječi ne stvori lažnu vezu).
+- **Statistika zajedničkog mehanizma:** S = r56 − r53 − r63 (očekivani predznaci: lag-5 i lag-6 zajedno, lag-3 manjak uz njih). Jednostrano.
+- **Nule:** N1 = slučajni tekst (uniformno + pravilo protiv dvojki, ista struktura riječi; hvata ovisnost preklopljenih parova); N2 = neovisna permutacija signala (stranice; unutar sloja duljine). p = veći od dva; Bonferroni × 2 (P i W).
+- **Kontrole:** u slučajni tekst umetnuto 30 lag-5 ponavljanja i 33 lag-6 pogotka (≈ višak LP2) — (a) na istih 16 stranica, (b) u istih 30 riječi (zajednički mehanizam), (c) na dva neovisna skupa stranica (neovisni mehanizmi, lažno pozitivni).
+- **Pozitivno:** p × 2 < 0,05 uz kontrolu koja pokazuje da test ima snagu za taj tip mehanizma. **Negativno:** p velik, a kontrola (a)/(b) otkrivena → zajednički mehanizam te jačine ODBAČEN; ako kontrola nema snage → NEPOTVRĐENO (test preslab).
+
+**Rezultat** (`e60 --full`, 37 s; log `arhiva/radni_skripti/c26_e60_full.log`):
+- Signali su reproducirani: lag-5 ponavljanja 102 (očekivano 71,5), lag-6 27x+24 77 (očekivano 43,7), lag-3 Σw3 = −1,237 (manjak engleskih razlika). Riječi: 2.928, od toga 554 duljine ≥ 7.
+
+| razina | r56 | r53 | r63 | S = r56 − r53 − r63 | nula N1 (5000) | N2 (10.000) | p (veći) × 2 |
+|---|---|---|---|---|---|---|---|
+| stranice (55) | +0,153 | +0,311 | +0,085 | **−0,243** | +0,004 ± 0,237 | −0,001 ± 0,233 | 0,856 × 2 = 1 |
+| riječi (sloj duljine) | +0,075 | +0,017 | +0,075 | **−0,017** | +0,000 ± 0,079 | +0,000 ± 0,082 | 0,584 × 2 = 1 |
+
+**Kontrole** (200 replika, umetnuto 30 lag-5 + 33 lag-6 ≈ višak LP2; prag α = 0,05/2):
+
+| kontrola | S_P (otkriveno) | S_W (otkriveno) | r56 str. / rij. |
+|---|---|---|---|
+| zajednički mehanizam na 16 stranica | +0,355 (**0,35**) | +0,033 (0,06) | +0,319 / +0,050 |
+| zajednički mehanizam u 30 riječi | +0,219 (0,16) | +0,233 (**0,84**) | +0,266 / +0,260 |
+| neovisni mehanizmi (lažno pozitivni) | +0,037 (0,03) | −0,007 (0,03) | −0,028 / −0,026 |
+
+- **Eksplorativno** (6 pojedinačnih korelacija, dvostrani p iz N1): jedina ispod 0,05 je r53 po stranicama = +0,311, p 0,018 → × 6 = 0,106. Predznak je **suprotan** hipotezi zajedničkog mehanizma (stranice s više lag-5 ponavljanja imaju *više*, a ne manje, engleskih razlika na lagu 3). → NEPOTVRĐENO.
+- Na razini riječi LP2 r56 = +0,075 (kontrola zajedničkog mehanizma u riječima: +0,260); S_W = −0,017 je u sredini nule.
+
+**Zaključak §92.**
+- Zajednički mehanizam **na razini riječi** (iste riječi nose lag-5 i lag-6 višak, uz lag-3 manjak), jačine koja objašnjava višak LP2 — **ODBAČENO U TESTIRANOM MODELU** (snaga 0,84; S_W LP2 −0,017, p × 2 = 1). Granica: mehanizam koji djeluje na različitim riječima za različite lagove ili čiji je lag-3 dio drugog predznaka ovim testom nije isključen; lag-3 manjak nije umetnut u kontrolu.
+- Zajednički mehanizam **na razini stranica** (dio stranica „aktivan”) — **NEPOTVRĐENO** (test preslab): test ima snagu samo 0,35 na 55 stranica (podataka je premalo), a LP2 daje S_P −0,243 (p × 2 = 1), dakle nema ni nagovještaja.
+- Posljedica za tumačenje: tri signala (svaki family-wise p ≈ 0,02–0,2, §9, §50, §82) ne pokazuju zajedničko pojavljivanje. To je u skladu s time da su neovisna slučajna odstupanja; mehanizam koji bi ih sve objasnio nije podržan. Status pojedinačnih signala ostaje POTENCIJALNO ZANIMLJIVO / NEPOTVRĐENO.
+
+## 93. Stanje nakon ciklusa 26 i prijedlozi za ciklus 27
+
+**Stanje.** Uz §91: tri slaba signala u šifratu (lag-3/5/6) nemaju zajednički izvor na razini riječi (§92). Ni jedan otvoreni smjer ne proizlazi iz samog šifrata; preostali su testovi izvora ključa.
+
+**Prijedlozi** (redom po omjeru cijene i vrijednosti):
+1. **E57 za 328 lokalnih tokova** (§91/2): kompozicije × lokalno ravni/pikselni tokovi × 55 str.; trajanje izmjeriti na malom uzorku.
+2. **Kalibracija beam LM-a za izabrane kandidate** (§91/4): koliko je najbolji put „engleskiji” kad se bira najbolji od N testova; jeftino (kratki ključevi), korisno za čitanje svih budućih kandidata.
+3. **E56 × `560.13`** (§91/3): skupo; prvo kontrola snage na 64/120 runa i mjerenje trajanja.
+4. V-SILENT / V-TWOLAYER: prvo definirati provjerljiv model.
+
+# CIKLUS 27 — kompozicije × lokalno ravni tokovi (prijedlog §93/1)
+
+Datum: 2026-12-16 · Claude Code (oblak, 4 jezgre).
+
+## 94. E61: kompozicije (E57) za 328 lokalno ravnih tokova (E50(3))
+
+**Plan (prije pokretanja).** E52 (§84) je 328 lokalno ravnih tokova (21 pikselni tok LP slika, 216 E48 tokova, 91 datoteka) skenirao po stranicama samo bez kompozicije. E57 (§88) je pokazao da je običan sken za kompozicije slijep (z ≈ 0). Ostala je rupa „K2” iz §84.
+- **Model:** P = (εC + c) ∓ K, K = lokalni tok od bilo kojeg pomaka, ključ ispočetka na svakoj stranici, KEYSKIP/retry; kompozicije Atbash, Beaufort, Atbash+3, ključ unatrag, NOT (samo bajtno mod).
+- **Kontrola:** stvarni nestacionarni tok (najveći pikselni tok), LP1 tekst iz lokalno ravnog prozora, svaka kompozicija; očekivano: E52 bez kompozicije z ≈ 0, E61 z visok i točan početak.
+- **Nula:** mreža E57 po kompoziciji (duljine 2·10³–2·10⁶, po stranici; kontrolne točke iz ciklusa 24 ponovno korištene, isti seedovi).
+- **Pozitivno:** Gumbel p × N < 0,05 (≥ 200 nula iste duljine) i čitljiv tekst (beam LM iznad nule istog postupka, §90). **Negativno:** raspodjela z kao u §84/§88, max blizu Gumbelova moda šuma.
+- Zadano: 21 pikselni tok (najzanimljiviji: pikseli samih LP slika); `--full`: svih 328.
+
+**Rezultat zadane varijante** (`e61`, 21 pikselni tok LP slika; ≈ 42 min na 4 jezgre, od toga 621 s lokalni filtar; log `arhiva/radni_skripti/c27_e61.log`):
+- (0) lokalni filtar reproduciran: 328 tokova (pikseli 21 / 7,2 M, E48 216 / 166,0 M, datoteke 91 / 38,8 M) — isto kao §84.
+- (1) kontrole (stvarni nestacionarni tok „slika 06 R LSB b5”, L = 499.581; 269 runa LP1; z iz 6 nula, pa napuhan, ali razlika je nedvosmislena):
+
+| kompozicija | E52 bez kompozicije: z | E61: z | početak, točne rune |
+|---|---|---|---|
+| Atbash | −0,3 | 156,6 | točan, 100 % |
+| Beaufort | 1,3 | 78,1 | točan, 100 % |
+| Atbash+3 | −1,5 | 73,1 | točan, 100 % |
+| ključ unatrag | −1,0 | 106,1 | točan, 100 % |
+| NOT | −0,2 | 103,0 | točan, 100 % |
+
+- (2)–(3) 21 tok × ± × 4 kompozicije (NOT otpada: nijedan pikselni tok nema bajtno mod preslikavanje) × 55 str. = **9.240 testova**: z sredina −0,23, sd 1,11, **max 6,87**; z > 4: 0,16 %; Gumbelov mod maksimuma šuma ≈ 6,67. Max po kompoziciji: Atbash 6,87 · Atbash+3 6,68 · Beaufort 5,45 · ključ unatrag 4,60.
+- (4) kandidati (200 nula iste duljine, Gumbel, Bonferroni, dekodiranje); prva dva su isti pogodak (kod sivih slika „siva LSB” i „R LSB” daju gotovo isti tok):
+
+| kandidat | opaženo | nula (200) | Gumbel p × 9.240 | beam LM | tekst |
+|---|---|---|---|---|---|
+| Atbash, str. 5, slika 14 siva LSB b5 +1 | −1640,0 | −1719,1 ± 16,4 (max −1646,5) | 0,0012 → 1 | −7,92 | AOFLEONDIADNHLEAPYDCITHD… |
+| Atbash, str. 5, slika 14 R LSB b5 +1 | −1640,0 | −1718,9 ± 16,2 | 0,0012 → 1 | −7,92 | (isto) |
+| Atbash+3, str. 18, slika 09 siva LSB b5 +1 | −1593,1 | −1691,9 ± 15,9 (max −1636,1) | 0,00031 → 1 | −7,74 | EOCRIATHPPRDIDXEAMYNGELD… |
+
+Beam LM −7,74 i −7,92 su unutar nule istog postupka za cijele stranice (−7,4 do −8,2, §84); tekst je nečitljiv.
+
+**Zaključak (zadano) — ODBAČENO U TESTIRANOM MODELU** za 21 pikselni tok LP slika: P = (εC + c) ∓ K, K = pikselni tok (LSB/bitovi kanala, kako ih definira E50) od bilo kojeg pomaka, ključ ispočetka na svakoj stranici, KEYSKIP/retry, kompozicije Atbash, Beaufort, Atbash+3, ključ unatrag; snaga: kontrole z ≥ 73 na stvarnom nestacionarnom toku.
+- Nije pokriveno: 307 ostalih lokalnih tokova (E48 i datoteke; `e61 --full`), F-int./V-DELETE s kompozicijama, druga preslikavanja piksela.
+- Procjena za `--full`: pikselni dio (7,2 M simbola) trajao je ≈ 7,5 min po kompoziciji; ostalih ≈ 205 M simbola je ≈ 28× više → ≈ 3,5 h po kompoziciji, ukupno ≈ 15–16 h na 4 jezgre (4 kompozicije + NOT za mod tokove). Procjena iz razmjera, nije mjerena.

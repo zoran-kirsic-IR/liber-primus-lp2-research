@@ -1,0 +1,13 @@
+
+===== e60 =====
+(0) LP2: 12956 runa, 2928 riječi (554 duljine ≥ 7); parovi unutar riječi lag 3/5/6: 4835/2073/1267
+    lag-5 ponavljanja 102 (očekivano 71.5), lag-6 27x+24 77 (očekivano 43.7), lag-3 Σw3 -1.2370
+(1) LP2 korelacije — stranice (55): r56 +0.153, r53 +0.311, r63 +0.085 → S_P -0.243; riječi (sloj duljine): r56 +0.075, r53 +0.017, r63 +0.075 → S_W -0.017
+    (eksplorativno) pojedinačne korelacije, dvostrani p iz N1 (× 6 parova): str. r56 +0.153 p 0.262, str. r53 +0.311 p 0.018, str. r63 +0.085 p 0.532, rij. r56 +0.075 p 0.118, rij. r53 +0.017 p 0.711, rij. r63 +0.075 p 0.106 → najmanji p × 6 = 0.106
+(2) nula N1 (slučajni tekst, 5000): S_P +0.004 ± 0.237, S_W +0.000 ± 0.079; N2 (permutacija, 10000): S_P -0.001 ± 0.233, S_W +0.000 ± 0.082
+    jednostrani p (veći od N1/N2): S_P 0.8556 / 0.8530 → 0.8556 × 2 = 1.0000; S_W 0.5841 / 0.5729 → 0.5841 × 2 = 1.0000  [33 s]
+(3) kontrole (200 replika; umetnuto 30 lag-5 ponavljanja i 33 lag-6 pogotka ≈ višak LP2, §9/§82; lag-3 nije umetnut; prag = 97,5. percentil N1, tj. α 0,05 / 2):
+   zajednički (stranice) : S_P +0.355, otkriveno 0.35; S_W +0.033, otkriveno 0.06; r56 stranice/riječi +0.319 / +0.050
+   zajednički (riječi)   : S_P +0.219, otkriveno 0.16; S_W +0.233, otkriveno 0.84; r56 stranice/riječi +0.266 / +0.260
+   neovisni (stranice)   : S_P +0.037, otkriveno 0.03; S_W -0.007, otkriveno 0.03; r56 stranice/riječi -0.028 / -0.026
+   [37 s]

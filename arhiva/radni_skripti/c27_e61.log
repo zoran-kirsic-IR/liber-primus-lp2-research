@@ -1,0 +1,28 @@
+
+===== e61 =====
+(0) E50(3) lokalni filtar: 328 tokova (pix: 21 / 7.2 M, e48: 216 / 166.0 M, file: 91 / 38.8 M) [621 s]
+(1) kontrole: LP1 tekst (269 runa) šifriran KEYSKIP-om tokom „slika 06 R LSB b5” (L = 499581) iz lokalno ravnog prozora, pa kompozicija; 6 nula sa slučajnim ključem iste duljine:
+   Atbash         | bez kompozicije (E52): z   -0.3 | E61: z  156.6 | početak TOČAN, točnih runa 100% [639 s]
+   Beaufort       | bez kompozicije (E52): z    1.3 | E61: z   78.1 | početak TOČAN, točnih runa 100% [656 s]
+   Atbash+3       | bez kompozicije (E52): z   -1.5 | E61: z   73.1 | početak TOČAN, točnih runa 100% [674 s]
+   ključ unatrag  | bez kompozicije (E52): z   -1.0 | E61: z  106.1 | početak TOČAN, točnih runa 100% [691 s]
+   NOT            | bez kompozicije (E52): z   -0.2 | E61: z  103.0 | početak TOČAN, točnih runa 100% [709 s]
+(2) 21 pikselnih tokova × ± × kompozicije = 168 skenova × 55 stranica
+   nula po duljini ključa (L: skupni sd) 2000: 19.7, 20000: 17.4, 200000: 14.7, 2000000: 13.3; faktor sd po stranici 0.49–1.36 [709 s]
+   Atbash (-1, 28, 0): 2310 testova, z sredina -0.23, sd 1.12, max 6.87 [1138 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.3, 20000: 17.5, 200000: 15.9, 2000000: 13.6; faktor sd po stranici 0.48–1.29 [1138 s]
+   Beaufort (-1, 0, 0): 2310 testova, z sredina -0.13, sd 1.10, max 5.45 [1575 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.3, 20000: 16.5, 200000: 15.3, 2000000: 13.6; faktor sd po stranici 0.61–1.56 [1575 s]
+   Atbash+3 (-1, 2, 0): 2310 testova, z sredina -0.30, sd 1.12, max 6.68 [2030 s]
+   nula po duljini ključa (L: skupni sd) 2000: 19.5, 20000: 17.0, 200000: 15.2, 2000000: 13.8; faktor sd po stranici 0.60–1.34 [2030 s]
+   ključ unatrag (1, 0, 1): 2310 testova, z sredina -0.26, sd 1.10, max 4.60 [2479 s]
+(3) ukupno 9240 testova: z sredina -0.23, sd 1.11, max 6.87; z > 4: 0.162%; Gumbelov mod maksimuma šuma ≈ 6.67; po kompoziciji max z: Atbash 6.87, Atbash+3 6.68, Beaufort 5.45, ključ unatrag 4.60 [2479 s]
+   z +6.87 [Atbash] str.  5 slika 14 siva LSB b5 +1
+   z +6.86 [Atbash] str.  5 slika 14 R LSB b5 +1
+   z +6.68 [Atbash+3] str. 18 slika 09 siva LSB b5 +1
+   z +6.68 [Atbash+3] str. 18 slika 09 R LSB b5 +1
+   z +5.45 [Beaufort] str. 40 slika 05 siva LSB b5 +1
+   [Atbash] z +6.87 str.  5 slika 14 siva LSB b5                     None +1: opaženo  -1640.0, nula (200, L = 314281)  -1719.1 ± 16.4, max  -1646.5 | Gumbel p = 0.0012 → × 9240 = 1 | beam LM -7.92 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.08, 0 F-int.: AOFLEONDIADNHLEAPYDCITHDTHPDEOLRIXFRSBPXURLT
+   [Atbash] z +6.86 str.  5 slika 14 R LSB b5                        None +1: opaženo  -1640.0, nula (200, L = 317229)  -1718.9 ± 16.2, max  -1646.5 | Gumbel p = 0.0012 → × 9240 = 1 | beam LM -7.92 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.08, 0 F-int.: AOFLEONDIADNHLEAPYDCITHDTHPDEOLRIXFRSBPXURLT
+   [Atbash+3] z +6.68 str. 18 slika 09 siva LSB b5                     None +1: opaženo  -1593.1, nula (200, L = 470458)  -1691.9 ± 15.9, max  -1636.1 | Gumbel p = 0.00031 → × 9240 = 1 | beam LM -7.74 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.03, 0 F-int.: EOCRIATHPPRDIDXEAMYNGELDLBDDOFJOOLBOXDXAPEWC
+EXIT 0

@@ -1,0 +1,166 @@
+===== e58 --full Thu Dec 10 13:22:50 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+    pomak 12821: sken -458.5, početak puta 12821 (TOČNO), točnih runa 100.0%; nula za 118,8 M: loc -1655.6, β 11.1 → z 83.5, p 1.7e-47 [539 s]
+    pomak 60588784: sken -566.7, početak puta 60588784 (TOČNO), točnih runa 99.6%; nula za 118,8 M: loc -1656.9, β 10.3 → z 82.2, p 9.3e-47 [1045 s]
+(2) max-stabilnost (5 segmenata, 48 + 48 nula): predviđeni loc za 2·10⁶ iz 2·10⁵ − izmjereni: +3.5, -3.0, -2.5, +6.3, +1.3 (β 7.5–18.4); p nule pod predviđanjem: sredina 0.52 (0,5), < 0,05: 0.042, < 0,01: 0.008 [1045 s]
+===== prekinuto (OOM radnika na b5, zastoj Poola) Thu Dec 10 15:56:03 UTC 2026 =====
+===== e58 --full Thu Dec 10 15:56:03 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+    pomak 12821: sken -458.5, početak puta 12821 (TOČNO), točnih runa 100.0%; nula za 118,8 M: loc -1655.6, β 11.1 → z 83.5, p 1.7e-47 [561 s]
+    pomak 60588784: sken -566.7, početak puta 60588784 (TOČNO), točnih runa 99.6%; nula za 118,8 M: loc -1656.9, β 10.3 → z 82.2, p 9.3e-47 [1033 s]
+(2) max-stabilnost (5 segmenata, 48 + 48 nula): predviđeni loc za 2·10⁶ iz 2·10⁵ − izmjereni: +3.5, -3.0, -2.5, +6.3, +1.3 (β 7.5–18.4); p nule pod predviđanjem: sredina 0.52 (0,5), < 0,05: 0.042, < 0,01: 0.008 [1033 s]
+(3) model G (str. 0–2 = 729 runa kao jedan tok, nula iz 48 × 2·10⁶ + max-stabilnost): rej -1: z 1.11, p 0.126; mod +1: z -0.58, p 0.693; mod -1: z -0.62, p 0.712; b5 +1: z -0.85, p 0.812; rej +1: z -1.00, p 0.867; b5 -1: z -1.61, p 0.988 → najmanji p × 6 = 0.754 [2456 s]
+(4) nula po stranici (48 × 2·10⁶): β 6.2–14.4 [5799 s]
+   … 14/330 [9630 s]
+   … 27/330 [9926 s]
+   … 41/330 [10253 s]
+   … 55/330 [10263 s]
+   … 69/330 [13960 s]
+   … 83/330 [13981 s]
+   … 97/330 [14298 s]
+   … 110/330 [14299 s]
+===== prekinuto (restart kontejnera) Fri Dec 11 01:38:45 UTC 2026 =====
+===== e58 --full Fri Dec 11 01:38:45 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+===== prekinuto (restart kontejnera dok sesija miruje) Fri Dec 11 06:39:45 UTC 2026 =====
+===== e58 --full Fri Dec 11 06:39:45 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+    pomak 12821: sken -458.5, početak puta 12821 (TOČNO), točnih runa 100.0%; nula za 118,8 M: loc -1655.6, β 11.1 → z 83.5, p 1.7e-47 [434 s]
+    pomak 60588784: sken -566.7, početak puta 60588784 (TOČNO), točnih runa 99.6%; nula za 118,8 M: loc -1656.9, β 10.3 → z 82.2, p 9.3e-47 [859 s]
+(2) max-stabilnost (5 segmenata, 48 + 48 nula): predviđeni loc za 2·10⁶ iz 2·10⁵ − izmjereni: +3.5, -3.0, -2.5, +6.3, +1.3 (β 7.5–18.4); p nule pod predviđanjem: sredina 0.52 (0,5), < 0,05: 0.042, < 0,01: 0.008 [859 s]
+(3) model G (str. 0–2 = 729 runa kao jedan tok, nula iz 48 × 2·10⁶ + max-stabilnost): rej -1: z 1.11, p 0.126; mod +1: z -0.58, p 0.693; mod -1: z -0.62, p 0.712; b5 +1: z -0.85, p 0.812; rej +1: z -1.00, p 0.867; b5 -1: z -1.61, p 0.988 → najmanji p × 6 = 0.754 [859 s]
+(4) nula po stranici (48 × 2·10⁶): β 6.2–14.4 [859 s]
+   … 14/330 [859 s]
+   … 28/330 [859 s]
+   … 42/330 [859 s]
+   … 55/330 [859 s]
+   … 69/330 [859 s]
+   … 83/330 [859 s]
+   … 97/330 [859 s]
+   … 110/330 [859 s]
+   … 124/330 [4036 s]
+   … 137/330 [4314 s]
+   … 151/330 [4556 s]
+   … 165/330 [4570 s]
+===== nastavak Fri Dec 11 09:36:15 UTC 2026 =====
+===== e58 --full Fri Dec 11 09:36:15 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+===== nastavak Fri Dec 11 10:07:30 UTC 2026 =====
+===== e58 --full Fri Dec 11 10:07:30 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+===== prekinuto (kontrole prebačene u kontrolnu točku iz ranijeg izvoda) Fri Dec 11 10:07:42 UTC 2026 =====
+===== nastavak Fri Dec 11 10:07:42 UTC 2026 =====
+===== e58 --full Fri Dec 11 10:07:42 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+    pomak 12821: sken -458.5, početak puta 12821 (TOČNO), točnih runa 100.0%; nula za 118,8 M: loc -1655.6, β 11.1 → z 83.5, p 1.7e-47 [539 s] (iz kontrolne točke)
+    pomak 60588784: sken -566.7, početak puta 60588784 (TOČNO), točnih runa 99.6%; nula za 118,8 M: loc -1656.9, β 10.3 → z 82.2, p 9.3e-47 [1045 s] (iz kontrolne točke)
+(2) max-stabilnost (5 segmenata, 48 + 48 nula): predviđeni loc za 2·10⁶ iz 2·10⁵ − izmjereni: +3.5, -3.0, -2.5, +6.3, +1.3 (β 7.5–18.4); p nule pod predviđanjem: sredina 0.52 (0,5), < 0,05: 0.042, < 0,01: 0.008 [10 s]
+(3) model G (str. 0–2 = 729 runa kao jedan tok, nula iz 48 × 2·10⁶ + max-stabilnost): rej -1: z 1.11, p 0.126; mod +1: z -0.58, p 0.693; mod -1: z -0.62, p 0.712; b5 +1: z -0.85, p 0.812; rej +1: z -1.00, p 0.867; b5 -1: z -1.61, p 0.988 → najmanji p × 6 = 0.754 [10 s]
+(4) nula po stranici (48 × 2·10⁶): β 6.2–14.4 [10 s]
+   … 11/330 [10 s]
+   … 22/330 [10 s]
+   … 33/330 [10 s]
+   … 44/330 [10 s]
+   … 55/330 [10 s]
+   … 66/330 [10 s]
+   … 77/330 [10 s]
+   … 88/330 [10 s]
+   … 99/330 [10 s]
+   … 110/330 [10 s]
+   … 121/330 [10 s]
+   … 132/330 [10 s]
+   … 143/330 [10 s]
+   … 154/330 [10 s]
+   … 165/330 [10 s]
+===== nastavak Fri Dec 11 10:30:25 UTC 2026 =====
+===== e58 --full Fri Dec 11 10:30:25 UTC 2026 =====
+
+===== e58 =====
+(0) podaci/ext/../dl560/560.13: 118818811 B, sha256 db79072ce580efa5… ✔; bajtovi: sredina 127.50 (uniformno 127,5), χ² bajtova 268 (df 255)
+    mod: 118818811 simbola, filtar unigram 28.6 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    rej: 107677654 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+    b5: 172281572 simbola, filtar unigram 28.0 Δ 27.0 (prolazi: LP2 < 45 / < 60)
+(1) kontrola (LP1 tekst, 263 runa, KEYSKIP s ključem 560.13 mod; nula: 24 slučajna toka od 2·10⁶ + max-stabilnost do 118,8 M):
+    pomak 12821: sken -458.5, početak puta 12821 (TOČNO), točnih runa 100.0%; nula za 118,8 M: loc -1655.6, β 11.1 → z 83.5, p 1.7e-47 [539 s] (iz kontrolne točke)
+    pomak 60588784: sken -566.7, početak puta 60588784 (TOČNO), točnih runa 99.6%; nula za 118,8 M: loc -1656.9, β 10.3 → z 82.2, p 9.3e-47 [1045 s] (iz kontrolne točke)
+(2) max-stabilnost (5 segmenata, 48 + 48 nula): predviđeni loc za 2·10⁶ iz 2·10⁵ − izmjereni: +3.5, -3.0, -2.5, +6.3, +1.3 (β 7.5–18.4); p nule pod predviđanjem: sredina 0.52 (0,5), < 0,05: 0.042, < 0,01: 0.008 [12 s]
+(3) model G (str. 0–2 = 729 runa kao jedan tok, nula iz 48 × 2·10⁶ + max-stabilnost): rej -1: z 1.11, p 0.126; mod +1: z -0.58, p 0.693; mod -1: z -0.62, p 0.712; b5 +1: z -0.85, p 0.812; rej +1: z -1.00, p 0.867; b5 -1: z -1.61, p 0.988 → najmanji p × 6 = 0.754 [12 s]
+(4) nula po stranici (48 × 2·10⁶): β 6.2–14.4 [12 s]
+   … 11/330 [12 s]
+   … 22/330 [12 s]
+   … 33/330 [12 s]
+   … 44/330 [12 s]
+   … 55/330 [12 s]
+   … 66/330 [12 s]
+   … 77/330 [12 s]
+   … 88/330 [12 s]
+   … 99/330 [12 s]
+   … 110/330 [12 s]
+   … 121/330 [12 s]
+   … 132/330 [12 s]
+   … 143/330 [12 s]
+   … 154/330 [12 s]
+   … 165/330 [12 s]
+   … 176/330 [703 s]
+   … 187/330 [1519 s]
+   … 198/330 [2298 s]
+   … 209/330 [3131 s]
+   … 220/330 [3720 s]
+   … 231/330 [5012 s]
+   … 242/330 [6292 s]
+   … 253/330 [7376 s]
+   … 264/330 [8751 s]
+   … 275/330 [9850 s]
+   … 286/330 [11228 s]
+   … 297/330 [12592 s]
+   … 308/330 [13769 s]
+   … 319/330 [15312 s]
+   … 330/330 [16327 s]
+(4) 330 testova: z sredina -0.21, sd 0.91, max 3.85; p < 0,05: 0.033, p < 0,01: 0.009; najmanji p 0.00403 × 330 = 1 [16327 s]
+   str. 40 b5 +1: z +3.85, p 0.00403 × 330 = 1; početak 136139825, beam LM -7.89 (nula najboljeg puta ≈ −7,4 do −8,2, §84): FDNOTWLEAWGFLIURCIIAPXTHBEAMXUNGUORREYLRPLPRCOYBFTNJITOEIADX
+   str. 37 b5 +1: z +3.46, p 0.00664 × 330 = 1; početak 171642952, beam LM -7.76 (nula najboljeg puta ≈ −7,4 do −8,2, §84): AMTHBSBMLNGHTHNGNGFWPEFUASUXXBEUPTHWLUNLHPEMRYNOPONTHNPBOILA
+   str. 37 rej -1: z +3.21, p 0.00912 × 330 = 1; početak 66301657, beam LM -7.86 (nula najboljeg puta ≈ −7,4 do −8,2, §84): OECSUFNNNPGFTURHAEEAEICENAHIIPHXXATMODISIGNDRBJCUHSWOEBDPMEO
+   str. 45 rej +1: z +2.55, p 0.021 × 330 = 1; početak 52967357, beam LM -8.02 (nula najboljeg puta ≈ −7,4 do −8,2, §84): CFNGUNRBJESRTHWEADTHEGARPFTHEWMMOENWWESEYNGIAITHTHFNYHUIAACN
+   str. 45 b5 -1: z +2.26, p 0.0303 × 330 = 1; početak 123534724, beam LM -8.60 (nula najboljeg puta ≈ −7,4 do −8,2, §84): CNGUREARATPONHIORNEAEWDSTHRYMUAYNGECEATHNGMURCALFSHFOEXRFIEA
+EXIT 0
+===== nastavak Sat Dec 12 00:35:09 UTC 2026 =====

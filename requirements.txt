@@ -1,0 +1,6 @@
+numpy
+sympy
+scipy
+pillow
+# opcijski (samo e25/e28):
+# whirlpool

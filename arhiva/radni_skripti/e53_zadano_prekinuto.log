@@ -1,0 +1,23 @@
+
+===== e53 =====
+(0) ᚠ u LP2 po sekciji 0 (str. 0–2): 34/729 runa; F u riješenom LP1 tekstu: 1.57%
+(1) krivulja snage (LP1 tekst uz F-interruptere + retry, umetnut na početak str. 0/1/2; 12 kontrola, 36 nula po duljini; z sred. / najslabiji):
+    66 runa | E51 na kontroli s F-int.:  18.6 /   2.8 | E53 na kontroli s F-int.:  20.0 /  18.5 | E53 na kontroli bez F-int.:  20.0 /  18.5
+   120 runa | E51 na kontroli s F-int.:  29.9 /   9.2 | E53 na kontroli s F-int.:  34.6 /  30.6 | E53 na kontroli bez F-int.:  34.6 /  30.7
+   180 runa | E51 na kontroli s F-int.:  57.1 /  32.2 | E53 na kontroli s F-int.:  57.2 /  54.2 | E53 na kontroli bez F-int.:  57.1 /  54.1
+   262 runa | E51 na kontroli s F-int.:  51.5 /  27.0 | E53 na kontroli s F-int.:  54.7 /  48.4 | E53 na kontroli bez F-int.:  54.7 /  48.4
+(2) 3 payloada × 3 preslikavanja × ± × 55 str. = 990 testova (E53, 200 nula po stranici i duljini): z sredina +0.05, sd 1.06, max 5.24 [388 s]
+   z +5.24 str. 16 payload 2014-01-liber-primus-hash-block. mod -1: opaženo  -1680.1, nula (200, L = 991)  -1782.8 ± 19.9, max  -1693.5 | Gumbel p = 0.0011 → × 990 = 1 | beam LM -8.15 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.17, 2 F-int.: BMSNGPREOCNGSNGLXOUNGJPOGNGWARCAEAXIIBTOSLCE
+   z +3.86 str. 41 payload 2014-01-liber-primus-hash-block. b5  +1: opaženo  -1741.0, nula (200, L = 1437)  -1807.5 ± 18.5, max  -1734.9 | Gumbel p = 0.008 → × 990 = 1 | beam LM -8.70 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.10, 5 F-int.: RIAHWXAJFGTHLHUMCISSTTOLOPBUTFTTHFRNGEWOTSOJ
+   nula po duljini ključa (L: sd) 2000: 20.0, 20000: 17.1, 200000: 11.2, 2000000: 17.0 [459 s]
+   … 100/478 [982 s]
+   … 200/478 [1034 s]
+   … 300/478 [1052 s]
+   … 400/478 [1060 s]
+(3) E53 (F-interrupteri) za 478 globalno ravnih tokova × sekcija 0 (str. 0–2) = 1434 testova: z sredina +0.00, sd 1.07, max 6.04; Gumbelov mod maksimuma šuma ≈ 5.22 [1063 s]
+   z +6.04 str.  1 2015/images/Necrome.jpg b5 +1
+   z +5.72 str.  0 2012/additional media/images/8D7hN.jpg mod -1
+   z +5.45 str.  2 2015/images/Necrome.jpg b5 -1
+   z +4.66 str.  2 2014/additional images/POST 2014 (wikia wise)/wayVO26.jp mod +1
+   z +4.66 str.  2 2014/additional images/POST 2014 (wikia wise)/wayVO26.jp mod +1
+   z +6.04 str.  1 2015/images/Necrome.jpg                  b5  +1: opaženo  -1611.3, nula (200, L = 112456)  -1686.5 ± 15.9, max  -1630.3 | Gumbel p = 0.0016 → × 1434 = 1 | beam LM -8.83 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.00, 5 F-int.: BUNHYIORMHADEARSSOEMFWEALURNGUYAJHFTHWNXGCNG

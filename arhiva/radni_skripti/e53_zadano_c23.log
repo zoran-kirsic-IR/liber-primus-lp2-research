@@ -1,0 +1,32 @@
+===== e53 (preuređeni kod, ciklus 23) =====
+
+===== e53 =====
+(0) model E53 (F-int.): fint=True, dl=0; ᚠ u sekciji 0 (str. 0–2): 34/729 runa; F u riješenom LP1 tekstu: 1.57%
+(1) krivulja snage (LP1 tekst, umetnut na početak str. 0/1/2; 9 kontrola po vrsti, 24 nula po duljini i modelu; z sred. / najslabiji):
+    66 runa | E51/KEYSKIP:  29.0 /  16.3 | E51/KEYSKIP+F-int:  17.2 /   3.5 | E51/V-DELETE:   1.2 /  -2.1 | E53 (F-int.)/KEYSKIP:  20.0 /  10.7 | E53 (F-int.)/KEYSKIP+F-int:  19.9 /  10.9 | E53 (F-int.)/V-DELETE:   0.5 /  -1.6
+   120 runa | E51/KEYSKIP:  38.0 /  36.1 | E51/KEYSKIP+F-int:  31.8 /  22.0 | E51/V-DELETE:   0.3 /  -1.3 | E53 (F-int.)/KEYSKIP:  31.2 /  29.5 | E53 (F-int.)/KEYSKIP+F-int:  31.2 /  29.5 | E53 (F-int.)/V-DELETE:  -0.7 /  -2.4
+   180 runa | E51/KEYSKIP:  75.1 /  72.5 | E51/KEYSKIP+F-int:  48.6 /  21.5 | E51/V-DELETE:   0.4 /  -1.5 | E53 (F-int.)/KEYSKIP:  60.4 /  58.2 | E53 (F-int.)/KEYSKIP+F-int:  60.4 /  58.3 | E53 (F-int.)/V-DELETE:  -0.2 /  -2.3
+   262 runa | E51/KEYSKIP:  63.3 /  58.1 | E51/KEYSKIP+F-int:  38.0 /   5.0 | E51/V-DELETE:   0.5 /  -1.4 | E53 (F-int.)/KEYSKIP:  51.6 /  47.2 | E53 (F-int.)/KEYSKIP+F-int:  51.5 /  46.7 | E53 (F-int.)/V-DELETE:  -0.1 /  -1.7
+(2) 3 payloada × 3 preslikavanja × ± × 55 str. = 990 testova (E53 (F-int.), 200 nula po stranici i duljini): z sredina +0.05, sd 1.06, max 5.24 [354 s]
+   z +5.24 str. 16 payload 2014-01-liber-primus-hash-block. mod -1: opaženo  -1680.1, nula (200, L = 991)  -1782.6 ± 19.8, max  -1693.5 | Gumbel p = 0.0011 → × 990 = 1 | beam LM -8.15 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.17, 2 F-int.: BMSNGPREOCNGSNGLXOUNGJPOGNGWARCAEAXIIBTOSLCE
+   z +3.85 str. 41 payload 2014-01-liber-primus-hash-block. b5  +1: opaženo  -1741.0, nula (200, L = 1437)  -1807.4 ± 18.5, max  -1734.9 | Gumbel p = 0.008 → × 990 = 1 | beam LM -8.70 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.10, 5 F-int.: RIAHWXAJFGTHLHUMCISSTTOLOPBUTFTTHFRNGEWOTSOJ
+   nula po duljini ključa (L: skupni sd) 2000: 19.7, 20000: 17.1, 200000: 11.2, 2000000: 17.0; faktor sd po stranici 0.85–1.22 [420 s]
+   … 50/478 [785 s]
+   … 100/478 [859 s]
+   … 150/478 [898 s]
+   … 200/478 [918 s]
+   … 250/478 [929 s]
+   … 300/478 [936 s]
+   … 350/478 [941 s]
+   … 400/478 [944 s]
+   … 450/478 [946 s]
+(3) E53 (F-int.) za 478 globalno ravnih tokova × sekcija 0 (str. 0–2) = 1434 testova: z sredina -0.00, sd 1.13, max 6.84; Gumbelov mod maksimuma šuma ≈ 5.22 [947 s]
+   z +6.84 str.  1 2015/images/Necrome.jpg b5 +1
+   z +6.40 str.  2 2015/images/Necrome.jpg b5 -1
+   z +5.48 str.  2 2014/additional images/POST 2014 (wikia wise)/wayVO26.jp mod +1
+   z +5.48 str.  2 2014/additional images/POST 2014 (wikia wise)/wayVO26.jp mod +1
+   z +5.21 str.  2 EXTRA WIKI PAGES/Instar emergence (mp3 and hidden poem)/ mod +1
+   z +6.84 str.  1 2015/images/Necrome.jpg                  b5  +1: opaženo  -1611.3, nula (200, L = 112456)  -1686.5 ± 15.9, max  -1630.3 | Gumbel p = 0.0016 → × 1434 = 1 | beam LM -8.83 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -7.00, 5 F-int.: BUNHYIORMHADEARSSOEMFWEALURNGUYAJHFTHWNXGCNG
+   z +6.40 str.  2 2015/images/Necrome.jpg                  b5  -1: opaženo  -1189.4, nula (200, L = 112456)  -1259.8 ± 15.3, max  -1170.6 | Gumbel p = 0.0014 → × 1434 = 1 | beam LM -8.69 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.87, 5 F-int.: WOBINLEIARUNGNUUMMDEFIAFBYIPYFARIAYTNGSRHAEL
+   z +5.48 str.  2 2014/additional images/POST 2014 (wikia  mod +1: opaženo  -1195.9, nula (200, L = 236991)  -1252.5 ± 13.4, max  -1184.5 | Gumbel p = 0.0029 → × 1434 = 1 | beam LM -8.14 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.98, 3 F-int.: EFIAWNIPHYSINWTHAEWDBWGLCNGPREIAREATHNGSTHGE
+EXIT 0

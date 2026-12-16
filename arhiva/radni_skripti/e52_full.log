@@ -1,0 +1,28 @@
+
+===== e52 =====
+(1) E50(3) lokalni filtar: 328 tokova (pix: 21 / 7.2 M, e48: 216 / 166.0 M, file: 91 / 38.8 M) [852 s]
+(2) kontrola: LP1 tekst (269 runa) šifriran tokom „slika 06 R LSB b5” od pomaka 447287 (lokalno ravni prozor od 436000) → sken: -595.3, početak puta 447287 (TOČNO), točnih runa 100.0%; nula 20 slučajnih tokova iste duljine -1758.8 ± 16.4 → z 70.9
+   nula po duljini ključa (L: skupni sd) 2000: 19.5, 20000: 17.0, 200000: 15.2, 2000000: 13.8; faktor sd po stranici 0.60–1.34 [1556 s]
+   … 50/656 [4202 s]
+   … 100/656 [5617 s]
+   … 150/656 [6879 s]
+   … 200/656 [8000 s]
+   … 250/656 [9141 s]
+   … 300/656 [10104 s]
+   … 350/656 [11006 s]
+   … 400/656 [11772 s]
+   … 450/656 [12544 s]
+   … 500/656 [13203 s]
+   … 550/656 [13739 s]
+   … 600/656 [13941 s]
+   … 650/656 [13996 s]
+(3) sken po stranicama (E51, kvadrigram, cijela stranica): svih 328 tokova × ± × 55 = 36080 testova; z sredina -0.08, sd 1.08, max 8.03; z > 4: 0.338%; Gumbelov mod maksimuma šuma ≈ 7.73 [13998 s]
+   z +8.03 str. 22 LP slika 04.jpg b5 -1
+   z +7.96 str. 52 LP slika 03.jpg rej -1
+   z +7.58 str. 26 LP slika 53.jpg mod +1
+   z +7.28 str. 21 LP slika 21.jpg mod +1
+   z +6.47 str.  8 2013/additional images/the end questions/F5eP2Ju.jpg rej -1
+   z +8.03 str. 22 LP slika 04.jpg b5                       None -1: opaženo   -715.2, nula (200, L = 1783807)   -781.6 ± 10.7, max   -736.5 | Gumbel p = 0.00026 → × 36080 = 1 | beam LM -6.80 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.32, 0 F-int.: MNLSOMNYMUPYAMOTIARSCMYLIOAAGETEAUEOROWSBAGE
+   z +7.96 str. 52 LP slika 03.jpg rej                      None -1: opaženo  -1042.7, nula (200, L = 784004)  -1119.3 ± 13.1, max  -1076.2 | Gumbel p = 0.00044 → × 36080 = 1 | beam LM -7.54 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.49, 0 F-int.: DEBEEABXOECURWOTECJAEAPTTHETWHEDGNGSHIJUEAOE
+   z +7.58 str. 26 LP slika 53.jpg mod                      None +1: opaženo  -1636.2, nula (200, L = 508075)  -1726.4 ± 14.8, max  -1680.1 | Gumbel p = 0.00036 → × 36080 = 1 | beam LM -7.63 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.81, 0 F-int.: OEULPEOEICBECURXLCPREPFDEAODSROEFSEAHJANEEHA
+EXIT 0

@@ -1,0 +1,31 @@
+
+===== e56 =====
+(0) model E56 (F-int. + brisanje): fint=True, dl=2; ᚠ u sekciji 0 (str. 0–2): 34/729 runa; F u riješenom LP1 tekstu: 1.57%
+(1) krivulja snage (LP1 tekst, umetnut na početak str. 0/1/2; 9 kontrola po vrsti, 24 nula po duljini i modelu; z sred. / najslabiji):
+    66 runa | E51/KEYSKIP:  26.9 /  18.2 | E51/KEYSKIP+F-int:  23.3 /   6.2 | E51/V-DELETE:  -0.2 /  -1.5 | E56 (F-int. + brisanje)/KEYSKIP:  20.8 /   5.1 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  20.5 /   3.5 | E56 (F-int. + brisanje)/V-DELETE:   6.6 /   0.5
+   120 runa | E51/KEYSKIP:  41.3 /  34.2 | E51/KEYSKIP+F-int:  30.9 /   8.0 | E51/V-DELETE:  -0.3 /  -1.7 | E56 (F-int. + brisanje)/KEYSKIP:  58.4 /  35.2 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  58.4 /  35.2 | E56 (F-int. + brisanje)/V-DELETE:  19.8 /   6.7
+   180 runa | E51/KEYSKIP:  62.2 /  56.7 | E51/KEYSKIP+F-int:  43.7 /  13.4 | E51/V-DELETE:   2.1 /  -0.6 | E56 (F-int. + brisanje)/KEYSKIP:  65.1 /  51.4 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  64.7 /  52.6 | E56 (F-int. + brisanje)/V-DELETE:  30.7 /  25.1
+   262 runa | E51/KEYSKIP: 121.0 / 110.5 | E51/KEYSKIP+F-int:  79.2 /  17.5 | E51/V-DELETE:   2.1 /  -1.4 | E56 (F-int. + brisanje)/KEYSKIP:  73.3 /  60.4 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  73.1 /  59.1 | E56 (F-int. + brisanje)/V-DELETE:  36.1 /  26.3
+(2) 3 payloada × 3 preslikavanja × ± × 55 str. = 990 testova (E56 (F-int. + brisanje), 200 nula po stranici i duljini): z sredina +0.07, sd 1.04, max 4.42 [612 s]
+   z +4.42 str. 45 payload 2014-01-liber-primus-hash-block. b5  +1: opaženo  -1072.1, nula (200, L = 1437)  -1120.0 ± 10.8, max  -1087.4 | Gumbel p = 0.0037 → × 990 = 1 | beam LM -9.15 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -5.50, 0 F-int.: YLICABENGAREANCMNGOTIFFSAINBSTEAMSCAHOADSOCH
+   z +4.04 str.  1 payload 2014-01-liber-primus-hash-block- mod +1: opaženo  -1062.0, nula (200, L = 991)  -1105.8 ± 11.6, max  -1069.7 | Gumbel p = 0.0064 → × 990 = 1 | beam LM -8.70 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -5.25, 4 F-int.: IDCHEDTOHDEATHSLOTOTAGESCUTNGWESTBLUNRUEFURI
+   nula po duljini ključa (L: skupni sd) 2000: 9.6, 20000: 7.9, 200000: 6.9, 2000000: 6.1; faktor sd po stranici 0.57–1.29 [2160 s]
+   … 50/478 [14485 s]
+   … 100/478 [17093 s]
+   … 150/478 [18465 s]
+   … 200/478 [19121 s]
+   … 250/478 [19525 s]
+   … 300/478 [19792 s]
+   … 350/478 [19985 s]
+   … 400/478 [20109 s]
+   … 450/478 [20193 s]
+(4) E56 (F-int. + brisanje) za 478 globalno ravnih tokova × 55 stranica = 26290 testova: z sredina -0.08, sd 1.07, max 6.61; Gumbelov mod maksimuma šuma ≈ 7.49 [20210 s]
+   z +6.61 str.  9 2013/additional files/Cicada OS/cicados/DATA/_560.00.rev mod -1
+   z +6.07 str.  0 2015/images/Plannedp.jpg mod -1
+   z +5.97 str. 11 2012/additional media/images/vjuNp.jpg b5 +1
+   z +5.85 str. 40 2014/additional images/DIAGupdated.jpg rej -1
+   z +5.81 str. 11 2013/additional files/Cicada OS/cicados/tmp/folly.rev b5 +1
+   z +6.61 str.  9 2013/additional files/Cicada OS/cicados/ mod -1: opaženo  -1027.6, nula (200, L = 3992970)  -1055.1 ±  6.8, max  -1034.2 | Gumbel p = 0.0037 → × 26290 = 1 | beam LM -8.65 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -5.00, 2 F-int.: UISEDIFLYENADDOCCSOPERODUTTOOBECOSSOUNFRENAD
+   z +6.07 str.  0 2015/images/Plannedp.jpg                 mod -1: opaženo  -1013.7, nula (200, L = 87219)  -1050.2 ±  7.7, max  -1017.6 | Gumbel p = 0.0015 → × 26290 = 1 | beam LM -8.67 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -5.24, 5 F-int.: HATUGOTTEWHATNGWOOFCITLEMISHYPIDMWALLALEXFOR
+   z +5.97 str. 11 2012/additional media/images/vjuNp.jpg   b5  +1: opaženo  -1051.9, nula (200, L = 44816)  -1099.7 ±  8.2, max  -1064.0 | Gumbel p = 0.00042 → × 26290 = 1 | beam LM -9.17 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -5.36, 3 F-int.: IANREURTHTEAFOOLMASFUNSCSTEAMAREACLEWIRECLUC
+EXIT 0
