@@ -1,6 +1,6 @@
 # Liber Primus, LP2 — zaključni sažetak istraživanja (ciklusi 1–27, 4.–16. 12. 2026.)
 
-Detalji, brojke i kod: `research_ledger.md` (§0–§95) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
+Detalji, brojke i kod: `research_ledger.md` (§0–§97) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
 Kategorije: POTVRĐENO · REPRODUCIRANO · ODBAČENO U TESTIRANOM MODELU · NEPOTVRĐENO · POTENCIJALNO ZANIMLJIVO · NIJE TESTIRANO.
 
 ## 1. Ishod u jednoj rečenici
@@ -37,6 +37,7 @@ LP2 (str. 0–55, **12.956 runa**) **nije dešifriran**. Statistički otisak odg
 | **kompozicije** × 478 globalno ravnih tokova × 55 str. (113.740 testova) | E57 `--full`: max z 10,44 (Atbash, str. 1, `inVmnbQ.jpg` b5 +1), Gumbel p 10⁻⁴ × 113.740 = 1; tri najbolja dekodirana, beam LM −7,85 do −8,15 (nula istog postupka −7,4 do −8,2), nečitljivo | §88 |
 | **kompozicije × `560.13`** (Atbash, Beaufort, Atbash+3, ključ unatrag, NOT) — mod/rej/b5 ±, ključ ispočetka na svakoj stranici od bilo kojeg pomaka (pokriva i ključ kontinuiran kroz LP2), prvih 64 rune × 55 str. (1.430 testova) | E59: E57 sken + max-stabilna nula po kompoziciji; kontrole z 11,0–25,9; max z 4,52, p × 1430 = 1; tri najbolja: beam LM −6,34 do −6,58 prema nuli istog postupka ≈ −6,8 (−7,55 … −6,46), tekst nečitljiv | §90 |
 | **kompozicije × 328 lokalno ravnih tokova** (21 pikselni, 216 E48, 91 datoteka) × 55 str. (155.760 testova) | E61: E57 sken na lokalnim tokovima; kontrole na stvarnom nestacionarnom toku z ≥ 73 (bez kompozicije z ≈ 0); max z 9,70 ≈ Gumbelov mod šuma 8,87, Gumbel p × N = 1; tri najbolja: beam LM −7,91 … −8,31, nečitljivo | §94 |
+| **V-SILENT** (Dukotah C11: ključ mod 36, 7 tihih simbola, razmak šifriran) — payloadi i 87 globalno ravnih izvora, m36/r36 ±, ključ ispočetka na svakoj stranici, prvih 64 rune (19.800 testova) | E62: vlastiti V-SILENT dekoder (Viterbi s tihim simbolima, kvadrigram s razmakom); kontrole z 16,6–37,5 i čitljiv tekst; nula kalibrirana (max-stabilnost); max z 7,81 ≈ mod šuma 7,26, p × N = 1; tri najbolja: nula teksta i cijela stranica negativni | §96 |
 | DH-tip (g^i mod p, svi primitivni korijeni Cicadinih prostih), 15 velikih Cicadinih brojeva u bazi 29, φ/σ s proizvoljnim početkom (i po stranici) | sken + kvadrigram po stranici (agent 4) | §83 |
 
 ## 4. Slabi tragovi (nijedan ne preživljava strogu korekciju)
@@ -56,4 +57,4 @@ lag-5 višak unutar riječi bez engleskog otiska (§9) · **lag-6 afino pravilo 
 `560.13` je skeniran i odbačen u testiranim modelima, i s kompozicijama (§87, §90). Inače: ključ ili njegov izvor koji **nije** javno arhiviran (nova poruka, sjemenka, postupak), ili potvrda da je ključ transformacija nekog artefakta (npr. dekodirani PCM audio, XOR dviju datoteka, izvorni video). Za bilo koji takav kandidat test je sada brz: `_e48_scan` (jedan ključ kroz LP2, sekunde po MB) i `_e51_scan` (svaka stranica, ≈ 2,8 s po milijun pomaka po stranici), uz kontrolu i kalibraciju iz §70–§74 (`python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51`).
 
 ## 7. NIJE TESTIRANO (svjesno)
-kompozicije u kombinaciji s F-int./V-DELETE (E56 × E57) · `560.13` s V-DELETE/F-int. (E56) · druga preslikavanja bajtova `560.13` osim mod/rej/b5 · V-SILENT, V-TWOLAYER, V-NULL, V-BACK za naše izvore (V-SILENT instrument u izradi, §95) · V-DELETE na stranicama ≲ 80 runa i za 328 lokalno ravnih tokova (§85) · neaditivne ili višeslojne operacije sa slučajnim parametrima (statistički neodvojive od OTP-a) · otvoreni tekst koji nije engleski/Runeglish · transformirani izvori (PCM, XOR, video) · tvrdnja o „5 novih stranica / RSA bloku” (nije pronađena).
+kompozicije u kombinaciji s F-int./V-DELETE (E56 × E57) · `560.13` s V-DELETE/F-int. (E56) · druga preslikavanja bajtova `560.13` osim mod/rej/b5 · V-SILENT za LP slike, 328 lokalnih tokova i `560.13`; V-TWOLAYER, V-NULL, V-BACK za naše izvore (§97) · V-DELETE na stranicama ≲ 80 runa i za 328 lokalno ravnih tokova (§85) · neaditivne ili višeslojne operacije sa slučajnim parametrima (statistički neodvojive od OTP-a) · otvoreni tekst koji nije engleski/Runeglish · transformirani izvori (PCM, XOR, video) · tvrdnja o „5 novih stranica / RSA bloku” (nije pronađena).

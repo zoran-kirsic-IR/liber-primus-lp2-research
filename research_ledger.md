@@ -1665,3 +1665,58 @@ Beam LM −7,91 … −8,31 je unutar nule istog postupka za cijele stranice (�
 2. E56 × `560.13` (V-DELETE/F-int.).
 3. Pratiti issue #62 i odgovoriti samo uz korisnikovu potvrdu.
 4. Lag-3/5/6 smjer zatvoriti (§92 + C18 + #51).
+
+# CIKLUS 28 — V-SILENT × naši izvori (prijedlog §95/1)
+
+Datum: 2026-12-17 · Claude Code (oblak, 4 jezgre).
+
+## 96. E62: V-SILENT instrument i sken izvora
+
+**Plan (prije pokretanja).** V-SILENT (Dukotah C11) daje isti otisak dvojki kao LP2, a naši dekoderi (E51, E56, E57) za nju su slijepi. Njihovi negativi pokrivaju samo uske obitelji ključeva na početcima sekcija; širok skup izvora nitko nije provjerio.
+- **Model:** ključ K ∈ 0..35 iz bajtova izvora (m36 = b mod 36; r36 = odbaci b ≥ 252, pa mod 36), ± (c = p ± K); otvoreni tekst = engleske rune + razmak (29); strogo pravilo mod 36; ispisuju se samo c < 29. Ključ ispočetka na svakoj stranici od bilo kojeg pomaka (model S), prvih 64 rune stranice.
+- **Dekoder** `_e62_scan` (G = 3 tiha simbola prije ispisane rune, kvadrigram s razmakom), `_e62_path` (povratni pokazivači, otvoreni tekst).
+- **Kontrole:** LP1 s razmacima, ključ = stvarni izvor, slučajan pomak; očekivano z ≫ 5, točan kraj i čitljiv tekst. Probni test: 64 rune → 94 % točnih ispisanih runa, tekst „…WITHIN·AND·YOU·WILL·ARRIUE·HUTSIDE·LICE·THE·INSTAR…”.
+- **Nula:** po stranici i duljini ključa (2·10³–2·10⁵, `--full` + 2·10⁶), provjera max-stabilnosti 2·10⁴ → 2·10⁵; kandidati: 200 nula na L0 = min(L, 2·10⁵) + max-stabilnost, Bonferroni, dekodiranje uz nulu istog postupka.
+- **Pozitivno:** p × N < 0,05 i čitljiv tekst; **negativno:** raspodjela z kao šum, max ≈ Gumbelov mod.
+- Zadano: payloadi; `--full`: 87 globalno ravnih izvora (≈ 36 MB) × 2 preslikavanja × ± × 55 str. (procjena ≈ 14 h).
+
+**Rezultat zadane varijante** (`e62`, ≈ 35 min; log `arhiva/radni_skripti/c28_e62.log`):
+- (1) kontrole (LP1 s razmacima, ključ = stvarni izvor `abcy97qTL.jpeg` 280 KB, slučajan pomak; z iz 8 nula):
+
+| preslikavanje | z | kraj / početak | točnih ispisanih runa | log p po simbolu |
+|---|---|---|---|---|
+| m36 +1 | 37,5 | točan / točan | 94 % | −2,31 |
+| m36 −1 | 29,8 | točan / točan | 95 % | −2,39 |
+| r36 +1 | 16,6 | malo promašen | 88 % | −1,98 |
+| r36 −1 | 16,9 | točan / točan | 91 % | −2,83 |
+
+- (2) max-stabilnost (2·10⁴ → 2·10⁵, str. 0–9, 48 + 48 nula): (predviđeni − izmjereni loc)/β sredina +0,09, sd 0,58; β 4,7–6,6; p nule pod predviđanjem sredina 0,52, < 0,05: 2,7 % → kalibrirano (konzervativno).
+- (3) nula po duljini (skupni sd): 2.000: 9,9 · 20.000: 7,9 · 200.000: 7,5; `--full` 2.000.000: 6,6; faktor stranice 0,73–1,32.
+- (4) payloadi: 660 testova, z sredina −0,73 (kratki ključevi ≈ 970 < 2.000 najmanje nule → konzervativno), max 2,96; tri najbolja p × 660 = 1, log p −2,93 … −3,20 prema nuli istog postupka ≈ −3,44.
+- Napomena za čitanje: V-SILENT dekoder sam bira razmake i tihe simbole, pa i šum daje „napola engleske” riječi; mjerodavna je samo nula istog postupka.
+- Usput ispravljena greška: u `_ck_imap` je novi parametar `fn` bio zasjenjen putanjom kontrolne točke (prvi izvod pao, ispravljeno i ponovljeno; stari pozivi nisu bili pogođeni).
+
+**Rezultat `--full`** (87 globalno ravnih izvora, 36,0 MB; ≈ 15 h na 4 jezgre ≈ 27 s po 10⁶ pomaka × 64 rune po jezgri; jedan restart kontejnera nastavljen iz kontrolnih točaka; log `arhiva/radni_skripti/c28_e62_full.log`):
+- (4–5) **19.800 testova** (payloadi + 87 izvora × m36/r36 × ± × 55 str.): z sredina +0,11, sd 1,09, **max 7,81**; z > 4: 0,394 %; Gumbelov mod maksimuma šuma ≈ 7,26.
+- (6) tri najbolja, s poboljšanjima iz ovog ciklusa (nula teksta s efektom izbora: 30 ključeva, regresija log p ~ ocjena skena; potvrda na cijeloj stranici: 40 nula + max-stabilnost, isti početak?):
+
+| kandidat | z | 200 nula: p × 19.800 | log p (64 rune) | nula teksta: predviđeno, rezidual z | cijela stranica: p, početak |
+|---|---|---|---|---|---|
+| str. 4, „Liber primus pages” (2014), r36 −1, L = 1.204.931 | 7,81 | 0,00171 → 1 | −2,90 | −2,81 ± 0,25 → −0,39 | 0,966 (z −1,40), isti |
+| str. 52, „MIDI and seconde chance/mhh” (2012), r36 +1, L = 32.534 | 6,90 | 1,9·10⁻⁴ → 1 | −3,06 | −2,77 ± 0,24 → −1,22 | 0,02 (z +2,59), **različit** |
+| str. 40, poster 2012, m36 +1, L = 35.778 | 6,69 | 0,00132 → 1 | −3,12 | −2,87 ± 0,23 → −1,06 | 0,723 (z −0,65), isti |
+
+Tekstovi su nečitljivi (npr. „ID·REPLATERER·XTERMEDIA·FOURNES…”, „·DOWNEL·THERE·ANNEURCELE…”). Pravi ključ bi u kontroli dao ≈ −2,3 po simbolu, čitljiv tekst i na cijeloj stranici još jači signal s istim početkom; ovdje nijedan od triju uvjeta nije ispunjen.
+
+**Zaključak §96 — ODBAČENO U TESTIRANOM MODELU** za payloade i 87 globalno ravnih izvora pod **V-SILENT**: ključ = bajtovi izvora (m36 ili r36) ±, ključ ispočetka na svakoj stranici od bilo kojeg pomaka (pokriva i kontinuirani ključ kroz LP2), strogo pravilo mod 36, 7 tihih simbola, razmak kao simbol otvorenog teksta, prvih 64 rune stranice, engleski otvoreni tekst. Snaga: kontrole z 16,6–37,5 na stvarnom izvoru.
+- Nije pokriveno: bajtovi LP slika (52 MB), 328 lokalnih tokova i `560.13` pod V-SILENT; druga preslikavanja u 0..35; drukčiji skup tihih simbola (npr. ako tihi simboli nisu 29–35 nego drugi raspored); V-TWOLAYER, V-NULL, V-BACK.
+
+## 97. Stanje nakon ciklusa 28 i prijedlozi za ciklus 29
+
+**Stanje.** Prvi put su naši izvori testirani pod V-SILENT, konstrukcijom za koju su svi dosadašnji dekoderi bili slijepi (pravilo 9). Instrument E62 radi (kontrole z ≥ 16, čitljiv tekst), nula je kalibrirana i proširiva na duge ključeve, a nijedan od 87 izvora ni payloada nije ključ ni pod V-SILENT. Issue #62 do 17. 12. bez odgovora (zadnja provjera 16. 12.).
+
+**Prijedlozi** (redom):
+1. **V-SILENT × bajtovi LP slika** (52 MB, ≈ 18–20 h) i/ili stranica ↔ vlastita slika (jeftino, minute): LP slike su prirodan kandidat za ključ vlastite stranice.
+2. **V-SILENT × `560.13`** (≈ 50 h na 4 jezgre) — samo ako korisnik želi dug izvod; alternativa je G = 2 (≈ 33 h, slabija snaga).
+3. **V-NULL / V-BACK** instrumenti: jednostavniji od V-SILENT (mod 29), vjerojatno izvedivi kao proširenje E51 (prijelazi „nula-runa” i „ključ natrag”).
+4. Ažurirati javni repozitorij i, uz korisnikovu potvrdu, dopuniti issue #62 V-SILENT rezultatom.

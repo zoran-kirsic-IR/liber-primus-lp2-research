@@ -1,0 +1,20 @@
+
+===== e62 =====
+(0) izvori: 87 globalno ravnih (36.0 MB), 3 payloada; preslikavanja ('m36', 'r36') × ±; G = 3, 64 runa po stranici [6 s]
+(1) kontrole (izvor „2016/2016/additional images/abcy97qTL.jpeg”, 280214 B; 8 nula sa slučajnim ključem iste duljine):
+   m36 +1: z   37.5 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 94%, log p po simbolu -2.31 [64 s]
+   m36 -1: z   29.8 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 95%, log p po simbolu -2.39 [125 s]
+   r36 +1: z   16.6 | kraj pogrešan, početak pogrešan, točnih ispisanih runa 88%, log p po simbolu -1.98 [184 s]
+   r36 -1: z   16.9 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 91%, log p po simbolu -2.83 [243 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.09, sd 0.58; β 4.7–6.6; p nule pod predviđanjem: sredina 0.52, < 0,05: 0.027 [848 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 9.9, 20000: 7.9, 200000: 7.5; faktor stranice 0.74–1.30 [2123 s]
+(4) 660 testova (payloadi × 2 preslikavanja × ± × 55 str.): z sredina -0.73, sd 1.09, max 2.96; z > 4: 0.000%; Gumbelov mod maksimuma šuma ≈ 4.61 [2129 s]
+   z +2.96 str. 46 payload 2014-01-liber-primus-hash-block-outguess-01.bin r36 -1 (L = 973)
+   z +2.80 str. 49 payload 2014-01-liber-primus-hash-block-outguess-01.bin m36 -1 (L = 991)
+   z +2.60 str.  0 payload 2014-01-liber-primus-hash-block.bin r36 +1 (L = 971)
+   z +2.49 str. 33 payload 2014-01-liber-primus-hash-block-outguess-02.bin m36 -1 (L = 991)
+   z +2.45 str. 49 payload 2014-01-liber-primus-hash-block.bin r36 -1 (L = 971)
+   str. 46 payload 2014-01-liber-primus-hash-block-outguess r36 -1 (L = 973): z +2.96; 200 nula (L0 = 973) → max-stabilnost: p 0.024 × 660 = 1; log p po simbolu -3.05 (nula istog postupka, 6 ključeva L0: -3.44 ± 0.45): UOTE·OLD·THAT·NI·WAYENGOUE·CAESWILTY·FUT·TOMO·ARASSITELL·ALIAN·BEAUTIU
+   str. 49 payload 2014-01-liber-primus-hash-block-outguess m36 -1 (L = 991): z +2.80; 200 nula (L0 = 991) → max-stabilnost: p 0.0115 × 660 = 1; log p po simbolu -2.93 (nula istog postupka, 6 ključeva L0: -3.44 ± 0.29): AS·WOULF·ITISECLE·ALL·MY·SWAL·REACFFTNGUISIUERBS·ANS·GUTTO·NICALL·ICOM
+   str.  0 payload 2014-01-liber-primus-hash-block.bin r36 +1 (L = 971): z +2.60; 200 nula (L0 = 971) → max-stabilnost: p 0.0223 × 660 = 1; log p po simbolu -3.20 (nula istog postupka, 6 ključeva L0: -3.47 ± 0.19): MNGILY·LI·HEBLUFWDER·BLY·MUNIAL·CWEECHHEW·WERO·PERODESERAG·HIS·ANNO·IN
+EXIT 0
