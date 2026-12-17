@@ -1619,3 +1619,49 @@ Beam LM −7,74 i −7,92 su unutar nule istog postupka za cijele stranice (−7
 **Zaključak (zadano) — ODBAČENO U TESTIRANOM MODELU** za 21 pikselni tok LP slika: P = (εC + c) ∓ K, K = pikselni tok (LSB/bitovi kanala, kako ih definira E50) od bilo kojeg pomaka, ključ ispočetka na svakoj stranici, KEYSKIP/retry, kompozicije Atbash, Beaufort, Atbash+3, ključ unatrag; snaga: kontrole z ≥ 73 na stvarnom nestacionarnom toku.
 - Nije pokriveno: 307 ostalih lokalnih tokova (E48 i datoteke; `e61 --full`), F-int./V-DELETE s kompozicijama, druga preslikavanja piksela.
 - Procjena za `--full`: pikselni dio (7,2 M simbola) trajao je ≈ 7,5 min po kompoziciji; ostalih ≈ 205 M simbola je ≈ 28× više → ≈ 3,5 h po kompoziciji, ukupno ≈ 15–16 h na 4 jezgre (4 kompozicije + NOT za mod tokove). Procjena iz razmjera, nije mjerena.
+
+**Rezultat `--full`** (svih 328 lokalnih tokova; ≈ 17 h na 4 jezgre, jedan restart kontejnera nastavljen iz kontrolnih točaka; log `arhiva/radni_skripti/c27_e61_full.log`):
+- (2) 328 tokova × ± × kompozicije (NOT samo za 104 toka s bajtnim mod preslikavanjem) = 2.832 skena × 55 str. = **155.760 testova**:
+
+| kompozicija | testova | z sredina | sd | max z |
+|---|---|---|---|---|
+| Atbash | 36.080 | −0,09 | 1,12 | 9,70 |
+| Beaufort | 36.080 | −0,08 | 1,06 | 7,04 |
+| Atbash+3 | 36.080 | −0,15 | 1,09 | 7,99 |
+| ključ unatrag | 36.080 | −0,08 | 1,08 | 7,43 |
+| NOT (C + 23, sg −1) | 5.720 | −0,09 | 1,05 | 5,56 |
+| NOT (C + 6, sg +1) | 5.720 | −0,07 | 1,09 | 6,01 |
+
+- (3) ukupno: z sredina −0,10, sd 1,09, max 9,70; z > 4: 0,337 % (Gumbelov rep šuma 0,33 %, §72); Gumbelov mod maksimuma šuma ≈ 8,87.
+- (4) tri najbolja (200 nula iste duljine, Gumbel, Bonferroni, dekodiranje):
+
+| kandidat | opaženo | nula (200) | Gumbel p × 155.760 | beam LM | tekst |
+|---|---|---|---|---|---|
+| Atbash, str. 5, LP slika 68.jpg mod +1 | −1602,3 | −1708,1 ± 16,1 (max −1638,2) | 8,9·10⁻⁵ → 1 | −7,91 | WWXTMFWDTHSDLNGBWNGF… |
+| Atbash, str. 8, LP slika 67.jpg mod +1 | −1539,1 | −1653,8 ± 14,0 (max −1601,7) | 3,8·10⁻⁵ → 1 | −8,31 | ITDCCDDEAFYDMORRYUPT… |
+| Atbash, str. 5, LP slika 33.jpg mod −1 | −1620,7 | −1709,5 ± 16,9 (max −1645,2) | 7,1·10⁻⁴ → 1 | −7,96 | AEJADOESBYLRDTHODAII… |
+
+Beam LM −7,91 … −8,31 je unutar nule istog postupka za cijele stranice (−7,4 … −8,2, §84); tekst je nečitljiv.
+
+**Zaključak §94 — ODBAČENO U TESTIRANOM MODELU** za svih 328 lokalno ravnih tokova (21 pikselni, 216 E48, 91 datoteka): P = (εC + c) ∓ K, K = lokalni tok od bilo kojeg pomaka, ključ ispočetka na svakoj stranici, KEYSKIP/retry, kompozicije Atbash, Beaufort, Atbash+3, ključ unatrag, NOT (mod); cijela stranica. Snaga: kontrole z ≥ 73 na stvarnom nestacionarnom toku. Time je zatvorena rupa „K2” iz §84.
+- Nije pokriveno: kompozicije uz F-int./V-DELETE (E56 × E57) i V-SILENT/V-TWOLAYER/V-NULL/V-BACK za ove tokove.
+
+## 95. Stanje nakon ciklusa 27: javna objava, javno stanje, V-SILENT instrument, prijedlozi
+
+**Javna objava (korisnikova odluka, 16. 12.).** Rezultati su objavljeni u novom javnom repozitoriju `zoran-kirsic-IR/liber-primus-lp2-research` kao čisti snimak bez povijesti (README na engleskom, kod pod MIT, tekst pod CC BY 4.0; bez e-pošte i poveznica na sesije; podaci trećih strana nisu uključeni). Radni repozitorij ostaje privatan. Korisnik je u Dukotah/cicada3301 otvorio issue **#62** („[result] 560.13 at full length … all negative under KEYSKIP”) s tablicom naših rezultata koje njihov popis nema; do 16. 12. bez odgovora.
+
+**Javno stanje 9.–16. 12.** (`arhiva/agenti_c27/javno_stanje_i_konstrukcije.md`): nitko nije dešifrirao LP2.
+- Dukotah: obitelji ključeva pod V-NULL/V-BACK/V-DELETE/V-SILENT 22/22 negativno; PHP `mt_rand` 2³²; 84/99 knjiga; reset ključa od pomaka 0 na svakoj stranici isključen (naš model S nije dotaknut); C18 0/28 statistika izdvaja LP2; issue #51: lag-6 pravilo nije šesta potencija permutacije.
+- gahitchi: lag-6 manjak i afino pravilo iz različitih parova (T410).
+- Naša runa 9877 = ᛞ, kao u njihovoj odluci (#40).
+
+**V-SILENT instrument (prototip, `_e62_*`; još bez naredbe).** Vlastita implementacija po Dukotahovoj definiciji (ključ mod 36; 7 tihih simbola šifrata 29–35 se ne ispisuju, troše ključ i vrijede kao „prethodni” za strogo pravilo; razmak je simbol otvorenog teksta). Viterbi po svim pomacima: stanje s = j − i, prije ispisane rune 0..G tihih simbola (otvoreni simbol tihog bira se najbolji od ≤ 7 uz kvadrigram s razmakom), strogi preskoci (≈ 1/36) apsorbiraju se kao tihi simbol.
+- Kontrole (LP1 s razmacima, ključ 2·10⁵, umetnut na pomak 50.000): 64 rune z 29,7, 120 runa z 46,9, točan završni položaj (6 nula); 10 kontrola × 64 rune: G = 3 min z 18,5, G = 2 min z 9,0, točan kraj 10/10 u oba → **G = 3**.
+- Brzina: nova jezgra `_e62_core2` daje isti rezultat ≈ 1,9× brže (5,2 s za 2·10⁵ pomaka × 64 rune na jednoj jezgri uz zauzete ostale); G = 2 još ≈ 1,5×.
+- Usporedba: Dukotahov referentni beam čita V-SILENT 0/40 (s pravim ključem), Carcey 80/80 s „hidden-step” beamom.
+
+**Prijedlozi za ciklus 28:**
+1. **E62 = V-SILENT × naši izvori** (najveća preostala rupa; nitko nije križao široke izvore s V-SILENT): naredba s kontrolama, nulom po duljini ključa i stranici (max-stabilnost za 10⁸), preslikavanja bajtova u 0..35 (mod 36 i odbacivanje ≥ 252), ±. Redom: payloadi → 478 globalnih tokova na prefiksima od 64 rune → `560.13` ako trajanje dopušta. Procjene trajanja izmjeriti na slobodnom procesoru prije odluke.
+2. E56 × `560.13` (V-DELETE/F-int.).
+3. Pratiti issue #62 i odgovoriti samo uz korisnikovu potvrdu.
+4. Lag-3/5/6 smjer zatvoriti (§92 + C18 + #51).

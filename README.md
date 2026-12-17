@@ -2,7 +2,7 @@
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
 This repository is a reproducible record of what was tested, how, and with what power — 27 research cycles (Dec 2026), each with a positive control and a calibrated null.
-The full log is in Croatian (`research_ledger.md`, §0–§94; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+The full log is in Croatian (`research_ledger.md`, §0–§95; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -27,7 +27,7 @@ A rejection always holds only for the modelled mechanism.
 | **`560.13` (Cicada OS 2013 XOR pad, 118.8 MB)**, any offset in 10⁸ symbols, (G) one key through pages 0–2 and (S) restart on every page | E58 + max-stability null (Gumbel from 2·10⁶ extrapolated to 118.8 M, validated) | G: min p × 6 = 0.754; S: 330 tests, p × 330 = 1 | §87 |
 | compositions (Atbash, Beaufort, Atbash+3, reversed key, NOT) × payloads and × 478 flat streams (113,740 tests) | E57: scan on C′ = εC + c | max z 10.44, Gumbel p 10⁻⁴ × 113,740 = 1; decoded text unreadable | §88 |
 | **compositions × `560.13`**, every page from any offset (covers a continuous key through LP2) | E59 (first 64 runes per page, 1,430 tests) | max z 4.52, p × 1430 = 1 | §90 |
-| compositions × 21 LP-image pixel streams (9,240 tests) | E61 | max z 6.87, p × N = 1 | §94 |
+| compositions × all 328 locally flat streams (155,760 tests) | E61 | max z 9.70 ≈ Gumbel mode of noise 8.87, Gumbel p × N = 1; decoded text unreadable | §94 |
 
 The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
 
@@ -39,7 +39,7 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 5. **A negative holds only for the modelled mechanism:** KEYSKIP, V-DELETE, V-SILENT and V-TWOLAYER give the same printed statistics; a decoder for one does not read another (§81). Compositions are a further blind spot of plain scans (§88).
 
 ## Not tested (deliberately)
-V-SILENT and V-TWOLAYER for our sources; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; compositions × 307 non-pixel local streams (running); other byte mappings of `560.13`; non-English plaintext; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-SILENT, V-TWOLAYER, V-NULL and V-BACK for our sources (a V-SILENT decoder is in development, §95); V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
@@ -55,7 +55,7 @@ python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis 
 |---|---|
 | `cicada_istrazivanje.py` | the only executable; each analysis is a command |
 | `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
-| `research_ledger.md` | cumulative research log (Croatian), §0–§94 |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§95 |
 | `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
 | `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
 | `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |

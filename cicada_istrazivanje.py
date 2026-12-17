@@ -2920,6 +2920,109 @@ def cmd_e61(a):
         for r in R[:5]: print(f"   z {r[0]:+5.2f} [{r[5]}] str. {r[1]:2d} {r[2][:60]} {r[4]:+d}")
         for r in R[:3]: _e51_check(pool, C, BND, LM, S, [r[:5]], ntest, tag=f"[{r[5]}] ", trs=[r[6]], getk=lambda n: _e52_key(flat[n]))
 
+# ---------------------------------------------------------------- E62 (ciklus 28): V-SILENT instrument (Dukotah C11: ključ mod 36, 7 tihih simbola, razmak je simbol otvorenog teksta)
+def _e62_lm(order=4, nwords=572154):
+    """Kvadrigram nad 30 simbola (29 runa + razmak = 29), kontekst u bazi 31 (30 = nepoznato). Tablica (31^(order−1), 30) log p."""
+    seq = []
+    for w in corpus_words(nwords): seq += w + [29]
+    eng = np.array(seq, dtype=np.int64); A = 30
+    p = [None, np.bincount(eng, minlength=A).astype(float) + 1]; p[1] = (p[1] / p[1].sum())[None, :]
+    for m in range(2, order + 1):
+        code = np.zeros(len(eng) - m + 1, np.int64)
+        for t in range(m): code = code * A + eng[t:len(eng) - m + 1 + t]
+        cnt = np.bincount(code, minlength=A ** m).reshape(A ** (m - 1), A).astype(float)
+        lower = np.tile(p[m - 1], (A, 1)); tot = cnt.sum(1, keepdims=True); T = (cnt > 0).sum(1, keepdims=True)
+        p.append(np.where(tot > 0, (cnt + T * lower) / np.maximum(tot + T, 1), lower))
+    nc = 31 ** (order - 1); out = np.zeros((nc, A))
+    for c in range(nc):
+        d = [(c // 31 ** (order - 2 - t)) % 31 for t in range(order - 1)]; j = 0
+        while j < order - 1 and d[order - 2 - j] != 30: j += 1
+        idx = 0
+        for t in range(order - 1 - j, order - 1): idx = idx * A + d[t]
+        out[c] = p[j + 1][idx]
+    return np.log(out).astype(np.float32)
+
+def _e62_enc(P30, K36):
+    """V-SILENT točno po Dukotahu (c11 enc_silent): strict filter mod 36 (dok (p + K[j]) mod 36 = prethodni → j += 1), ispisuje se samo c < 29.
+    Vraća (ispisane rune, indeksi otvorenog teksta koji su ispisani)."""
+    out, idx, jj, j, cp = [], [], [], 0, None
+    for i, p in enumerate(P30):
+        while (p + K36[j]) % 36 == cp: j += 1
+        cp = (p + K36[j]) % 36
+        if cp < 29: out.append(cp); idx.append(i); jj.append(j)
+        j += 1
+    return np.array(out, np.int64), np.array(idx), np.array(jj)
+
+def _e62_text(rng, n):
+    """Kontrolni otvoreni tekst: riješeni LP1 s granicama riječi (29), slučajan početak, ≈ n simbola."""
+    seq = []
+    for nm in ["0_warning", "0_welcome", "0_wisdom", "0_koan_1", "0_loss_of_divinity", "jpg107-167", "jpg229"]:
+        for ch in open(P("relikd_LiberPrayground", "pages", f"solved_{nm}.txt"), encoding="utf-8").read():
+            if ch in IDX: seq.append(IDX[ch])
+            elif ch not in "\n/" and seq and seq[-1] != 29: seq.append(29)
+    seq = np.array(seq); o = int(rng.integers(0, len(seq) - n - 1)); return seq[o:o + n]
+
+def _e62_scan(Cs, k36, LM, G=3, block=1 << 17, path=False, core=None):
+    """Viterbi V-SILENT po svim početnim pomacima ključa (k36 ∈ 0..35): stanje s = j − i (j = pokazivač ključa nakon ispisane rune i).
+    Prije ispisane rune smije biti g = 0..G tihih simbola (svaki troši ključ; njegov otvoreni simbol bira se najbolji od ≤ 7 mogućih uz LM),
+    ispisana runa: p = (c − K) mod 36 mora biti ≤ 29. Strict-preskoci (≈ 1/36) nisu posebno modelirani — apsorbiraju se kao tihi simbol.
+    Vraća (max ocjena, argmax početni pomak)."""
+    n = len(Cs); L = len(k36) - (n + G * n) ; L = max(L, 1); best = (-np.inf, 0)
+    for a in range(0, L, block):
+        b = min(L, a + block); v, o = (core or _e62_core2)(Cs, k36[a:b + n * (G + 1) + 2], LM, G, b - a)
+        if v > best[0]: best = (v, a + o)
+    return best
+
+def _e62_core(Cs, k, LM, G, W):
+    """Jezgra za W početnih pomaka; drift do G·n pokriven proširenim nizom stanja (W + G·n)."""
+    n = len(Cs); nc = LM.shape[0]; LMf = LM.ravel(); S = W + G * n; k = np.asarray(k, np.int64)
+    NEG = np.float32(-1e9); D = np.full(S, NEG, np.float32); D[:W] = 0; H = np.full(S, nc - 1, np.int64)
+    SIL = np.arange(29, 36)
+    def step_lm(H, p): return LMf[H * 30 + p]
+    def nxt(H, p): return (H % (31 ** 2)) * 31 + p
+    for i in range(n):
+        c = int(Cs[i]); base = np.arange(S) + i            # ključni položaj za ispis bez tihih simbola: j = s + i (s = pomak + drift)
+        best = np.full(S, NEG, np.float32); Hb = H.copy()
+        # g tihih simbola: iz stanja s−g, tihi simboli na ključnim položajima (s−g)+i … (s−1)+i, ispis na s+i
+        Dg, Hg = D.copy(), H.copy()
+        for g in range(0, G + 1):
+            if g > 0:                                       # dodaj jedan tihi simbol: iz stanja s−1 (pomakni nizove za 1)
+                Dn = np.full(S, NEG, np.float32); Hn = np.full(S, nc - 1, np.int64)
+                kk = k[np.arange(S - 1) + i]                # ključ tihog simbola za prijelaz s−1 → s
+                cand = (SIL[:, None] - kk[None, :]) % 36    # mogući otvoreni simboli
+                sc = np.where(cand <= 29, LMf[Hg[:-1][None, :] * 30 + np.minimum(cand, 29)], NEG)
+                bi = np.argmax(sc, 0); bs = sc[bi, np.arange(S - 1)]
+                Dn[1:] = Dg[:-1] + bs; Hn[1:] = nxt(Hg[:-1], cand[bi, np.arange(S - 1)])
+                Dg, Hg = Dn, Hn
+            idx = np.minimum(base + g * 0, len(k) - 1); p = (c - k[np.minimum(np.arange(S) + i + 0, len(k) - 1)]) % 36
+            ok = p <= 29; v = np.where(ok, Dg + LMf[Hg * 30 + np.minimum(p, 29)], NEG)
+            w = v > best; best = np.where(w, v, best); Hb = np.where(w, nxt(Hg, np.minimum(p, 29)), Hb)
+        D, H = best.astype(np.float32), Hb
+        # pomak na sljedeću runu: ispis troši ključ (j += 1) — stanje s ostaje s (j − i konstantan)
+    j = int(np.argmax(D)); return float(D[j]), j
+
+def _e62_core2(Cs, k, LM, G, W):
+    """Brža jezgra (ista logika kao _e62_core): kandidati tihih simbola i ispisani simboli unaprijed po ključnom položaju, int32/float32,
+    ispisana runa ocjenjuje se jednom po razini g na zajedničkom nizu ključnih položaja."""
+    n = len(Cs); nc = LM.shape[0]; LMf = LM.ravel().astype(np.float32); S = W + G * n; k = np.asarray(k, np.int32)
+    NEG = np.float32(-1e9); Lk = S + n + 1; kk = k[:Lk] if len(k) >= Lk else np.concatenate([k, np.zeros(Lk - len(k), np.int32)])
+    CAND = ((np.arange(29, 36, dtype=np.int32)[:, None] - kk[None, :]) % 36).astype(np.int32)        # 7 × Lk
+    CV = CAND <= 29; CANDc = np.minimum(CAND, 29)
+    D = np.full(S, NEG, np.float32); D[:W] = 0; H = np.full(S, nc - 1, np.int32); M31 = np.int32(31 * 31)
+    for i in range(n):
+        pr = (np.int32(Cs[i]) - kk[i:i + S]) % 36; okp = pr <= 29; prc = np.minimum(pr, 29)
+        best = np.where(okp, D + LMf[H * 30 + prc], NEG); Hb = (H % M31) * 31 + prc
+        Dg, Hg = D, H
+        for g in range(1, G + 1):
+            cs = CANDc[:, i:i + S - 1]; sc = LMf[Hg[:-1][None, :] * 30 + cs]; sc = np.where(CV[:, i:i + S - 1], sc, NEG)
+            bi = sc.argmax(0); ar = np.arange(S - 1); bs = sc[bi, ar]
+            Dn = np.full(S, NEG, np.float32); Dn[1:] = Dg[:-1] + bs; Hn = np.full(S, nc - 1, np.int32); Hn[1:] = (Hg[:-1] % M31) * 31 + cs[bi, ar]
+            Dg, Hg = Dn, Hn
+            v = np.where(okp, Dg + LMf[Hg * 30 + prc], NEG); w = v > best
+            best = np.where(w, v, best); Hb = np.where(w, (Hg % M31) * 31 + prc, Hb)
+        D, H = best, Hb
+    j = int(np.argmax(D)); return float(D[j]), j
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
