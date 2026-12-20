@@ -1720,3 +1720,46 @@ Tekstovi su nečitljivi (npr. „ID·REPLATERER·XTERMEDIA·FOURNES…”, „·
 2. **V-SILENT × `560.13`** (≈ 50 h na 4 jezgre) — samo ako korisnik želi dug izvod; alternativa je G = 2 (≈ 33 h, slabija snaga).
 3. **V-NULL / V-BACK** instrumenti: jednostavniji od V-SILENT (mod 29), vjerojatno izvedivi kao proširenje E51 (prijelazi „nula-runa” i „ključ natrag”).
 4. Ažurirati javni repozitorij i, uz korisnikovu potvrdu, dopuniti issue #62 V-SILENT rezultatom.
+
+# CIKLUS 29 — V-SILENT × `560.13` i LP slike (redoslijed po korisnikovoj odluci: §97/2, pa §97/1, pa §97/3)
+
+Datum: 2026-12-18 · Claude Code (oblak, 4 jezgre).
+
+## 98. E63: V-SILENT × stranica ↔ vlastita LP slika i × `560.13`
+
+**Plan (prije pokretanja).**
+- (A) jeftini dio (zadano): stranica n ↔ bajtovi vlastite LP slike (kao E51 (7)), V-SILENT, m36/r36 ±, 220 testova; nula = mreža E62.
+- (B) `--full`: `560.13` (Cicadin XOR-pad s eksplicitnim pomakom 12821) pod V-SILENT: m36/r36 ±, bilo koji pomak u 1,19·10⁸, prvih 64 rune svake stranice = 220 skenova (≈ 50 h na 4 jezgre). Ključevi jednom kao uint8 mmap. Kontrole: LP1 s razmacima, ključ `560.13` od pomaka 12821. Nula: 48 × 2·10⁵ po stranici + max-stabilnost do L (validirano za V-SILENT 2·10⁴ → 2·10⁵, §96 (2), i za E51 2·10⁵ → 1,19·10⁸, §87). Kandidati: dekodiranje + nula teksta s efektom izbora (30 ključeva 2·10⁶, regresija).
+- Pozitivno: p × 220 < 0,05 i čitljiv tekst; negativno: raspodjela p uniformna, max z ≈ mod šuma.
+- Nakon toga: V-SILENT × bajtovi svih LP slika (§97/1), pa instrumenti V-NULL / V-BACK (§97/3).
+
+**Rezultat (A)** (`e63`, ≈ 35 min; log `arhiva/radni_skripti/c29_e63.log`): stranica ↔ bajtovi vlastite LP slike pod V-SILENT, 220 testova: z sredina −0,01, sd 1,01, max 2,59 (Gumbelov mod šuma ≈ 3,76); najbolji (str. 34 ↔ LP slika 51.jpg r36 −1): 200 nula iste duljine → Gumbel p 0,0133 × 220 = 1, log p −2,94, tekst nečitljiv („TIRRANGNG·DERS·DISPOTONTI…”).
+
+**Rezultat (B)** (`e63 --full`; ≈ 31 h za 220 skenova na 4 jezgre ≈ 55 min po skenu od 1,19·10⁸ pomaka; dva restarta kontejnera nastavljena iz kontrolnih točaka; usput: kontrole dobile kontrolnu točku; log `arhiva/radni_skripti/c29_e63_full.log`):
+- ključevi: m36 L = 118.818.811, r36 L = 116.961.487;
+- kontrole (LP1 s razmacima, ključ `560.13` od pomaka 12821, sken cijelog ključa; 24 nule na 2·10⁵ + max-stabilnost): m36 +1 p 5·10⁻⁶ (z 9,1), kraj točan, 80 % runa, log p −2,78; r36 −1 p 5,7·10⁻¹² (z 19,7), kraj točan, 100 % runa, log p −1,50. Najslabija kontrola p × 220 = 0,0011 → prolazi Bonferroni;
+- nula 48 × 2·10⁵ po stranici: β 4,1–8,0;
+- **220 testova**: z sredina −0,40, sd 1,07, max 4,42; p < 0,05: 3,6 %; **najmanji p 0,00194 × 220 = 0,427**;
+- tri najbolja (dekodiranje + nula teksta s efektom izbora, 30 ključeva 2·10⁶, ocjena svedena na 2·10⁶ max-stabilnošću):
+
+| kandidat | p × 220 | log p | nula teksta: predviđeno → rezidual z | tekst |
+|---|---|---|---|---|
+| str. 35, r36 −1 (početak 21.703.283) | 0,427 | −2,65 | −3,13 ± 0,24 → +1,96 | EX·HADE·YEAR·FLANDERFSCLI·NATE·PFUED… |
+| str. 29, m36 +1 | 1 | −2,68 | −2,99 ± 0,23 → +1,37 | TUPONDONCOUNST·THE·DUCENDIA·MUDIAUS… |
+| str. 35, m36 +1 | 1 | −2,87 | −3,11 ± 0,24 → +0,99 | FOR·WHEERFS·IND·SPIC·EUTUSHOED… |
+
+- **potvrda prvog na cijeloj stranici** (271 runa; sken ključa u 4 dijela; 40 nula cijele stranice na 2·10⁵ + max-stabilnost): p 0,859 (z −0,97); najbolji put počinje na 43.582.401 umjesto 21.703.283 (različit), log p −3,38, nečitljivo. Pravi ključ bi na cijeloj stranici dao jači signal i isti početak → rezidual +1,96 na 64 rune bio je šum (najbolji od 220, nula teksta ekstrapolirana s 2·10⁶ na 1,2·10⁸).
+
+**Zaključak §98 — ODBAČENO U TESTIRANOM MODELU:**
+- (A) bajtovi vlastite LP slike kao ključ svoje stranice pod V-SILENT (m36/r36 ±, bilo koji pomak);
+- (B) `560.13` pod V-SILENT: m36/r36 ±, ključ ispočetka na svakoj stranici od bilo kojeg pomaka u 1,19·10⁸ (pokriva i kontinuirani ključ kroz LP2), prvih 64 rune, engleski s razmakom. Snaga: kontrole od Cicadinog pomaka 12821 p 5·10⁻⁶ i 5,7·10⁻¹² u punom ključu.
+- `560.13` je sada odbačen pod KEYSKIP (§87), kompozicijama (§90) i V-SILENT (§98). Nije pokriveno: V-DELETE/F-int. (E56), V-TWOLAYER/V-NULL/V-BACK, druga preslikavanja u 0..35.
+
+## 99. Stanje nakon ciklusa 29 i prijedlozi za ciklus 30
+
+**Stanje.** Najvjerojatniji pojedinačni kandidat (Cicadin XOR-pad `560.13` s eksplicitnim pomakom) odbačen je pod tri konstrukcije; LP slike nisu ključ vlastite stranice ni pod V-SILENT. Issue #62 (Dukotah) bez odgovora do 18. 12. (zadnja provjera).
+
+**Prijedlozi** (dogovoreni redoslijed, §97):
+1. **V-SILENT × bajtovi svih 75 LP slika** (52 MB, ≈ 18–20 h; svaka slika × 55 str.).
+2. **V-NULL i V-BACK instrumenti** (mod 29, proširenje E51: prijelaz „nula-runa bez ključa” i „ključ natrag”), s kontrolama po Dukotahovim definicijama, pa sken naših izvora.
+3. Javni repozitorij ažurirati; uz korisnikovu potvrdu dopuniti issue #62 (V-SILENT rezultati za naše izvore i `560.13`).
