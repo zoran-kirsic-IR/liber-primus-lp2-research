@@ -1,8 +1,8 @@
 # Liber Primus LP2 — reproducible cryptanalysis and exclusion record
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
-This repository is a reproducible record of what was tested, how, and with what power — 29 research cycles (Dec 2026), each with a positive control and a calibrated null.
-The full log is in Croatian (`research_ledger.md`, §0–§99; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+This repository is a reproducible record of what was tested, how, and with what power — 30 research cycles (Dec 2026), each with a positive control and a calibrated null.
+The full log is in Croatian (`research_ledger.md`, §0–§101; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -30,6 +30,7 @@ A rejection always holds only for the modelled mechanism.
 | compositions × all 328 locally flat streams (155,760 tests) | E61 | max z 9.70 ≈ Gumbel mode of noise 8.87, Gumbel p × N = 1; decoded text unreadable | §94 |
 | **V-SILENT** construction (key mod 36, 7 silent cipher symbols, word space enciphered): payloads + 87 globally flat sources, bytes mod 36 / rejection ≥ 252, ±, key restarting on every page at any offset, first 64 runes (19,800 tests) | E62: own V-SILENT decoder (Viterbi with hidden symbols, quadgram with space); controls z 16.6–37.5 with readable text; null calibrated (max-stability) | max z 7.81 ≈ Gumbel mode 7.26, p × N = 1; text null and full-page check negative | §96 |
 | **V-SILENT × `560.13`** (key from any offset in 1.19·10⁸, both byte mappings, ±, restart on every page, first 64 runes; 220 tests) and page ↔ own LP image under V-SILENT (220 tests) | E63; controls from Cicada's offset 12821 in the full key p 5·10⁻⁶ and 5.7·10⁻¹² | min p × 220 = 0.427; best candidate on the full page p 0.86 with a different start; own images max z 2.59 | §98 |
+| **V-SILENT × bytes of all 75 LP images** × 55 pages (both mappings, ±, any offset; 16,500 tests) | E64 (decoder E62); controls on a real LP image z 14.9–32.3 | max z 7.81 (same file as the best E62 candidate), p × N = 1; full-page and text-null checks negative | §100 |
 
 The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
 
@@ -41,14 +42,14 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 5. **A negative holds only for the modelled mechanism:** KEYSKIP, V-DELETE, V-SILENT and V-TWOLAYER give the same printed statistics; a decoder for one does not read another (§81). Compositions are a further blind spot of plain scans (§88).
 
 ## Not tested (deliberately)
-V-SILENT for the bytes of all LP images and the 328 local streams; V-TWOLAYER, V-NULL and V-BACK for our sources (§97); V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-SILENT for LP-image pixels and the 328 local streams; V-TWOLAYER, V-NULL and V-BACK for our sources (§97); V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
 pip install -r requirements.txt
 python priprema_podataka.py                      # public sources at pinned commits → podaci/ (not in git)
 python -X utf8 cicada_istrazivanje.py --ext podaci/ext data      # transcription check (sha256 of the 12,956 runes)
-python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e63
+python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e64
 ```
 `560.13` is not redistributed: download `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13` to `podaci/dl560/560.13` (sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`). Long runs (`--full`) use checkpoints in `podaci/ckpt/`; run times are given in the ledger header.
 
@@ -57,7 +58,7 @@ python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis 
 |---|---|
 | `cicada_istrazivanje.py` | the only executable; each analysis is a command |
 | `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
-| `research_ledger.md` | cumulative research log (Croatian), §0–§99 |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§101 |
 | `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
 | `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
 | `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |

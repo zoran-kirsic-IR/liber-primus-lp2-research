@@ -1763,3 +1763,36 @@ Datum: 2026-12-18 · Claude Code (oblak, 4 jezgre).
 1. **V-SILENT × bajtovi svih 75 LP slika** (52 MB, ≈ 18–20 h; svaka slika × 55 str.).
 2. **V-NULL i V-BACK instrumenti** (mod 29, proširenje E51: prijelaz „nula-runa bez ključa” i „ključ natrag”), s kontrolama po Dukotahovim definicijama, pa sken naših izvora.
 3. Javni repozitorij ažurirati; uz korisnikovu potvrdu dopuniti issue #62 (V-SILENT rezultati za naše izvore i `560.13`).
+
+# CIKLUS 30 — V-SILENT × bajtovi svih LP slika (prijedlog §99/1)
+
+Datum: 2026-12-20 · Claude Code (oblak, 4 jezgre).
+
+## 100. E64: V-SILENT × bajtovi 75 LP slika
+
+**Plan (prije pokretanja).** §98 (A) je ispitao samo stranicu ↔ vlastitu sliku. Ovdje svaka od 75 LP slika (JPEG bajtovi, 52 MB) × m36/r36 × ± × svih 55 stranica (prvih 64 rune, bilo koji pomak) = 300 skenova × 55 = **16.500 testova**. Instrument, nula (mreža E62 iz kontrolnih točaka), kontrole i provjera kandidata (200 nula, nula teksta s efektom izbora, potvrda na cijeloj stranici) isti su kao E62 (§96). Pozitivno: p × N < 0,05 i čitljiv tekst; negativno: raspodjela z kao šum. Procjena ≈ 20 h na 4 jezgre.
+
+**Rezultat** (`e64`, ≈ 15,4 h skena + ≈ 1,5 h provjere na 4 jezgre; log `arhiva/radni_skripti/c30_e64.log`):
+- kontrole na stvarnoj LP slici (`LP slika 74.jpg`, 315 KB): m36 +1 z 32,3 (97 % runa), m36 −1 z 21,3 (92 %), r36 +1 z 23,9 (97 %), r36 −1 z 14,9 (80 %);
+- **16.500 testova** (75 LP slika × m36/r36 × ± × 55 str.): z sredina −0,02, sd 1,08, **max 7,81**; z > 4: 0,376 %; Gumbelov mod maksimuma šuma ≈ 7,12;
+- tri najbolja:
+
+| kandidat | z | 200 nula: p × 16.500 | log p | nula teksta: predviđeno → rezidual z | cijela stranica |
+|---|---|---|---|---|---|
+| str. 4 ↔ LP slika 04.jpg, r36 −1 | 7,81 | 0,00171 → 1 | −2,90 | −2,81 ± 0,25 → −0,39 | p 0,966 (z −1,40), isti početak |
+| str. 2 ↔ LP slika 73.jpg, r36 +1 | 6,14 | 0,00161 → 1 | −2,79 | −3,34 ± 0,26 → +2,12 (r = −0,14; regresija nepouzdana, log p unutar raspona 30 nula, max −2,71) | p 0,32 (z +0,29), **različit** početak |
+| str. 50 ↔ LP slika 57.jpg, m36 +1 | 5,83 | 9,4·10⁻⁴ → 1 | −2,84 | −2,55 ± 0,18 → −1,65 | p 0,0125 (z +2,96; str. 50 ima samo 92 rune, pa je cijela stranica gotovo isti segment), isti početak |
+
+- Najbolji (str. 4 ↔ LP slika 04.jpg) je ista datoteka kao najbolji kandidat E62 (§96: „2014/…/Liber primus pages/…”, 1.204.931 B, z 7,81, isti tekst i isti ishod na cijeloj stranici) — dva izvora istog sadržaja, ne novi nalaz.
+- Tekstovi nečitljivi; pravi ključ bi u kontroli dao ≈ −2,0 … −2,4 po simbolu i čitljiv tekst.
+
+**Zaključak §100 — ODBAČENO U TESTIRANOM MODELU:** bajtovi nijedne od 75 LP slika (m36/r36 ±, bilo koji pomak, ključ ispočetka na svakoj stranici) nisu ključ nijedne stranice LP2 pod V-SILENT (prvih 64 rune). Snaga: kontrole z 14,9–32,3 na stvarnoj LP slici. Granice: pikseli LP slika pod V-SILENT (ovdje bajtovi JPEG datoteka), druga preslikavanja u 0..35, V-TWOLAYER/V-NULL/V-BACK.
+
+## 101. Stanje nakon ciklusa 30 i prijedlozi za ciklus 31
+
+**Stanje.** Pod V-SILENT su sada odbačeni payloadi, 87 globalno ravnih izvora (§96), `560.13` i vlastite slike (§98) te bajtovi svih LP slika (§100). V-SILENT ostaje otvoren samo za 328 lokalnih tokova (uklj. piksele) i druga preslikavanja.
+
+**Prijedlozi:**
+1. **V-NULL i V-BACK instrumenti** (dogovoreno, §97/3): mod 29 → proširenje E51 Viterbija (V-NULL: na koliziju s vjerojatnošću supp ispisana „nula-runa” bez ključa, ključ napreduje po ispisanoj runi; V-BACK: na koliziju pokazivač ključa ide natrag). Kontrole po Dukotahovim definicijama (`arhiva/agenti_c27/`), zatim sken payloada + 478 tokova (procjena nakon mjerenja).
+2. V-SILENT × pikseli LP slika (21 pikselni tok, 7,2 M simbola, ≈ 3 h) — jeftino, zatvara zadnju rupu za slike.
+3. Javni repozitorij ažurirati; uz korisnikovu potvrdu dopuniti issue #62.

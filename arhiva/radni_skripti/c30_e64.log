@@ -1,0 +1,42 @@
+===== e64 Sun Dec 20 13:43:22 UTC 2026 =====
+
+===== e64 =====
+(0) izvori: 75 LP slika (52.0 MB), 0 payloada; preslikavanja ('m36', 'r36') × ±; G = 3, 64 runa po stranici [5 s]
+(1) kontrole (izvor „LP slika 74.jpg”, 315037 B; 8 nula sa slučajnim ključem iste duljine):
+   m36 +1: z   32.3 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 97%, log p po simbolu -2.37 [71 s]
+   m36 -1: z   21.3 | kraj pogrešan, početak TOČAN, točnih ispisanih runa 92%, log p po simbolu -1.94 [129 s]
+   r36 +1: z   23.9 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 97%, log p po simbolu -2.01 [186 s]
+   r36 -1: z   14.9 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 80%, log p po simbolu -3.18 [242 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.09, sd 0.58; β 4.7–6.6; p nule pod predviđanjem: sredina 0.52, < 0,05: 0.027 [242 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 9.9, 20000: 7.9, 200000: 7.5, 2000000: 6.6; faktor stranice 0.73–1.32 [242 s]
+   … 20/300 [11064 s]
+   … 40/300 [15453 s]
+   … 60/300 [19743 s]
+   … 80/300 [23723 s]
+   … 100/300 [27408 s]
+   … 120/300 [30898 s]
+   … 140/300 [34184 s]
+   … 160/300 [37342 s]
+   … 180/300 [40451 s]
+   … 200/300 [43508 s]
+   … 220/300 [46489 s]
+   … 240/300 [49185 s]
+   … 260/300 [51727 s]
+   … 280/300 [54081 s]
+   … 300/300 [55429 s]
+(4–5) 16500 testova (75 LP slika × 2 preslikavanja × ± × 55 str.): z sredina -0.02, sd 1.08, max 7.81; z > 4: 0.376%; Gumbelov mod maksimuma šuma ≈ 7.12 [55429 s]
+   z +7.81 str.  4 LP slika 04.jpg r36 -1 (L = 1204476)
+   z +6.14 str.  2 LP slika 73.jpg r36 +1 (L = 381418)
+   z +5.83 str. 50 LP slika 57.jpg m36 +1 (L = 743307)
+   z +5.73 str.  4 LP slika 01.jpg r36 +1 (L = 1389535)
+   z +5.73 str. 45 LP slika 50.jpg m36 +1 (L = 522603)
+   str.  4 LP slika 04.jpg r36 -1 (L = 1204476): z +7.81; 200 nula (L0 = 200000) → max-stabilnost: p 0.00171 × 16500 = 1; log p po simbolu -2.90: ID·REPLATERER·XTERMEDIA·FOURNES·FEON·HELLE·NEE·RECONO·LETWCWORCS·THALE
+      tekst: nula istog postupka (30 ključeva L = 1204476): log p -3.15 ± 0.25, max -2.58; regresija na ocjenu skena (r = 0.29) predviđa -2.81 ± 0.25 → rezidual z -0.39
+      cijela stranica (261 runa): max-stabilnost p 0.966 (z -1.40); početak puta 238101 naspram 238101 na 64 rune (ISTI); log p -3.17: ID·REPLATERER·XTERMEDIA·FOURNES·FEON·HELLE·NEE·RECONO·LETWCWORCS·THALE
+   str.  2 LP slika 73.jpg r36 +1 (L = 381418): z +6.14; 200 nula (L0 = 200000) → max-stabilnost: p 0.00161 × 16500 = 1; log p po simbolu -2.79: NTS·NEPHENSELUEN·BEERNG·UHGUNSH·TIPSE·BA·BITUSOUPS·WEARNGS·TRANC·AUDES
+      tekst: nula istog postupka (30 ključeva L = 381418): log p -3.13 ± 0.25, max -2.71; regresija na ocjenu skena (r = -0.14) predviđa -3.34 ± 0.26 → rezidual z +2.12
+      cijela stranica (201 runa): max-stabilnost p 0.32 (z +0.29); početak puta 40704 naspram 259283 na 64 rune (različit); log p -3.40: IST·M·NEW·MAU·SPEENRI·REAS·HAUCHY·THE·A·FEON·J·HALF·BE·S·LINSIST·ALOND
+   str. 50 LP slika 57.jpg m36 +1 (L = 743307): z +5.83; 200 nula (L0 = 200000) → max-stabilnost: p 0.000942 × 16500 = 1; log p po simbolu -2.84: H·BY·WRATHE·NA·REMATH·MUM·EUA·GALIE·LL·NUP·TITY·LIP·OFFINUTIED·INCYUAG
+      tekst: nula istog postupka (30 ključeva L = 743307): log p -3.03 ± 0.20, max -2.51; regresija na ocjenu skena (r = 0.50) predviđa -2.55 ± 0.18 → rezidual z -1.65
+      cijela stranica (92 runa): max-stabilnost p 0.0125 (z +2.96); početak puta 631480 naspram 631480 na 64 rune (ISTI); log p -3.03: H·BY·WRATHE·NA·REMATH·MUM·EUA·GALIE·LL·NUP·TITY·LIP·OFFINUTIED·INCYUAG
+EXIT 0

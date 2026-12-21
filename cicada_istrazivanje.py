@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CICADA 3301 / LIBER PRIMUS — istraživački ciklusi 1–29 (2026-12-04 … 2026-12-18), jedna reproducibilna datoteka.
+CICADA 3301 / LIBER PRIMUS — istraživački ciklusi 1–30 (2026-12-04 … 2026-12-20), jedna reproducibilna datoteka.
 Zapis rezultata: research_ledger.md (§0–§87+). Pravila rada za Claude Code: CLAUDE.md.
 
 Pripremi izvore (javni GitHub repozitoriji, samo čitanje):  python priprema_podataka.py
@@ -71,6 +71,7 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e61   : E57 kompozicije × lokalno ravni tokovi E50(3): kontrole na stvarnom nestacionarnom toku, 21 pikselni tok LP slika × 55 str.; --full = svih 328 tokova (kontrolne točke)
   e62   : V-SILENT (ključ mod 36, tihi simboli) × izvori, model S na prvih 64 rune: kontrole, max-stabilnost, nula, payloadi (≈ 35 min); --full = 87 globalno ravnih izvora (≈ 14 h)
   e63   : V-SILENT × stranica ↔ vlastita LP slika (≈ 30 min); --full = + 560.13 (m36/r36 ±, 220 skenova od 10⁸, kontrole od pomaka 12821; ≈ 52 h)
+  e64   : V-SILENT × bajtovi svih 75 LP slika × 55 str. (300 skenova, kontrole i kandidati kao E62; ≈ 20 h, kontrolne točke)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -3098,7 +3099,9 @@ def cmd_e62(a):
     J = [(nm, mp) for nm in SS if not nm.startswith(("LP slika", "payload")) for mp in ("mod", "rej", "b5")]
     J = [j for j in J if len(k := _e48_map(SS[j[0]], j[1])) >= 1500 and (lambda g: g[0] < 45 and g[1] < 60)(glob_f(k))]
     SRC = sorted(set(nm for nm, _ in J), key=lambda x: -len(SS[x])); PAY = [nm for nm in SS if nm.startswith("payload")]
-    print(f"(0) izvori: {len(SRC)} globalno ravnih ({sum(len(SS[x]) for x in SRC) / 1e6:.1f} MB), {len(PAY)} payloada; preslikavanja {MAPS} × ±; G = {E62_G}, {n} runa po stranici [{time.time() - t0:.0f} s]", flush=True)
+    LPS = getattr(a, "e62_lp", False)                                   # ciklus 30 (E64): izvori = bajtovi svih 75 LP slika umjesto globalno ravnih
+    if LPS: SRC = sorted([nm for nm in SS if nm.startswith("LP slika")], key=lambda x: -len(SS[x])); PAY = []
+    print(f"(0) izvori: {len(SRC)} {'LP slika' if LPS else 'globalno ravnih'} ({sum(len(SS[x]) for x in SRC) / 1e6:.1f} MB), {len(PAY)} payloada; preslikavanja {MAPS} × ±; G = {E62_G}, {n} runa po stranici [{time.time() - t0:.0f} s]", flush=True)
     # (1) kontrole: LP1 s razmacima, V-SILENT (strict mod 36), ključ = stvarni tok izvora srednje duljine, umetnut na slučajan pomak
     src0 = min(SRC, key=lambda x: abs(len(SS[x]) - 300000)); print(f"(1) kontrole (izvor „{src0}”, {len(SS[src0])} B; 8 nula sa slučajnim ključem iste duljine):", flush=True)
     for mp in MAPS:
@@ -3123,11 +3126,11 @@ def cmd_e62(a):
         jobs = [("src", nm, mp, sg, P55) for nm in PAY for mp in MAPS for sg in (1, -1)]
         if a.full: jobs += [("src", nm, mp, sg, P55) for nm in SRC for mp in MAPS for sg in (1, -1)]
         done = 0
-        for j, v in _ck_imap(pool, jobs, "e62_full" if a.full else "e62", fn=_e62_job):
+        for j, v in _ck_imap(pool, jobs, "e64" if LPS else ("e62_full" if a.full else "e62"), fn=_e62_job):
             L = len(_e62_key(SS[j[1]], j[2], j[3])); z = zf(v, max(L, 2000)); R += [(z[p], p, j[1], j[2], j[3], L) for p in P55]; done += 1
             if done % 20 == 0: print(f"   … {done}/{len(jobs)} [{time.time() - t0:.0f} s]", flush=True)
         R.sort(key=lambda r: -r[0]); allz = np.array([r[0] for r in R]); nt = len(R)
-        print(f"(4{'–5' if a.full else ''}) {nt} testova ({'payloadi + ' + str(len(SRC)) + ' izvora' if a.full else 'payloadi'} × {len(MAPS)} preslikavanja × ± × 55 str.): z sredina {allz.mean():+.2f}, sd {allz.std():.2f}, max {allz.max():.2f}; "
+        print(f"(4{'–5' if a.full else ''}) {nt} testova ({(str(len(SRC)) + ' LP slika') if LPS else ('payloadi + ' + str(len(SRC)) + ' izvora' if a.full else 'payloadi')} × {len(MAPS)} preslikavanja × ± × 55 str.): z sredina {allz.mean():+.2f}, sd {allz.std():.2f}, max {allz.max():.2f}; "
               f"z > 4: {np.mean(allz > 4):.3%}; Gumbelov mod maksimuma šuma ≈ {(np.log(nt) - 0.5772) / 1.2825:.2f} [{time.time() - t0:.0f} s]", flush=True)
         for r in R[:5]: print(f"   z {r[0]:+5.2f} str. {r[1]:2d} {r[2][:56]} {r[3]} {r[4]:+d} (L = {r[5]})")
         # (6) tri najbolja: 200 nula na L0 = min(L, 2·10⁵), max-stabilnost do L, Bonferroni; dekodiranje
@@ -3250,9 +3253,16 @@ def _e63_fjob(job):
     k = _e63_key(mp, sg); CF = C[BND[p]:BND[p + 1]]; nF = len(CF); seg = k[a:min(len(k), b + nF * (E62_G + 1) + 2)]
     v, se = _e62_scan(CF, seg, _E51["LM62"], G=E62_G); return job, np.array([v, a + se])
 
+# ---------------------------------------------------------------- E64 (ciklus 30): V-SILENT × bajtovi svih 75 LP slika (§99/1)
+def cmd_e64(a):
+    """E64 (§100): V-SILENT (E62) × bajtovi svih 75 LP slika (JPEG datoteke, m36/r36 ±) × 55 stranica, prvih 64 rune, ključ ispočetka na svakoj
+    stranici od bilo kojeg pomaka; nula = mreža E62 (kontrolne točke), kontrole i kandidati kao E62 (6). Zadano = isto (nema kraće varijante smisla:
+    sve slike su ≈ 0,5–1 MB); trajanje ≈ 20 h na 4 jezgre, kontrolne točke e64."""
+    a.full = True; a.e62_lp = True; cmd_e62(a)
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)
