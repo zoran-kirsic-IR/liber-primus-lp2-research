@@ -1,0 +1,44 @@
+
+===== e62 =====
+(0) izvori: 87 globalno ravnih (36.0 M), 3 payloada; preslikavanja ('m36', 'r36') × ±; G = 3, 64 runa po stranici [5 s]
+(1) kontrole (izvor „2016/2016/additional images/abcy97qTL.jpeg”, 280214 B; 8 nula sa slučajnim ključem iste duljine):
+   m36 +1: z   37.5 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 94%, log p po simbolu -2.31 [9 s]
+   m36 -1: z   29.8 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 95%, log p po simbolu -2.39 [12 s]
+   r36 +1: z   16.6 | kraj pogrešan, početak pogrešan, točnih ispisanih runa 88%, log p po simbolu -1.98 [16 s]
+   r36 -1: z   16.9 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 91%, log p po simbolu -2.83 [19 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.11, sd 0.57; β 4.7–6.6; p nule pod predviđanjem: sredina 0.52, < 0,05: 0.027 [99 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 9.8, 20000: 7.9, 200000: 7.5, 2000000: 6.6; faktor stranice 0.74–1.32 [839 s]
+   … 20/360 [2361 s]
+   … 40/360 [4066 s]
+   … 60/360 [4667 s]
+   … 80/360 [5064 s]
+   … 100/360 [5313 s]
+   … 120/360 [5479 s]
+   … 140/360 [5590 s]
+   … 160/360 [5681 s]
+   … 180/360 [5748 s]
+   … 200/360 [5813 s]
+   … 220/360 [5868 s]
+   … 240/360 [5906 s]
+   … 260/360 [5943 s]
+   … 280/360 [5965 s]
+   … 300/360 [5985 s]
+   … 320/360 [6001 s]
+   … 340/360 [6010 s]
+   … 360/360 [6013 s]
+(4–5) 19800 testova (payloadi + 87 izvora × 2 preslikavanja × ± × 55 str.): z sredina +0.11, sd 1.09, max 7.75; z > 4: 0.414%; Gumbelov mod maksimuma šuma ≈ 7.26 [6013 s]
+   z +7.75 str.  4 2014/additional images/Liber primus pages/LiberPrimusPag r36 -1 (L = 1204931)
+   z +6.90 str. 52 2012/additional media/images/MIDI and seconde chance/mhh r36 +1 (L = 32534)
+   z +6.70 str. 40 2012/additional media/images/The posters/Cicada_2012_pos m36 +1 (L = 35778)
+   z +6.65 str. 10 2012/additional media/images/MIDI and seconde chance/NHY m36 -1 (L = 175229)
+   z +6.39 str. 25 2013/additional files/Cicada OS/cicados/DATA/560.17.rev m36 +1 (L = 1183811)
+   str.  4 2014/additional images/Liber primus pages/LiberP r36 -1 (L = 1204931): z +7.75; 200 nula (L0 = 200000) → max-stabilnost: p 0.00171 × 19800 = 1; log p po simbolu -2.90: ID·REPLATERER·XTERMEDIA·FOURNES·FEON·HELLE·NEE·RECONO·LETWCWORCS·THALE
+      tekst: nula istog postupka (30 ključeva L = 1204931): log p -3.15 ± 0.25, max -2.58; regresija na ocjenu skena (r = 0.29) predviđa -2.81 ± 0.25 → rezidual z -0.39
+      cijela stranica (261 runa): max-stabilnost p 0.966 (z -1.40); početak puta 238555 naspram 238555 na 64 rune (ISTI); log p -3.17: ID·REPLATERER·XTERMEDIA·FOURNES·FEON·HELLE·NEE·RECONO·LETWCWORCS·THALE
+   str. 52 2012/additional media/images/MIDI and seconde ch r36 +1 (L = 32534): z +6.90; 200 nula (L0 = 32534) → max-stabilnost: p 0.000193 × 19800 = 1; log p po simbolu -3.06: ·DOWNEL·THERE·ANNEURCELE·TELY·THAT·UEIR·GREESCORTER·EXITNG·BUTLXCWARLI
+      tekst: nula istog postupka (30 ključeva L = 32534): log p -3.16 ± 0.23, max -2.73; regresija na ocjenu skena (r = 0.20) predviđa -2.79 ± 0.24 → rezidual z -1.12
+      cijela stranica (179 runa): max-stabilnost p 0.02 (z +2.59); početak puta 24946 naspram 19628 na 64 rune (različit); log p -3.30: R·TSARISY·MEEN·HE·SIRNGDHTERSELDTSCULAU·ON·REASTS·EATSELBBER·CAN·CUTIP
+   str. 40 2012/additional media/images/The posters/Cicada_ m36 +1 (L = 35778): z +6.70; 200 nula (L0 = 35778) → max-stabilnost: p 0.00132 × 19800 = 1; log p po simbolu -3.12: AANNONS·NIESIS·A·CALAS·CWEACS·SAINESULSERUENUES·NERUBBUT·COLYTE·UMNEYN
+      tekst: nula istog postupka (30 ključeva L = 35778): log p -3.25 ± 0.24, max -2.89; regresija na ocjenu skena (r = 0.41) predviđa -2.87 ± 0.23 → rezidual z -1.06
+      cijela stranica (231 runa): max-stabilnost p 0.724 (z -0.65); početak puta 8067 naspram 8067 na 64 rune (ISTI); log p -3.50: AANNONS·NIESIS·A·CALAS·CWEACS·SAINESULSERUENUES·NERUBBUT·COLYTE·UMNEYN
+EXIT 0

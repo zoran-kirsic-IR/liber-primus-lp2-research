@@ -1,0 +1,7 @@
+
+===== e66 =====
+(0) LP2: χ² učestalosti runa 26.4 (df 28; prag E33 45)
+(1) KEYSKIP, ključ = engleski tekst (relikd korpus): χ² 624 ± 28 (min 570) → z prema LP2 ≈ 72.6
+(1) KEYSKIP, ključ = LP1 tekst: χ² 637 ± 51 (min 557) → z prema LP2 ≈ 70.9
+(2) analitički (očekivani χ² za n = 12956): ključ = slova engleskog teksta: 673; uniformni ključ: 28; IoC engleskih runa 1.77
+   najveći udio „teksta” u ključu uz χ² ≤ 45: a = 0.162 → IoC ključa ≤ 1.0204 (uniformno 1,0000; engleski 1.773); KEYSKIP to ne mijenja bitno (simulacija (1) uz retry)

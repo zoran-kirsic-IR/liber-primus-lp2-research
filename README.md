@@ -1,8 +1,8 @@
 # Liber Primus LP2 — reproducible cryptanalysis and exclusion record
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
-This repository is a reproducible record of what was tested, how, and with what power — 30 research cycles (Dec 2026), each with a positive control and a calibrated null.
-The full log is in Croatian (`research_ledger.md`, §0–§101; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+This repository is a reproducible record of what was tested, how, and with what power — 32 research cycles (Dec 2026), each with a positive control and a calibrated null.
+The full log is in Croatian (`research_ledger.md`, §0–§108; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -14,7 +14,7 @@ A rejection always holds only for the modelled mechanism.
 ## Fingerprint (reproduced)
 - 86 doublets (0.667 % vs 3.45 % expected), Δ χ² 42.06, within-word lag-5 4.92 %, T7 r₁ = +0.38 (§3, §69).
 - Consistent with an additive cipher P = C ∓ K (mod 29) with a high-entropy key (one-time pad or cryptographic stream) and an anti-doublet rule: ≈ 81 % of collisions are replaced by a fresh-key-like symbol (collision-retry, q ≈ 0.8075, consumes key; §14, §15, §33).
-- No LP1-style F-interrupters (ᚠ = 3.54 % ≈ 1/29; §32). Any natural-language running key is excluded by rune frequencies alone (z > 10; §42).
+- No LP1-style F-interrupters (ᚠ = 3.54 % ≈ 1/29; §32). A letter-by-letter text as running key is excluded by rune frequencies alone, also with the collision-retry rule: English/LP1 keys give χ² ≈ 600 vs 26.4 for LP2 (§42, §103); for 307 languages/variants in Latin script, as key and as plaintext, every pair gives expected χ² ≥ 314 (§106).
 
 ## What is excluded (in the stated models)
 | key source | model / instrument | result | § |
@@ -28,9 +28,14 @@ A rejection always holds only for the modelled mechanism.
 | compositions (Atbash, Beaufort, Atbash+3, reversed key, NOT) × payloads and × 478 flat streams (113,740 tests) | E57: scan on C′ = εC + c | max z 10.44, Gumbel p 10⁻⁴ × 113,740 = 1; decoded text unreadable | §88 |
 | **compositions × `560.13`**, every page from any offset (covers a continuous key through LP2) | E59 (first 64 runes per page, 1,430 tests) | max z 4.52, p × 1430 = 1 | §90 |
 | compositions × all 328 locally flat streams (155,760 tests) | E61 | max z 9.70 ≈ Gumbel mode of noise 8.87, Gumbel p × N = 1; decoded text unreadable | §94 |
-| **V-SILENT** construction (key mod 36, 7 silent cipher symbols, word space enciphered): payloads + 87 globally flat sources, bytes mod 36 / rejection ≥ 252, ±, key restarting on every page at any offset, first 64 runes (19,800 tests) | E62: own V-SILENT decoder (Viterbi with hidden symbols, quadgram with space); controls z 16.6–37.5 with readable text; null calibrated (max-stability) | max z 7.81 ≈ Gumbel mode 7.26, p × N = 1; text null and full-page check negative | §96 |
+| **V-SILENT** construction (key mod 36, 7 silent cipher symbols, word space enciphered): payloads + 87 globally flat sources, bytes mod 36 / rejection ≥ 252, ±, key restarting on every page at any offset, first 64 runes (19,800 tests) | E62: own V-SILENT decoder (Viterbi with hidden symbols, quadgram with space); controls z 16.6–37.5 with readable text; null calibrated (max-stability) | max z 7.75 ≈ Gumbel mode 7.26, p × N = 1; text null and full-page check negative (re-run after the fix below) | §96, §107 |
 | **V-SILENT × `560.13`** (key from any offset in 1.19·10⁸, both byte mappings, ±, restart on every page, first 64 runes; 220 tests) and page ↔ own LP image under V-SILENT (220 tests) | E63; controls from Cicada's offset 12821 in the full key p 5·10⁻⁶ and 5.7·10⁻¹² | min p × 220 = 0.427; best candidate on the full page p 0.86 with a different start; own images max z 2.59 | §98 |
-| **V-SILENT × bytes of all 75 LP images** × 55 pages (both mappings, ±, any offset; 16,500 tests) | E64 (decoder E62); controls on a real LP image z 14.9–32.3 | max z 7.81 (same file as the best E62 candidate), p × N = 1; full-page and text-null checks negative | §100 |
+| **V-SILENT × bytes of all 75 LP images** × 55 pages (both mappings, ±, any offset; 16,500 tests) | E64 (decoder E62); controls on a real LP image z 14.9–32.3 | max z 7.75 (same file as the best E62 candidate), p × N = 1; full-page and text-null checks negative (re-run after the fix below) | §100, §107 |
+| **V-SILENT × 21 pixel streams of the LP images** × 55 pages (6-bit groups, 2 of 6 bit phases, ±; 4,620 tests) | E67; controls on a real pixel stream z 16.4–30.6 | max z 6.38, p × N = 1; the null is not calibrated for these non-uniform streams, so the decision rests on the full-page check (p 0.11 / 0.32, different start) | §104, §107 |
+| **V-BACK** (key pointer steps back on a collision): payloads + 478 flat streams × 55 pages (27,280 tests) | E65; weakest control z ≥ 20 on 66–262 runes | max z 7.09 < Gumbel mode 7.51, p × N = 1 | §102 |
+| **V-NULL** (a null rune is printed on a collision): payloads (990 tests), and all sources previously scanned with E51 | E65; the plain E51 scan has full power for V-NULL (weakest control z 20.5) | max z 4.31 < Gumbel mode 4.93; earlier E51 negatives carry over | §102, §107 |
+
+**Correction (cycle 32, §107).** A code review found that the V-SILENT scan skipped the last ≈ 256 offsets of every key (≈ 26 % of the offsets for the ~1,000-byte payloads, median 0.33 % for the 87 sources, ≤ 0.15 % for the LP images). It is fixed; E62, E64 and E67 were re-run with full coverage and remain negative. `560.13` (E63) was not re-run, the gap there is ≈ 2·10⁻⁶ of the offsets.
 
 The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
 
@@ -40,25 +45,26 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 3. **Very long keys:** the null maximum over L offsets is Gumbel(loc + β·ln(L/L0), β) (max-stability), validated by extrapolation 2·10⁵ → 2·10⁶ (§87).
 4. **Beam LM of a selected candidate** must be compared with the same procedure on random keys of the same length and segment: ≈ −7.4 … −8.2 for full pages (§84), ≈ −6.8 for 64 runes over 10⁸ offsets (§90) — not with −8.9 (random start).
 5. **A negative holds only for the modelled mechanism:** KEYSKIP, V-DELETE, V-SILENT and V-TWOLAYER give the same printed statistics; a decoder for one does not read another (§81). Compositions are a further blind spot of plain scans (§88).
+6. **Plant controls at the end of the key too**, not only in the middle: ours did not, and missed an off-by-range error (§107).
 
 ## Not tested (deliberately)
-V-SILENT for LP-image pixels and the 328 local streams; V-TWOLAYER, V-NULL and V-BACK for our sources (§97); V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-SILENT for the 328 local streams; V-TWOLAYER for our sources; V-BACK with `560.13` and the local streams; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext (except for text running keys, §106); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
 pip install -r requirements.txt
 python priprema_podataka.py                      # public sources at pinned commits → podaci/ (not in git)
 python -X utf8 cicada_istrazivanje.py --ext podaci/ext data      # transcription check (sha256 of the 12,956 runes)
-python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e64
+python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e69
 ```
-`560.13` is not redistributed: download `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13` to `podaci/dl560/560.13` (sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`). Long runs (`--full`) use checkpoints in `podaci/ckpt/`; run times are given in the ledger header.
+`560.13` is not redistributed: download `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13` to `podaci/dl560/560.13` (sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`). The decoders have C kernels (compiled automatically with gcc/clang; numpy fallback; equality check: command `e69`). Long runs (`--full`) use checkpoints in `podaci/ckpt/`; run times are given in the ledger header.
 
 ## Files
 | file | role |
 |---|---|
 | `cicada_istrazivanje.py` | the only executable; each analysis is a command |
 | `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
-| `research_ledger.md` | cumulative research log (Croatian), §0–§101 |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§108 |
 | `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
 | `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
 | `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |

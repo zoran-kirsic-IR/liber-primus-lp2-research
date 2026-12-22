@@ -1787,6 +1787,7 @@ Datum: 2026-12-20 · Claude Code (oblak, 4 jezgre).
 - Tekstovi nečitljivi; pravi ključ bi u kontroli dao ≈ −2,0 … −2,4 po simbolu i čitljiv tekst.
 
 **Zaključak §100 — ODBAČENO U TESTIRANOM MODELU:** bajtovi nijedne od 75 LP slika (m36/r36 ±, bilo koji pomak, ključ ispočetka na svakoj stranici) nisu ključ nijedne stranice LP2 pod V-SILENT (prvih 64 rune). Snaga: kontrole z 14,9–32,3 na stvarnoj LP slici. Granice: pikseli LP slika pod V-SILENT (ovdje bajtovi JPEG datoteka), druga preslikavanja u 0..35, V-TWOLAYER/V-NULL/V-BACK.
+- **Ograda dodana u ciklusu 32 (nalaz G3 revizije koda):** nula je i ovdje računata s **uniformnim** ključevima, a 100 od 150 ključeva LP slika ima IoC₃₆ > 1,2 (raspon 1,039–3,696, medijan 1,247). Izmjerena pristranost (10 uniformnih naspram 10 promiješanih stvarnih ključeva) iznosi ≈ +0,6 sd u smjeru **napuhavanja** z-a — ista pouka kao u §104. Za negativan zaključak to je konzervativno (napuhan z ne stvara lažni negativ), a empirijska raspodjela (sredina −0,02, sd 1,08) bila je uredna, pa zaključak stoji; ogradu ipak treba čitati uz §104.
 
 ## 101. Stanje nakon ciklusa 30 i prijedlozi za ciklus 31
 
@@ -1796,3 +1797,142 @@ Datum: 2026-12-20 · Claude Code (oblak, 4 jezgre).
 1. **V-NULL i V-BACK instrumenti** (dogovoreno, §97/3): mod 29 → proširenje E51 Viterbija (V-NULL: na koliziju s vjerojatnošću supp ispisana „nula-runa” bez ključa, ključ napreduje po ispisanoj runi; V-BACK: na koliziju pokazivač ključa ide natrag). Kontrole po Dukotahovim definicijama (`arhiva/agenti_c27/`), zatim sken payloada + 478 tokova (procjena nakon mjerenja).
 2. V-SILENT × pikseli LP slika (21 pikselni tok, 7,2 M simbola, ≈ 3 h) — jeftino, zatvara zadnju rupu za slike.
 3. Javni repozitorij ažurirati; uz korisnikovu potvrdu dopuniti issue #62.
+
+# CIKLUS 31 — V-NULL i V-BACK (prijedlog §101/1)
+
+Datum: 2026-12-21 · Claude Code (oblak, 4 jezgre).
+
+## 102. E65: instrumenti za V-NULL i V-BACK
+
+**Plan (prije pokretanja).** Dukotahove konstrukcije (C9, `arhiva/agenti_c27/javno_stanje_i_konstrukcije.md`) koje daju isti otisak dvojki: **V-NULL** (na koliziju s vjerojatnošću q ispisuje se nula-runa bez ključa, ključ napreduje, ponovni pokušaj) i **V-BACK** (na koliziju pokazivač ključa ide natrag). Njihov referentni beam čita obje 0/40.
+- **Instrument** `_e65_core` (vlastiti, po definiciji): Viterbi po svim početnim pomacima, runski kvadrigram.
+  - V-NULL: pomak s = j − i se ne mijenja; ispisana runa smije biti nula samo ako je C_{i+1} + sg·K[s+i+1] ≡ C_{i−1} + sg·K[s+i] i C_i ≠ C_{i−1} (egzaktni algebarski uvjet), kazna log q.
+  - V-BACK: prijelaz s+b → s (b = 1..2) uz uvjet da su odbijeni pokušaji bili kolizije, kazna b·log q.
+- **Probne kontrole** (prije pisanja naredbe, ključ 10⁵, 8 nula): V-NULL 66/120 runa: E65 z 36,7 / 46,6, običan E51 z 30,3 / 49,2; V-BACK 66/120: E65 z 28,2 / 43,4, E51 z 30,8 / 14,5; početak točan u svima. → E51 već vidi V-NULL (nule su rijetke, ≈ 2,8 % pozicija, a pomak ključa se ne mijenja), dok kod V-BACK snaga E51 pada s duljinom stranice (svaki korak natrag pomiče poravnanje). Krivulja snage (1) to mjeri sustavno.
+- **Sken:** payloadi (zadano) i 478 globalno ravnih tokova (`--full`) × ± × 55 str. za oba moda; nula po stranici i duljini (grid kao E51/E62); kandidati: 200 nula iste duljine, Gumbel, Bonferroni, tekst.
+- Pozitivno: p × N < 0,05 i čitljiv tekst; negativno: raspodjela z kao šum.
+
+**Rezultat E65** (`e65` ≈ 25 min, `e65 --full` ≈ 15 h; logovi `arhiva/radni_skripti/c31_e65.log`, `c31_e65_full.log`):
+- (1) **krivulja snage** (LP1 tekst šifriran modom, ključ 10⁵, pomak 50.000; 3 kontrole po točki, 8 nula; E65 naspram običnog E51):
+
+| konstrukcija | 66 runa | 120 | 180 | 262 |
+|---|---|---|---|---|
+| V-NULL, E65 (min) | 42,9 (18,9) | 50,3 (44,6) | 67,8 (58,6) | 71,1 (52,2) |
+| V-NULL, **E51** (min) | 32,3 (20,5) | 47,4 (42,3) | 64,6 (52,5) | 105,6 (74,1) |
+| V-BACK, E65 (min) | 22,7 (20,0) | 49,5 (29,1) | 71,6 (40,9) | 93,7 (62,3) |
+| V-BACK, **E51** (min) | 18,0 (**4,7**) | 27,4 (14,4) | 19,3 (**0,9**) | 21,0 (12,3) |
+
+→ **Nalaz:** običan KEYSKIP sken (E51) ima **punu snagu i za V-NULL** (nule su rijetke, ≈ 2,8 % pozicija, i ne pomiču ključ; početak točan 12/12) — dakle **svi raniji E51 negativi (§70–§74, §84, §94) pokrivaju i V-NULL za iste izvore**. Za V-BACK E51 gubi snagu (najslabija kontrola z 0,9), pa je tamo E65 nužan. Zbog toga `--full` skenira tokove samo pod V-BACK.
+- (2) nula po stranici i duljini: V-NULL skupni sd 21,8 → 17,7; V-BACK 19,5 → 13,8.
+- (3) payloadi: V-NULL 990 testova, max z 5,17 (Gumbelov mod šuma 4,93); V-BACK 990, max z 4,76. Svi kandidati p × 990 = 1, tekst nečitljiv.
+- (4) **V-BACK, 27.280 testova** (payloadi + 239 tokova × ± × 55 str.): z sredina +0,02, sd 1,10, **max 7,09 < Gumbelov mod šuma 7,51**; tri najbolja (`Magicsquare.jpg mod +1` str. 51; `Plannedp.jpg b5 −1` str. 18; `Liber primus pages/1033.j b5 −1` str. 7): Gumbel p 1,5·10⁻⁴–5,1·10⁻⁴ → × 27.280 = 1, tekstovi nečitljivi.
+- Napomena o ispisu: za V-BACK `_e65_scan` vraća kraj puta, ne početak (koraci natrag pomiču poravnanje), pa stupac „početak točan” u (1) nije mjerodavan za taj mod (ispravljeno u kodu).
+- **Ograda iz revizije koda (ciklus 32, nalaz G4):** `_e65_*` nema funkciju puta, pa se tekst V-BACK kandidata ispisuje preko `_e51_path` (KEYSKIP put), dakle **krivim modelom**. Treći kriterij odbacivanja („tekst nečitljiv”) za V-BACK zato nije stvarno proveden; odluka počiva na z i Gumbelovom p (max z 7,09 < mod šuma 7,51), što je dovoljno, ali je ograda zapisana. Za V-NULL to ne smeta (stanje se ne mijenja, E51 ima punu snagu).
+
+**Zaključak §102 — ODBAČENO U TESTIRANOM MODELU:**
+- **V-BACK**: payloadi i 478 globalno ravnih tokova (239 s preslikavanjem) × ± × 55 str., ključ ispočetka na svakoj stranici, bilo koji pomak, cijela stranica. Snaga: kontrole z ≥ 20 na 66–262 runa.
+- **V-NULL**: isto za payloade (E65) **i, kao posljedica krivulje snage, za sve izvore ranije skenirane E51-om** (478 tokova, 328 lokalnih, payloadi, vlastite slike): E51 ima punu snagu pod V-NULL, pa ti negativi vrijede i za tu konstrukciju.
+- Granice: engleski otvoreni tekst; V-BACK s pomacima natrag > 2 nije modeliran (B = 2).
+
+## 103. E66: tekući ključ pod KEYSKIP — granica neovisna o dekoderu (Dukotah R49-C23)
+
+**Povod.** Dukotah je 20. 12. (R49-C23) „ponovno otvorio” pet svojih negativa za tekući ključ iz tekstova (R12-C2, R26-B-KEYTEXT-RUNNINGKEY-SKIPAWARE, R40-C1-INCONCLUSIVE-R35, R42-C1-R35-KEYTEXTS-RUN, R42-C3-B1-43-AUTO-KEYS-RUN), jer njihovi stari skenovi nisu modelirali KEYSKIP, a C23 tier B pokazuje da se tekući ključ pod KEYSKIP može čitati.
+
+**Test** (`e66`, < 1 min; log `arhiva/radni_skripti/c31_e66.log`): proširenje E33/§42 — simulacija s **eksplicitnim KEYSKIP-om** (q = 0,8075, troši ključ), 12.956 runa, χ² učestalosti runa:
+
+| ključ | χ² (10 replika) |
+|---|---|
+| **LP2 stvarno** | **26,4** |
+| engleski tekst kao tekući ključ | 624 ± 28 (min 570) |
+| LP1 tekst kao tekući ključ | 637 ± 51 (min 557) |
+
+**Analitički** (očekivani χ² = 28 + n·29·Σ(q − 1/29)², q = konvolucija engleskog s raspodjelom ključa): ključ = slova engleskog teksta → 673; uniformni ključ → 28. Za mješavinu (1 − a)·uniformno + a·slova, uz prag E33 χ² ≤ 45, najveći a = 0,162 → **IoC ključa ≤ 1,0204** (uniformno 1,0000; engleske rune 1,773).
+
+**Zaključak §103 — POTVRĐENO (proširenje §42 na KEYSKIP):** **engleski** tekst (i LP1) korišten **slovo po slovo** kao tekući ključ daje χ² šifrata ≈ 600 naspram 26,4 kod LP2, pa je isključen **samom učestalošću runa**, neovisno o dekoderu i uz KEYSKIP. To pokriva Dukotahove ponovno otvorene retke u dijelu u kojem je ključ engleski tekst; numerički tokovi iz R42-C3 **nisu** pokriveni.
+- **Ključ na drugim jezicima** u ovom ciklusu nije testiran (ispravak u ciklusu 32; **naknadno testirano u §106**). Simulirani su samo engleski i LP1 kao ključ i engleski kao otvoreni tekst. Ranija formulacija „neovisno o jeziku teksta” (i „bilo koji tekst na prirodnom jeziku” u §42) oslanjala se na opću granicu IoC-a, koja ne vrijedi (G2 niže). Za druge jezike treba ponoviti isti izračun s njihovom raspodjelom slova.
+- Granice: vrijedi za tekst pretvoren u rune slovo po slovo. Ne vrijedi ako je tekst prije uporabe hashiran, XOR-an ili na drugi način kriptografski obrađen (tada ključ nije „tekstni”).
+- **Ispravak iz revizije koda (ciklus 32, nalaz G2):** brojka „IoC ključa ≤ 1,02” vrijedi **samo za obitelj mješavina uniformno + raspodjela engleskih slova**, a ne kao opća granica. χ² šifrata ovisi o Σ_{m≠0} |p̂_eng(m)|²·|p̂_ključ(m)|² (spektar), a IoC o Σ_{m≠0} |p̂_ključ(m)|² — ključ čije je odstupanje u „tihom” Fourierovom modu engleskog može imati visok IoC uz ravan šifrat. Protuprimjeri iz revizije: mod 29, ključ uniformno + ε·cos(2π·9·k/29) → IoC 1,500 uz očekivani χ² 28,3; mod 36, ključ s IoC₃₆ 1,37 → očekivani χ² ispisanih runa 36,8. Oba su **ispod praga 45**, dakle nisu isključena. Jezgra zaključka (tekst slovo po slovo) ostaje valjana jer počiva na izravnoj simulaciji, ne na granici IoC-a.
+
+## 104. E67: V-SILENT × pikselni tokovi LP slika — i pouka o nuli za neravnomjerne tokove
+
+**Izvedba** (`e67` ≈ 1,5 h; log `arhiva/radni_skripti/c31_e67.log`): 21 pikselni tok iz E50(3) × 2 preslikavanja u 0..35 × ± × 55 str. = **4.620 testova**, prvih 64 rune.
+- **Preslikavanje** (prva verzija (v + 29·v′) mod 36 odbačena prije izvoda jer je dala IoC 1,37 — **to opravdanje nije valjano**, vidi ispravak G2 uz §103: ključ s IoC₃₆ 1,37 može dati očekivani χ² 36,8, ispod praga 45; to je preslikavanje dakle NIJE TESTIRANO, a ne isključeno): bitni tokovi → skupine po 6 bitova, odbaci ≥ 36 (`p36` od bita 0, `pr36` od bita 3). Lokalni min IoC (prozori 13.000): 26 od 42 kombinacija ≤ 1,05 (najbolje slike 72/70/39: 1,009–1,016; najgore slika 05: 1,23).
+- **Kontrole** na stvarnom pikselnom toku (`slika 06 R LSB b5`): z 24,1 / 27,4 / 30,6 / 16,4; točnih ispisanih runa 94 % / 100 % / 100 % / 86 %.
+- **Rezultat:** z sredina **+0,61**, sd **1,23**, max 6,28; z > 4: 1,06 %.
+
+**Pouka o nuli (važno za buduće izvode).** Nula E62 koristi **uniformne** slučajne ključeve, a pikselni tokovi u 36 simbola su globalno neravnomjerni (IoC 2,3–19; lokalno ravni samo u prozorima) → z je sustavno napuhan (sredina +0,61 umjesto 0, sd 1,23 umjesto 1). Provjera alternativne nule (40 ključeva dobivenih **miješanjem stvarnog toka**, koja čuva raspodjelu simbola, ali uništava lokalno ravne prozore) daje mješovit ishod: str. 45 z +6,28 → **+3,52**, str. 32 z +5,85 → **+6,33** (Gumbelov p za z 6,33: 1,7·10⁻⁴ × 4.620 = 0,77, dakle ni uz tu nulu nije značajno). Iz dva kandidata i 40 replika smjer pristranosti te nule ne može se utvrditi. Nijedna nula nije potvrđeno kalibrirana, pa se **pojedinačni z iz E67 ne smije čitati doslovno**; mjerodavna je empirijska raspodjela svih 4.620 testova (max je 4,6 empirijskih sd iznad empirijske sredine) i provjera na cijeloj stranici.
+- Raniji pikselni skenovi **nisu** pogođeni: E52 (§84) z sredina −0,08, sd 1,08; E61 pikselni dio (§94) −0,23, sd 1,11 — ondje je preslikavanje (5 bitova, odbaci ≥ 29) bliže uniformnom.
+
+**Provjera tri najbolja** (200 nula, nula teksta, cijela stranica):
+
+| kandidat | p × 4.620 | nula teksta: rezidual z | cijela stranica |
+|---|---|---|---|
+| str. 45, slika 08 R/siva LSB b5, p36 +1 (isti tok, siva slika) | 1 | −1,26 | p 0,111, **drugi početak** (73.589 naspram 52.572) |
+| str. 32, slika 70 R LSB b5, p36 −1 | 1 | +0,92 | p 0,316, **drugi početak** (98.696 naspram 116.085) |
+
+**Zaključak §104 — ODBAČENO U TESTIRANOM MODELU:** nijedan od 21 pikselnog toka LP slika (lokalni filtar E50(3)) nije ključ nijedne stranice LP2 pod V-SILENT (oba preslikavanja u 0..35, ±, bilo koji pomak, prvih 64 rune). Snaga: kontrole z 16,4–30,6 na stvarnom pikselnom toku. Odluka se **ne oslanja na pojedinačni z** (nula nije kalibrirana za neravnomjerne tokove), nego na raspadanje oba kandidata na cijeloj stranici uz drugi početak ključa. Granice: druga preslikavanja piksela u 0..35; kalibrirana nula za neravnomjerne tokove (otvoreno).
+
+## 105. Stanje nakon ciklusa 31 i prijedlozi za ciklus 32
+
+**Stanje.** V-NULL i V-BACK dobili su instrument; V-NULL je kao nusprodukt pokriven svim ranijim E51 negativima. Tekući ključ iz engleskog teksta zatvoren je simulacijom (χ² ≈ 600 naspram 26,4; granice i ispravak G2 u §103). V-SILENT je iscrpljen za sve naše izvore osim 328 lokalnih tokova. Korisnik je 21. 12. objavio odgovor u issueu #62 (vremena commitova planova, potvrda „samo engleski”, sažetak V-SILENT rezultata); Dukotah je 20. 12. povezao repozitorij u `docs/CROSS-LEDGER.md` uz ograde „English-only”, „preregistration date not yet stated” (na to odgovara naš komentar) i „Not imported as ledger rows”.
+
+**Prijedlozi** (dogovoreni redoslijed):
+1. **Revizija koda** novih instrumenata E62–E67 (pomoćni agent; u ciklusu 23 ista revizija našla je dvije stvarne greške).
+2. **Ocjena neovisna o jeziku** (uklanja glavnu ogradu): test izvedivosti i snage na kontroli, pa odluka o skenu.
+3. Po potrebi: V-DELETE i V-BACK × `560.13` (≈ 2 dana) — jedina preostala rupa za najvjerojatniji izvor.
+4. Završni izvještaj na engleskom za javni repozitorij.
+
+# CIKLUS 32
+
+## 106. E68: tekući ključ na drugim jezicima (zatvara rupu iz ispravka G2)
+
+**Povod.** Revizija (G2) je pokazala da opća granica IoC-a ne vrijedi, pa je tvrdnja „tekst na bilo kojem jeziku” ostala bez podloge: simulirani su bili samo engleski i LP1.
+
+**Test** (`e68`, 5 s; log `arhiva/radni_skripti/c32_e68.log`): Opća deklaracija o ljudskim pravima (NLTK `udhr2`, SHA-256 `0796c314…`), 307 jezika/inačica u latinici, pretvoreno u rune s digrafima i bez njih. Očekivani χ² = 28 + n·Σ_{m≠0} |P̂_tekst(m)|²·|P̂_ključ(m)|², n = 12.956 (puni spektar, ne IoC; isto za oba predznaka, svaki Cezarov pomak i Atbash ključa). LP2: **26,4**, prag 45.
+
+| | s digrafima | bez digrafa |
+|---|---|---|
+| engleski tekst × ključ na jeziku X: min / medijan | 431 (`ccx`) / 970 | 577 (`ccx`) / 1039 |
+| engleski tekst × latinski ključ | 849 | 1036 |
+| svih 94.249 parova (tekst × ključ): min | **314** (`ccx` × `cym`) | 542 (`ccx` × `cym`) |
+| parova s χ² ≤ 100 | 0 | 0 |
+| KEYSKIP simulacija najslabijeg para (10 replika) | 275 ± 31 (min 234) | 529 ± 52 (min 442) |
+
+Kontrola transliteracije: engleski UDHR naspram korpusa runa, ukupna razlika raspodjela 0,077 / 0,110.
+
+**Zaključak §106 — ODBAČENO U TESTIRANOM MODELU:** ključ koji je tekst slovo po slovo na bilo kojem od 307 jezika/inačica, uz otvoreni tekst na bilo kojem od njih, dao bi χ² ≥ 314 (KEYSKIP simulacija ≥ 234) naspram 26,4. Rezultat ne ovisi o dekoderu, poravnanju ni jeziku otvorenog teksta.
+- Granice: jezici u latinici i naš način pretvorbe u rune; slova ključa kao indeksi runa 0–28 (druga numeracija, npr. prosti brojevi Gematrije mod 29, mijenja spektar i **NIJE TESTIRANA**); ključ nije hashiran, zbrojen iz više tekstova ni razrijeđen slučajnim simbolima. Kratki tekstovi (≈ 10⁴ slova) daju približne raspodjele.
+
+## 107. Revizija koda E62–E67, ispravak G1 i ponovni izvodi
+
+**Revizija** (neovisni pomoćni agent + vlastita provjera): kodiranje i Viterbi jezgre E62/E65 odgovaraju definicijama konstrukcija; broj testova i kontrolne točke ispravni. Nalazi:
+- **G1 — stvarna greška (mogući lažni negativ):** `_e62_scan` je pregledavao pomake samo do len(ključ) − 4n, pa zadnjih ≈ 256 pomaka svakog ključa nije bilo pregledano (payloadi ≈ 26 % pomaka; E62 `--full` medijan 0,33 %, najviše 7,8 %; E67 ≤ 0,51 %; E64 ≤ 0,15 %; `560.13` zanemarivo). Vlastita potvrda: ključ na pomaku 3000 od 3200 → ocjena −200, sken našao −366. **Ispravak:** svi pomaci do len − n, položaji iza kraja ključa nevaljani. Ključ na kraju sada nađen 3/3 (77–92 % točnih runa).
+- **G2** (granica IoC-a) → §103, §106; **G3** (nula E64) → §100; **G4** (tekst V-BACK kandidata krivim modelom) → §102.
+- V-NULL: nula-runi nedostajala je emisija log(1/28) → dodana; najslabija kontrola na 66 runa z 18,9 → 32,7.
+
+**C jezgre** (`e69`; log `c32_e69.log`): E62, E51/E56 i E65 prepisani u C, numpy ostaje kao rezerva (`BEZ_C=1`). Ocjena i položaj **identični** u 400 (E62), 400 (E51/E56) i 800 (E65) slučajnih ulaza; ubrzanje E62 16–19×, V-BACK 7×, E56 3,4×, V-NULL 3,3×, E51 2,4×. U punom izvodu E62: 88/88 nula i 28/28 poslova identično numpy inačici.
+
+**Ponovni izvodi s ispravljenim kodom** (logovi `c32_v2.log`, `c32_e62_full_c.log`, `c32_e64_c.log`):
+
+| izvod | testova | max z (mod šuma) | prije ispravka | ishod |
+|---|---|---|---|---|
+| E62 payloadi | 660 | 3,73 (4,61) | 2,96 | tri najbolja p × 660 = 1 |
+| E62 `--full` (payloadi + 87 izvora) | 19.800 | 7,75 (7,26) | 7,81 | tri najbolja p × 19.800 = 1; cijela stranica p 0,966 / 0,02 (drugi početak) / 0,724 |
+| E64 (75 LP slika) | 16.500 | 7,75 (7,12) | 7,81 | tri najbolja p × 16.500 = 1; cijela stranica p 0,966 / 0,32 (drugi početak) / 0,0125 (str. 50, samo 92 rune; rezidual teksta −1,65) |
+| E65 V-NULL payloadi | 990 | 4,31 (4,93) | 5,17 | p × 990 ≥ 0,98 |
+| E65 V-BACK payloadi | 990 | 4,76 (4,93) | 4,76 | p × 990 = 1 |
+| E67 pikseli | 4.620 | 6,38 (6,13; nula nije kalibrirana, §104) | 6,28 | p × 4.620 = 1; cijela stranica p 0,111 / 0,316, drugi početak |
+
+Ispravak je u E62 `--full` promijenio 223 od 19.800 ocjena, sve naviše (najviše +40,1 nata, u repu payloada).
+
+**Zaključak §107:** zaključci §96, §100, §102 i §104 (**ODBAČENO U TESTIRANOM MODELU**) stoje, sada s potpunom pokrivenošću pomaka. E63 (`560.13`) nije ponavljan (rupa ≈ 2·10⁻⁶ pomaka).
+
+## 108. Stanje nakon ciklusa 32 i prijedlozi za ciklus 33
+
+**Stanje.** Revizija je našla jednu grešku s mogućim lažnim negativom (G1); ispravljena je, svi pogođeni skenovi osim `560.13` ponovljeni su i ostali negativni. Tekst slovo po slovo kao ključ odbačen je za 307 jezika/inačica u latinici (§106). C jezgre skratile su E62 `--full` s ≈ 15 h na 1 h 40 min (uz drugi izvod na istom procesoru), a E64 s ≈ 17 h na 57 min.
+
+**Prijedlozi:**
+1. **Ocjena neovisna o jeziku** (test izvedivosti i snage na kontroli, pa odluka o skenu).
+2. **V-DELETE i V-BACK × `560.13`** — najprije probno mjerenje brzine C jezgri na tom ključu.
+3. Funkcija puta za V-BACK (G4) i preslikavanje (v + 29·v′) mod 36 za piksele (NIJE TESTIRANO, §104).
+4. Završni izvještaj na engleskom.

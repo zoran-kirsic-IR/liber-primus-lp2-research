@@ -1,0 +1,27 @@
+===== e65 --full Mon Dec 21 08:05:58 UTC 2026 =====
+
+===== e65 =====
+(1) krivulja snage (LP1 tekst šifriran modom na slučajnom ključu 10⁵ od pomaka 50.000; 3 kontrole po točki, 8 nula; z E65 / z E51 / točan početak):
+   null n =  66: E65 z   42.9 (min  18.9) | E51 z   32.3 (min  20.5) | početak točan 3/3
+   null n = 120: E65 z   50.3 (min  44.6) | E51 z   47.4 (min  42.3) | početak točan 3/3
+   null n = 180: E65 z   67.8 (min  58.6) | E51 z   64.6 (min  52.5) | početak točan 3/3
+   null n = 262: E65 z   71.1 (min  52.2) | E51 z  105.6 (min  74.1) | početak točan 3/3
+   back n =  66: E65 z   22.7 (min  20.0) | E51 z   18.0 (min   4.7) | početak: n/a (sken vraća kraj puta)
+   back n = 120: E65 z   49.5 (min  29.1) | E51 z   27.4 (min  14.4) | početak: n/a (sken vraća kraj puta)
+   back n = 180: E65 z   71.6 (min  40.9) | E51 z   19.3 (min   0.9) | početak: n/a (sken vraća kraj puta)
+   back n = 262: E65 z   93.7 (min  62.3) | E51 z   21.0 (min  12.3) | početak: n/a (sken vraća kraj puta)
+   nula null (L: skupni sd) 2000: 21.8, 20000: 20.0, 200000: 17.7, 2000000: 16.5; faktor stranice 0.48–1.36 [1900 s]
+(4) null: 990 testova (payloadi × ± × 55 str.): z sredina -0.64, sd 1.13, max 4.07; z > 4: 0.303%; Gumbelov mod šuma ≈ 4.93 [1903 s]
+   z +4.07 str. 11 payload 2014-01-liber-primus-hash-block-outguess rej -1: 200 nula (L = 894) → Gumbel p 0.00267 × 990 = 1; tekst (E51 put, približno): FIFYYLAWSEDSNGLPDIAGAXLTRYSTUEHHELFPHGHIAXEOAEBTHOEEABEOWIST
+   z +4.04 str. 19 payload 2014-01-liber-primus-hash-block-outguess mod +1: 200 nula (L = 991) → Gumbel p 0.00361 × 990 = 1; tekst (E51 put, približno): XIASIAXEWXIATTHHRUJWULTHDOFAGAYOERGMEFWCDMEAOCRMPONAEEPTTHRN
+   z +4.04 str. 32 payload 2014-01-liber-primus-hash-block-outguess b5 -1: 200 nula (L = 1430) → Gumbel p 0.00264 × 990 = 1; tekst (E51 put, približno): EIARIAAILHPNGNEANWFPPEALWRMSAEGPEOYMJCCTHETMEAOYNAFAHPLEASIA
+   nula back (L: skupni sd) 2000: 19.5, 20000: 16.4, 200000: 14.3, 2000000: 13.8; faktor stranice 0.60–1.37 [5714 s]
+   back: … 100/496 [7990 s]
+   back: … 200/496 [26844 s]
+   back: … 300/496 [33088 s]
+   back: … 400/496 [38110 s]
+(4) back: 27280 testova (payloadi + 239 tokova × ± × 55 str.): z sredina +0.02, sd 1.10, max 7.09; z > 4: 0.407%; Gumbelov mod šuma ≈ 7.51 [53453 s]
+   z +7.09 str. 51 2014/additional images/Magicsquare.jpg mod +1: 200 nula (L = 148039) → Gumbel p 0.00051 × 27280 = 1; tekst (E51 put, približno): AYDOWTHNGFPMNGNGSOEBMAYOETGHUPUNGAMIAAWTWWSONNGEGPXUTHSTHNGO
+   z +6.98 str. 18 2015/images/Plannedp.jpg b5 -1: 200 nula (L = 128234) → Gumbel p 0.00015 × 27280 = 1; tekst (E51 put, približno): FHLEOMSOEHTHDEATDNGNGDCOEEIRCEANEALOPTIAWEAEOCOFEHCTHEALCYFE
+   z +6.71 str.  7 2014/additional images/Liber primus pages/1033.j b5 -1: 200 nula (L = 505321) → Gumbel p 0.000312 × 27280 = 1; tekst (E51 put, približno): EARELAXCPPIAETHEOIMROMIGBLRGSNPEFNILOFEABNWTOEOHAESSGTHALSIF
+EXIT 0

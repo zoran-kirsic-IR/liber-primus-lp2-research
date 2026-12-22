@@ -1,0 +1,30 @@
+
+===== e67 =====
+(0) izvori: 21 pikselnih tokova (4.2 M), 0 payloada; preslikavanja ('p36', 'pr36') × ±; G = 3, 64 runa po stranici [8 s]
+(1) kontrole (izvor „slika 06 R LSB b5”, 294573 simb.; 8 nula sa slučajnim ključem iste duljine):
+   p36 +1: z   24.1 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 94%, log p po simbolu -2.38 [63 s]
+   p36 -1: z   27.4 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 100%, log p po simbolu -1.95 [112 s]
+   pr36 +1: z   30.6 | kraj TOČAN, početak pogrešan, točnih ispisanih runa 100%, log p po simbolu -1.64 [164 s]
+   pr36 -1: z   16.4 | kraj pogrešan, početak TOČAN, točnih ispisanih runa 86%, log p po simbolu -3.05 [213 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.09, sd 0.58; β 4.7–6.6; p nule pod predviđanjem: sredina 0.52, < 0,05: 0.027 [213 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 9.9, 20000: 7.9, 200000: 7.5, 2000000: 6.6; faktor stranice 0.73–1.32 [213 s]
+   … 20/84 [1593 s]
+   … 40/84 [3131 s]
+   … 60/84 [4054 s]
+   … 80/84 [4918 s]
+(4–5) 4620 testova (21 pikselnih tokova × 2 preslikavanja × ± × 55 str.): z sredina +0.61, sd 1.23, max 6.28; z > 4: 1.061%; Gumbelov mod maksimuma šuma ≈ 6.13 [5061 s]
+   z +6.28 str. 45 slika 08 R LSB b5 p36 +1 (L = 279977)
+   z +6.28 str. 45 slika 08 siva LSB b5 p36 +1 (L = 279995)
+   z +5.85 str. 32 slika 70 R LSB b5 p36 -1 (L = 134617)
+   z +5.80 str. 32 slika 70 siva LSB b5 p36 -1 (L = 140868)
+   z +5.76 str. 37 slika 07 R LSB b5 p36 +1 (L = 292534)
+   str. 45 slika 08 R LSB b5 p36 +1 (L = 279977): z +6.28; 200 nula (L0 = 200000) → max-stabilnost: p 0.000922 × 4620 = 1; log p po simbolu -2.88: PID·ALMOSHOULDLY·I·OCTICADEUO·TELS·SPINC·AN·LAWETUSOSSNG·FORTUNA·EUIL·
+      tekst: nula istog postupka (30 ključeva L = 279977): log p -3.08 ± 0.24, max -2.67; regresija na ocjenu skena (r = 0.45) predviđa -2.60 ± 0.22 → rezidual z -1.26
+      cijela stranica (270 runa): max-stabilnost p 0.111 (z +1.22); početak puta 73589 naspram 52572 na 64 rune (različit); log p -3.42: C·GLEAFLOGO·ENUYIER·ASCO·THIS·UOULER·HOLIGNGLC·AH·THIRIADBEAUTL·ARMS·A
+   str. 45 slika 08 siva LSB b5 p36 +1 (L = 279995): z +6.28; 200 nula (L0 = 200000) → max-stabilnost: p 0.000922 × 4620 = 1; log p po simbolu -2.88: PID·ALMOSHOULDLY·I·OCTICADEUO·TELS·SPINC·AN·LAWETUSOSSNG·FORTUNA·EUIL·
+      tekst: nula istog postupka (30 ključeva L = 279995): log p -3.08 ± 0.24, max -2.67; regresija na ocjenu skena (r = 0.45) predviđa -2.60 ± 0.22 → rezidual z -1.26
+      cijela stranica (270 runa): max-stabilnost p 0.111 (z +1.22); početak puta 73607 naspram 52574 na 64 rune (različit); log p -3.42: C·GLEAFLOGO·ENUYIER·ASCO·THIS·UOULER·HOLIGNGLC·AH·THIRIADBEAUTL·ARMS·A
+   str. 32 slika 70 R LSB b5 p36 -1 (L = 134617): z +5.85; 200 nula (L0 = 134617) → max-stabilnost: p 0.00556 × 4620 = 1; log p po simbolu -2.73: SE·JEALO·PUR·RENTURA·GRED·ANDYGSPIPE·CAR·WHO·HE·RACTIUED·ARRIARCHILLNI
+      tekst: nula istog postupka (30 ključeva L = 134617): log p -3.17 ± 0.18, max -2.76; regresija na ocjenu skena (r = 0.30) predviđa -2.89 ± 0.18 → rezidual z +0.92
+      cijela stranica (121 runa): max-stabilnost p 0.316 (z +0.31); početak puta 98696 naspram 116085 na 64 rune (različit); log p -3.26: ABLY·FRID·UPCUAELEAN·DRINISHNIPORC·GIN·THE·FEW·ICH·YES·OBTBMPITHE·AXON
+EXIT 0

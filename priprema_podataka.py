@@ -36,6 +36,19 @@ OPCIJSKI = ["whirlpool"]          # samo za e25/e28; na Windowsu možda treba C 
 SHA_TRANSKRIPCIJE = "023312066d"  # početak SHA-256 indeksa runa seg 0–54 (provjerava naredba 'data')
 
 
+UDHR = ("https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/udhr2.zip",      # za e68 (tekstovi na drugim jezicima)
+        "0796c314b09a930c989c6f9d93d226af9af13feccd88496e196c743dd266c7f3")
+
+
+def udhr():
+    import urllib.request
+    cilj = os.path.join(PODACI, "udhr", "udhr2.zip")
+    if not os.path.exists(cilj):
+        os.makedirs(os.path.dirname(cilj), exist_ok=True); urllib.request.urlretrieve(UDHR[0], cilj)
+    ok = hashlib.sha256(open(cilj, "rb").read()).hexdigest() == UDHR[1]
+    print("✔ udhr2.zip" if ok else "⚠ udhr2.zip ima drugi SHA-256 (izvor promijenjen?) — e68 može dati druge brojke")
+
+
 def git(*args, cwd=None):
     print("   $ git " + " ".join(args), flush=True)
     subprocess.run(["git", *args], cwd=cwd, check=True)
@@ -77,6 +90,7 @@ def main():
     for r in REPOS:
         if a.bez_cij and r[0].startswith("ext3"): print("   preskačem ext3/cij (--bez-cij)"); continue
         pripremi(*r)
+    udhr()
     print("3/3 Provjera transkripcije")
     tx = os.path.join(PODACI, "ext", "krisyotam_cicada3301", "liber-primus", "runes-text.txt")
     print(f"   runes-text.txt SHA-256 datoteke: {hashlib.sha256(open(tx, 'rb').read()).hexdigest()[:16]}…")

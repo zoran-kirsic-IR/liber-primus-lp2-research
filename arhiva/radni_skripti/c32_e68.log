@@ -1,0 +1,16 @@
+
+===== e68 =====
+— transliteracija s digrafima: 307 jezika/inačica u latinici, IoC ključa 1.75–4.14; engleski UDHR naspram korpusa: Σ|razlika|/2 = 0.077
+(2) engleski otvoreni tekst × ključ na jeziku X: očekivani χ² min 431, medijan 970; LP2 26.4, prag 45; ≤ 45: 0; P(χ² ≤ LP2) za najslabiji 3.1e-59
+    najslabiji: ccx 431, cym 466, pol 563, hsb 575, hea 580, shk 593 | eng 704, lat 849, fra 970, spa 893, ita 930, isl 773, cym 466, hrv 907
+(3) svi parovi (tekst × ključ, 94249): min 314 (ccx × cym), medijan 1713; ≤ 45: 0; ≤ 100: 0
+(4) KEYSKIP simulacija eng × ključ ccx: χ² 446 ± 48 (min 359)
+(4) KEYSKIP simulacija eng × ključ lat: χ² 803 ± 62 (min 683)
+(4) KEYSKIP simulacija ccx × ključ cym: χ² 275 ± 31 (min 234)
+— transliteracija bez digrafa: 307 jezika/inačica u latinici, IoC ključa 1.82–4.36; engleski UDHR naspram korpusa: Σ|razlika|/2 = 0.110
+(2) engleski otvoreni tekst × ključ na jeziku X: očekivani χ² min 577, medijan 1039; LP2 26.4, prag 45; ≤ 45: 0; P(χ² ≤ LP2) za najslabiji 2.2e-84
+    najslabiji: ccx 577, hsb 583, cym 622, pol 633, mlt 634, nbl 669 | eng 806, lat 1036, fra 1049, spa 1038, ita 1089, isl 808, cym 622, hrv 915
+(3) svi parovi (tekst × ključ, 94249): min 542 (ccx × cym), medijan 1993; ≤ 45: 0; ≤ 100: 0
+(4) KEYSKIP simulacija eng × ključ ccx: χ² 538 ± 58 (min 442)
+(4) KEYSKIP simulacija eng × ključ lat: χ² 939 ± 68 (min 850)
+(4) KEYSKIP simulacija ccx × ključ cym: χ² 529 ± 52 (min 442)
