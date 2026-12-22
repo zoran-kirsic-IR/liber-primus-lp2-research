@@ -1,0 +1,37 @@
+
+===== e71 =====
+(1) 29 jezika × 3 instrumenta × 3 duljine × 3 kontrole (z iz 8 nula) [68 s]
+
+— E65 V-BACK: najslabija / srednja z po duljini (66, 120, 262); pokriven (120 runa: min ≥ 8, sredina ≥ 12)
+   eng       14.7 /  23.3 |   39.7 /  68.6 |   81.8 /  86.9   POKRIVEN
+   lat        6.5 /  17.9 |   24.6 /  41.1 |   24.3 /  63.7   POKRIVEN
+   deu       16.3 /  22.4 |   17.2 /  26.7 |   49.3 /  64.3   POKRIVEN
+   fra       21.4 /  24.9 |   25.9 /  41.2 |   55.9 /  82.3   POKRIVEN
+   spa       20.5 /  24.3 |   22.5 /  35.0 |   46.6 /  49.8   POKRIVEN
+   ita       13.3 /  15.3 |   27.6 /  42.5 |   84.2 /  95.5   POKRIVEN
+   por_PT     9.5 /  13.0 |   19.5 /  26.8 |   33.4 /  52.4   POKRIVEN
+   ron       15.5 /  20.3 |   26.0 /  36.0 |   48.1 /  70.5   POKRIVEN
+   nld       10.2 /  14.5 |   18.5 /  34.2 |   37.5 /  51.5   POKRIVEN
+   swe       11.4 /  17.5 |   32.1 /  37.3 |   39.5 /  61.6   POKRIVEN
+   isl        5.9 /  10.4 |   20.1 /  24.6 |   23.2 /  65.6   POKRIVEN
+   fin        8.3 /  13.4 |   17.3 /  26.9 |   52.3 /  63.8   POKRIVEN
+   est        7.8 /  13.9 |   26.7 /  27.5 |   52.7 /  70.1   POKRIVEN
+   hun       14.9 /  17.7 |   21.9 /  28.3 |   45.2 /  47.5   POKRIVEN
+   tur        8.7 /  13.9 |   30.0 /  34.7 |   41.2 /  54.7   POKRIVEN
+   pol        4.7 /   7.7 |   13.0 /  20.6 |   38.8 /  52.1   POKRIVEN
+   ces       11.6 /  18.8 |   14.6 /  31.2 |   24.6 /  29.6   POKRIVEN
+   hrv        6.1 /   7.9 |    8.6 /  21.4 |   52.4 /  69.3   POKRIVEN
+   lit        6.1 /  10.8 |   20.8 /  22.7 |   31.1 /  51.5   POKRIVEN
+   cym        2.7 /   3.6 |    6.4 /  12.0 |   15.6 /  20.3   —
+   gle        8.0 /  15.8 |    6.8 /  13.0 |   34.7 /  50.7   —
+   epo        5.9 /  14.5 |   22.0 /  31.6 |   34.9 /  82.0   POKRIVEN
+   eus       13.4 /  14.5 |   18.1 /  24.4 |   36.5 /  47.5   POKRIVEN
+   swh        9.7 /  10.9 |   15.0 /  21.7 |   33.1 /  59.1   POKRIVEN
+   ind       11.7 /  14.8 |   27.1 /  31.7 |   38.9 /  44.6   POKRIVEN
+   tgl       10.0 /  12.0 |   18.7 /  34.4 |   36.0 /  56.4   POKRIVEN
+   vie        3.7 /  16.8 |   17.7 /  22.3 |   29.7 /  43.9   POKRIVEN
+   yor        4.2 /   8.2 |   18.5 /  20.3 |   33.9 /  52.5   POKRIVEN
+   mlt       13.5 /  19.3 |   17.5 /  29.3 |   47.4 /  56.2   POKRIVEN
+   n = 66: pokriveno 17/29; nepokriveni: lat, isl, est, pol, hrv, lit, cym, epo, swh, tgl, vie, yor
+   n = 120: pokriveno 27/29; nepokriveni: cym, gle
+   n = 262: pokriveno 29/29; nepokriveni: nijedan

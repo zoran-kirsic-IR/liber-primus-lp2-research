@@ -78,6 +78,7 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e68   : tekući ključ na drugim jezicima (UDHR, latinica): očekivani χ² za sve parove jezika + KEYSKIP simulacija (< 2 min)
   e69   : provjera C jezgri (E62, E51/E56, E65) naspram numpy inačica: jednakost ocjena i ubrzanje (< 1 min; BEZ_C=1 isključuje C)
   e70   : snaga E51 i višejezičnog kvadrigrama za otvoreni tekst na 29 jezika (UDHR, KEYSKIP; ≈ 5–10 min)
+  e71   : kao e70 za E56 (V-DELETE), E65 (V-BACK) i E62 (V-SILENT) (≈ 5–15 min)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -3596,7 +3597,7 @@ def cmd_e67(a):
     a.full = True; a.e62_pix = sorted([nm for nm, v in flat.items() if v[0] == "pix"]); cmd_e62(a)
 
 # ---------------------------------------------------------------- E68 (ciklus 32): tekući ključ na drugim jezicima (UDHR, latinica)
-def _e68_runes(t, digr=True):
+def _e68_runes(t, digr=True, space=False):
     """Tekst u latinici → indeksi runa (Runeglish: K/Q→C, V→U, Z→S; digrafi TH, EO, NG/ING, OE, AE, IA/IO, EA ako digr)."""
     import unicodedata
     ix = {x: i for i, x in enumerate(LAT)}; t = t.upper()
@@ -3610,6 +3611,7 @@ def _e68_runes(t, digr=True):
             if digr and w[i:i + 3] == "ING": out.append(ix["NG"]); i += 3; continue
             if digr and w[i:i + 2] in dg: out.append(ix[dg[w[i:i + 2]]]); i += 2; continue
             out.append(ix[one.get(w[i], w[i])]); i += 1
+        if space: out.append(29)                                       # ciklus 34: granica riječi (V-SILENT)
     return np.array(out)
 
 def _udhr_texts():
@@ -3730,9 +3732,79 @@ def cmd_e70(a):
             print(f"   {lang:7s} " + " | ".join(row) + ("   POKRIVEN" if ok[-1][1] else "   —"))
         print(f"   pokriveno: {sum(o for _, o in ok)}/{len(ok)}; nepokriveni: {', '.join(l for l, o in ok if not o) or 'nijedan'}")
 
+# ---------------------------------------------------------------- E71 (ciklus 34): snaga E56 / E65 V-BACK / E62 V-SILENT za druge jezike (§112)
+def _e71_delete(Pt, K, sg, delta=0.187, rng=None):
+    """Kao _e54_delete (isti tok slučajnih brojeva), uz broj potrošenih simbola ključa."""
+    rng = rng or np.random.default_rng(0); A = []; j = 0
+    for x in Pt:
+        c = (x - sg * K[j]) % 29
+        while A and c == A[-1]: j += 1; c = (x - sg * K[j]) % 29
+        A.append(int(c)); j += 1
+    keep = rng.random(len(A)) >= delta
+    return np.array(A)[keep], j
+
+def _e71_back(P, K, sg, q=0.8075, rng=None):
+    """Kao _e65_enc(..., 'back') (isti tok slučajnih brojeva), uz najveći korišteni indeks ključa + 1."""
+    rng = rng or np.random.default_rng(0); out = []; j = 1; mx = 0
+    for p in P:
+        while True:
+            c = (int(p) - sg * int(K[j])) % 29; mx = max(mx, j)
+            if out and c == out[-1] and rng.random() < q:
+                if j > 0: j -= 1; continue
+            break
+        out.append(c); j += 1
+    return np.array(out, np.int64), mx + 1
+
+def _e71_job(job):
+    """(instrument, jezik, ext, sjemenka) → [(instrument, jezik, n, kontrola, z, —)] za 3 duljine × 3 kontrole (2 u sredini ključa, 1 na kraju), 8 nula."""
+    global EXT
+    ins, lang, EXT, seed = job; rng = np.random.default_rng(seed); T = _udhr_texts(); L = 100000; sg = -1; out = []
+    if ins == "E62 V-SILENT":
+        if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
+        LM = _E51["LM62"]; P0 = _e68_runes(T[lang], space=True); NS = (64, 120, 262); A = 36
+    else:
+        if "E" not in _E51: _E51["E"] = _e51_lm(4)
+        LM = _E51["E"]; P0 = _e68_runes(T[lang]); NS = (66, 120, 262); A = 29
+    for n in NS:
+        for c in range(3):
+            K = rng.integers(0, A, L); o0 = int(rng.integers(0, len(P0) - 3 * n)); r2 = np.random.default_rng(seed + 7 * n + c)
+            if ins == "E56 V-DELETE":
+                Kp = rng.integers(0, 29, 3 * n); Cc, used = _e71_delete(P0[o0:o0 + int(n / 0.8) + 8], Kp, sg, rng=r2); Cc = Cc[:n]
+            elif ins == "E65 V-BACK":
+                Kp = rng.integers(0, 29, 3 * n); Cc, used = _e71_back(P0[o0:o0 + n], Kp, sg, rng=r2)
+            else:
+                Kp = rng.integers(0, 36, 3 * n); Cc, idx, jj = _e62_enc(P0[o0:o0 + 2 * n], Kp); Cc = Cc[:n]; used = int(jj[n - 1]) + 1
+            gap = 40 if ins == "E65 V-BACK" else 1                    # V-BACK: sken ne vidi zadnjih ≈ (koraka natrag + 4) pomaka, ≈ 15 na 262 rune (nalaz G5, §113)
+            o = int(rng.integers(1000, L - 3000)) if c < 2 else L - used - gap; K[o:o + used] = Kp[:used]
+            sc = {"E56 V-DELETE": lambda k: _e51_scan(Cc, k, sg, LM, fint=True, dl=2)[0], "E65 V-BACK": lambda k: _e65_scan(Cc, k, sg, LM, "back")[0],
+                  "E62 V-SILENT": lambda k: _e62_scan(Cc, k, LM, G=E62_G)[0]}[ins]
+            v = sc(K); nl = np.array([sc(np.random.default_rng(seed + 1000 * t + n).integers(0, A, L)) for t in range(8)])
+            out.append((ins, lang, n, c, float((v - nl.mean()) / nl.std()), None))
+    return out
+
+def cmd_e71(a):
+    """E71 (§112–§113): kao E70 za instrumente ostalih konstrukcija: E56 na V-DELETE, E65 na V-BACK, E62 na V-SILENT (razmak = simbol 29);
+    29 jezika (UDHR), 3 kontrole (2 u sredini ključa, 1 na kraju), z iz 8 nula. Kriterij §112: E56/E65 na 120 runa, E62 na 64 rune: min z ≥ 8, sredina ≥ 12."""
+    import multiprocessing as mp, time
+    INS = tuple(x for x in ("E56 V-DELETE", "E65 V-BACK", "E62 V-SILENT") if not os.environ.get("E71_SAMO") or os.environ["E71_SAMO"] in x); t0 = time.time()
+    jobs = [(ins, l, EXT, 7100 + 97 * i + 10000 * k) for k, ins in enumerate(INS) for i, l in enumerate(E70_JEZICI)]; R = []
+    with mp.Pool(max(1, min(4, os.cpu_count() or 1))) as pool:
+        for r in pool.imap_unordered(_e71_job, jobs): R += r
+    print(f"(1) {len(E70_JEZICI)} jezika × 3 instrumenta × 3 duljine × 3 kontrole (z iz 8 nula) [{time.time() - t0:.0f} s]")
+    for ins in INS:
+        NS = (64, 120, 262) if "V-SILENT" in ins else (66, 120, 262); nk = NS[0] if "V-SILENT" in ins else 120
+        print(f"\n— {ins}: najslabija / srednja z po duljini {NS}; pokriven ({nk} runa: min ≥ 8, sredina ≥ 12)"); ok = {}
+        for lang in E70_JEZICI:
+            row = []
+            for n in NS:
+                z = [r[4] for r in R if r[0] == ins and r[1] == lang and r[2] == n]; row.append(f"{min(z):6.1f} / {np.mean(z):5.1f}")
+                ok.setdefault(n, []).append((lang, min(z) >= 8 and np.mean(z) >= 12))
+            print(f"   {lang:7s} " + " | ".join(row) + ("   POKRIVEN" if ok[nk][-1][1] else "   —"))
+        for n in NS: print(f"   n = {n}: pokriveno {sum(o for _, o in ok[n])}/{len(ok[n])}; nepokriveni: {', '.join(l for l, o in ok[n] if not o) or 'nijedan'}")
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)

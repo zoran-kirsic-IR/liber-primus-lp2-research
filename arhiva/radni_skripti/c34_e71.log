@@ -1,0 +1,106 @@
+
+===== e71 =====
+(1) 29 jezika × 3 instrumenta × 3 duljine × 3 kontrole (z iz 8 nula) [316 s]
+
+— E56 V-DELETE: najslabija / srednja z po duljini (66, 120, 262); pokriven (120 runa: min ≥ 8, sredina ≥ 12)
+   eng        7.8 /  16.1 |   12.7 /  14.8 |   23.5 /  39.2   POKRIVEN
+   lat        0.8 /   1.6 |   -0.1 /   2.6 |    0.2 /   6.3   —
+   deu       -0.7 /   2.0 |   -1.0 /   6.3 |   10.9 /  15.9   —
+   fra       -0.2 /   3.1 |   11.4 /  22.4 |   12.7 /  25.8   POKRIVEN
+   spa       -1.4 /   7.1 |    2.2 /   5.7 |   11.8 /  18.7   —
+   ita       -0.5 /   2.0 |   -0.2 /   7.5 |    9.1 /  19.7   —
+   por_PT     0.1 /   0.9 |    1.3 /   6.9 |    5.2 /  17.7   —
+   ron       -0.1 /   4.1 |    1.3 /   3.7 |   16.3 /  20.7   —
+   nld        0.4 /   8.5 |   -1.5 /   2.9 |    4.7 /  15.8   —
+   swe        0.2 /   0.5 |    2.6 /   7.3 |   16.7 /  17.4   —
+   isl       -1.5 /  -0.8 |   -0.9 /   0.8 |    0.3 /   5.3   —
+   fin       -0.0 /   2.7 |   -0.3 /   0.7 |    3.4 /  11.6   —
+   est       -1.1 /   1.4 |    1.1 /   2.7 |    2.5 /   5.5   —
+   hun        1.0 /   3.0 |   -0.9 /   2.4 |    9.1 /   9.9   —
+   tur        0.1 /   1.4 |   -0.8 /   0.6 |    7.2 /  11.0   —
+   pol       -0.2 /   0.6 |   -0.5 /   0.9 |    0.2 /   0.4   —
+   ces       -1.3 /  -1.2 |   -0.5 /   3.5 |    3.1 /   5.2   —
+   hrv       -0.4 /   0.1 |   -1.7 /  -0.8 |   -2.0 /  -0.6   —
+   lit       -0.9 /  -0.1 |   -0.3 /   0.0 |   -0.4 /   5.9   —
+   cym       -0.7 /   1.0 |    0.5 /   2.3 |   -2.1 /  -1.4   —
+   gle       -0.7 /  -0.5 |   -0.1 /   1.1 |   -0.4 /   2.0   —
+   epo       -0.2 /   4.5 |   -0.8 /   0.3 |    0.6 /   2.4   —
+   eus       -0.5 /   1.6 |   -0.1 /   3.3 |    1.3 /   4.1   —
+   swh       -1.4 /   0.1 |   -1.7 /  -0.8 |   -1.2 /   0.5   —
+   ind       -2.9 /  -0.7 |   -1.8 /   0.1 |    0.6 /   1.9   —
+   tgl       -0.4 /   0.5 |   -0.6 /   0.1 |   -0.3 /   2.4   —
+   vie       -2.4 /  -1.0 |   -1.0 /  -0.1 |   -1.2 /  -0.4   —
+   yor       -1.3 /  -0.5 |   -0.5 /  -0.1 |   -0.1 /   3.0   —
+   mlt       -1.4 /  -0.4 |   -1.7 /  -0.3 |   -0.7 /   1.4   —
+   n = 66: pokriveno 0/29; nepokriveni: eng, lat, deu, fra, spa, ita, por_PT, ron, nld, swe, isl, fin, est, hun, tur, pol, ces, hrv, lit, cym, gle, epo, eus, swh, ind, tgl, vie, yor, mlt
+   n = 120: pokriveno 2/29; nepokriveni: lat, deu, spa, ita, por_PT, ron, nld, swe, isl, fin, est, hun, tur, pol, ces, hrv, lit, cym, gle, epo, eus, swh, ind, tgl, vie, yor, mlt
+   n = 262: pokriveno 7/29; nepokriveni: lat, por_PT, nld, isl, fin, est, hun, tur, pol, ces, hrv, lit, cym, gle, epo, eus, swh, ind, tgl, vie, yor, mlt
+
+— E65 V-BACK: najslabija / srednja z po duljini (66, 120, 262); pokriven (120 runa: min ≥ 8, sredina ≥ 12)
+   eng       22.2 /  41.8 |   26.3 /  45.4 |   34.4 /  72.1   POKRIVEN
+   lat       13.1 /  14.3 |   16.5 /  24.4 |   39.1 /  40.3   POKRIVEN
+   deu       12.4 /  27.8 |   12.2 /  38.4 |   36.7 /  50.6   POKRIVEN
+   fra       14.7 /  28.1 |   12.5 /  26.3 |   18.2 /  71.7   POKRIVEN
+   spa       13.6 /  19.1 |   22.6 /  26.2 |    5.2 /  40.0   POKRIVEN
+   ita       19.0 /  21.0 |   24.3 /  26.8 |   -0.3 /  45.1   POKRIVEN
+   por_PT    12.5 /  19.4 |   18.4 /  32.3 |   24.1 /  46.5   POKRIVEN
+   ron        7.8 /  12.7 |    6.4 /  28.0 |   48.3 /  69.0   —
+   nld       11.4 /  18.3 |   16.6 /  26.7 |   31.9 /  52.4   POKRIVEN
+   swe       13.7 /  17.2 |   14.7 /  32.0 |    8.6 /  64.9   POKRIVEN
+   isl        8.6 /  15.4 |   17.5 /  22.4 |   29.3 /  34.8   POKRIVEN
+   fin       13.2 /  20.3 |   21.4 /  24.3 |    0.9 /  43.0   POKRIVEN
+   est        9.7 /  11.0 |   13.7 /  21.5 |    1.5 /  39.2   POKRIVEN
+   hun       11.1 /  14.6 |   17.3 /  31.8 |   22.4 /  32.2   POKRIVEN
+   tur       11.3 /  16.7 |   -1.4 /  27.7 |   12.0 /  52.9   —
+   pol        7.9 /   9.7 |   13.9 /  22.3 |   29.6 /  33.2   POKRIVEN
+   ces       10.8 /  13.6 |   12.0 /  22.0 |    9.2 /  28.4   POKRIVEN
+   hrv        5.5 /   8.8 |   19.1 /  19.4 |   10.7 /  37.2   POKRIVEN
+   lit        8.3 /  10.2 |   14.1 /  19.7 |   30.4 /  32.2   POKRIVEN
+   cym        3.5 /   4.1 |   12.6 /  15.1 |   -1.1 /  13.4   POKRIVEN
+   gle        5.1 /   8.4 |   15.2 /  23.6 |   32.4 /  43.2   POKRIVEN
+   epo       13.4 /  17.5 |   13.2 /  18.9 |   50.9 /  61.8   POKRIVEN
+   eus       11.6 /  12.6 |   18.5 /  26.5 |   39.0 /  45.9   POKRIVEN
+   swh       11.0 /  15.3 |   19.6 /  22.1 |   34.8 /  40.1   POKRIVEN
+   ind        7.4 /  10.6 |   13.0 /  21.4 |   18.7 /  44.8   POKRIVEN
+   tgl        6.6 /  13.8 |   15.2 /  22.1 |    1.7 /  50.3   POKRIVEN
+   vie        3.6 /   4.7 |   10.0 /  16.1 |   14.7 /  22.3   POKRIVEN
+   yor        6.2 /  13.3 |   22.2 /  34.5 |   40.4 /  51.3   POKRIVEN
+   mlt        5.1 /  13.2 |   13.7 /  27.0 |    2.1 /  31.1   POKRIVEN
+   n = 66: pokriveno 17/29; nepokriveni: ron, est, pol, hrv, lit, cym, gle, ind, tgl, vie, yor, mlt
+   n = 120: pokriveno 27/29; nepokriveni: ron, tur
+   n = 262: pokriveno 22/29; nepokriveni: spa, ita, fin, est, cym, tgl, mlt
+
+— E62 V-SILENT: najslabija / srednja z po duljini (64, 120, 262); pokriven (64 runa: min ≥ 8, sredina ≥ 12)
+   eng       13.0 /  14.6 |   30.3 /  50.0 |   72.6 /  84.6   POKRIVEN
+   lat        4.8 /   8.0 |   10.7 /  22.1 |   25.8 /  38.9   —
+   deu        1.9 /  13.6 |   17.9 /  22.6 |   24.5 /  31.0   —
+   fra       14.2 /  24.1 |   16.5 /  24.0 |   58.5 /  73.8   POKRIVEN
+   spa        3.6 /   7.1 |   17.1 /  19.9 |   25.9 /  34.9   —
+   ita        8.7 /  11.7 |   14.3 /  19.5 |   30.8 /  73.1   —
+   por_PT     0.2 /   2.5 |   13.7 /  20.1 |   18.4 /  30.5   —
+   ron        1.6 /  10.6 |   21.6 /  30.0 |   21.6 /  25.6   —
+   nld        7.8 /  29.8 |    3.0 /   8.1 |   37.2 /  44.0   —
+   swe        2.2 /   9.1 |   11.2 /  12.8 |   27.6 /  34.1   —
+   isl        5.6 /   6.1 |    4.7 /  10.1 |    4.0 /  11.4   —
+   fin        0.7 /   3.3 |    5.4 /   7.6 |   19.8 /  24.1   —
+   est        1.3 /   5.0 |    3.6 /   5.0 |   19.0 /  22.6   —
+   hun        1.4 /   5.0 |    5.7 /   7.8 |   19.2 /  23.8   —
+   tur       -0.7 /   5.2 |    7.7 /  12.1 |   10.9 /  13.8   —
+   pol       -0.4 /   0.7 |    3.2 /  10.1 |   13.3 /  20.5   —
+   ces        0.3 /   1.6 |    4.8 /   7.6 |   11.8 /  24.4   —
+   hrv       -0.5 /   3.6 |    1.1 /   7.3 |    7.5 /   9.5   —
+   lit        3.0 /   4.6 |    6.0 /  14.6 |   19.7 /  23.4   —
+   cym       -0.4 /   1.1 |   -0.9 /   0.7 |   -0.5 /   0.5   —
+   gle       -0.3 /   1.7 |    2.9 /   6.9 |   20.5 /  24.7   —
+   epo        7.0 /   8.1 |    6.0 /  14.4 |   15.4 /  22.2   —
+   eus        2.0 /   5.5 |    9.7 /  12.7 |   19.0 /  32.1   —
+   swh       -1.2 /  -0.6 |    6.4 /   7.7 |    8.0 /  14.1   —
+   ind       -0.8 /   1.6 |    2.9 /   4.5 |   11.4 /  22.3   —
+   tgl       -0.9 /  -0.5 |    8.4 /  10.9 |   12.2 /  23.5   —
+   vie       -1.9 /   2.3 |   10.7 /  24.6 |   24.7 /  34.9   —
+   yor        1.3 /   2.0 |    4.0 /   5.5 |    8.7 /  27.2   —
+   mlt        0.7 /   3.3 |    1.2 /   4.3 |   13.1 /  22.3   —
+   n = 64: pokriveno 2/29; nepokriveni: lat, deu, spa, ita, por_PT, ron, nld, swe, isl, fin, est, hun, tur, pol, ces, hrv, lit, cym, gle, epo, eus, swh, ind, tgl, vie, yor, mlt
+   n = 120: pokriveno 11/29; nepokriveni: nld, isl, fin, est, hun, tur, pol, ces, hrv, lit, cym, gle, epo, swh, ind, tgl, yor, mlt
+   n = 262: pokriveno 25/29; nepokriveni: isl, hrv, cym, swh
+EXIT 0

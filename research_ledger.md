@@ -1985,3 +1985,49 @@ Na engleskom: E51 sredina z 32,0 / 55,0 / 92,8, višejezični 22,5 / 27,9 / 103,
 1. Isti test snage (E70) za instrumente E56, E62 i E65 (kratko, ≈ 10–30 min uz C jezgre) — zatvorio bi ogradu i za V-DELETE, V-SILENT i V-BACK.
 2. V-DELETE i V-BACK × `560.13`: probno mjerenje brzine C jezgri, pa procjena trajanja.
 3. Završni izvještaj na engleskom.
+
+# CIKLUS 34 — snaga ostalih instrumenata za druge jezike (prijedlog §111/1)
+
+## 112. Plan (zapisan i commitan prije mjerenja)
+
+**Pitanje.** E70 je pokazao da E51 (KEYSKIP) prepoznaje otvoreni tekst na 28–29 od 29 jezika. Vrijedi li isto za instrumente ostalih konstrukcija, koji koriste isti (E56, E65) ili srodan (E62: kvadrigram s razmakom) engleski LM, ali drukčije poravnanje?
+
+**Instrumenti i kontrole** (isti tekstovi i pretvorba kao E70; ključ 10⁵, 3 kontrole po ćeliji: 2 u sredini ključa i 1 na samom kraju; z iz 8 nula na istom šifratu):
+- **E56** (`_e51_scan(..., fint=True, dl=2)`) na tekstu šifriranom **V-DELETE** (`_e54_delete`: strogi filtar + brisanje δ = 0,187); n = 66 / 120 / 262.
+- **E65 V-BACK** (`_e65_scan(..., "back")`) na tekstu šifriranom `_e65_enc(..., "back")`; n = 66 / 120 / 262.
+- **E62 V-SILENT** (`_e62_scan`, ključ mod 36, G = 3) na tekstu s razmacima kao simbolom 29, šifriranom `_e62_enc`; n = **64** (duljina koju su koristili svi skenovi E62–E64, E67) / 120 / 262.
+
+**Kriterij (isti kao §109):** jezik je pokriven ako je najslabija od 3 kontrole z ≥ 8, a sredina z ≥ 12 — za E56 i E65 na 120 runa (skenovi po cijelim stranicama), za E62 na **64 rune**. Za pokrivene jezike raniji negativi tog instrumenta proširuju se na njih u istom modelu.
+**Višejezični LM** radi se samo za instrument koji pokriva < 90 % jezika (zaseban korak).
+**Granice unaprijed:** kao §109 (latinica, naša pretvorba, pravni stil, 3 kontrole po ćeliji).
+
+## 113. E71: snaga E56, E65 (V-BACK) i E62 (V-SILENT) za druge jezike — i nalaz G5
+
+**Izvedba** (`e71`, 316 s; logovi `arhiva/radni_skripti/c34_e71.log` i, za V-BACK, `c34_e71_vback.log`), prema planu §112. Provjere prije izvoda: `_e71_delete` = `_e54_delete` i `_e71_back` = `_e65_enc(..., "back")` u 200/200 slučajeva; razmak kao simbol 29 dodan u pretvorbu (`_e68_runes(..., space=True)`, zadano kao prije).
+
+**Nalaz G5 (rub ključa u V-BACK skenu).** Kontrola posađena na sam kraj ključa nije nađena (z ≈ 0). Mjereno: `_e65_scan(..., "back")` ne vidi ključ čiji početak leži u posljednjih ≈ (broj koraka natrag + 4) pomaka: ≈ 5 na 120 runa, ≈ 15 na 262 rune (s 500 dodanih simbola ključa uvijek nađen). Uzrok: raspon L = len(ključ) − n − B − 2 pretpostavlja da tekst troši ≥ n simbola ključa, a koraci natrag troše manje. Nepregledani udio: payloadi (≈ 900–1.430 simbola) ≈ 0,5–1,7 %, tokovi od ≥ 10⁴ simbola ≤ 0,15 %. V-NULL nije pogođen. **Odstupanje od plana:** za V-BACK je kontrola „na kraju” posađena 40 mjesta od kraja (prvi izvod s 8 mjesta je na 262 rune pao upravo zbog G5: sedam jezika s jednom kontrolom z ≈ 0 uz ostale z 30–70), da test mjeri jezik, a ne rub.
+
+**Pokrivenost po kriteriju §112** (najslabija od 3 kontrole z ≥ 8 i sredina ≥ 12):
+
+| instrument (konstrukcija) | kratko | 120 runa | 262 rune |
+|---|---|---|---|
+| **E56** (V-DELETE) | 66: 0/29 (ni engleski: min 7,8) | **2/29** (eng, fra) | 7/29 |
+| **E65 V-BACK** | 66: 17/29 | **27/29** (bez cym, gle) | **29/29** |
+| **E62 V-SILENT** | **64: 2/29** (eng, fra) | 11/29 | 25/29 (bez isl, hrv, cym, swh) |
+
+Na engleskom: E56 sredina z 16,1 / 14,8 / 39,2; V-BACK 23,3 / 68,6 / 86,9; V-SILENT 14,6 / 50,0 / 84,6.
+
+**Zaključak §113 — POTVRĐENO (snaga) za V-BACK; za V-DELETE i V-SILENT ograničenje:**
+- **V-BACK** (E65, cijele stranice): pokriva 27 od 29 jezika na 120 runa i svih 29 na 262 rune → negativi §102/§107 vrijede i za te jezike (uz rupu G5).
+- **V-DELETE** (E56): instrument ima snagu praktički samo za engleski i francuski. Negativi E56 (§80–§85) zato vrijede **samo za engleski (i francuski) otvoreni tekst**; za ostale jezike NIJE TESTIRANO. Vjerojatan uzrok: prijelazi „brisanje” dekoderu daju slobodu da iz šuma složi bolji engleski, pa samo tekst vrlo blizak engleskom modelu izlazi iznad nule.
+- **V-SILENT** (E62): na 64 rune, duljini koju su koristili **svi** V-SILENT skenovi (E62, E63, E64, E67), pokriva samo engleski i francuski → ti negativi vrijede samo za engleski (i francuski) otvoreni tekst. Na cijeloj stranici (262 rune) pokrivao bi 25 od 29 jezika.
+- Granice: kao §110; za V-BACK kontrola na kraju odmaknuta zbog G5.
+
+## 114. Stanje nakon ciklusa 34 i prijedlozi za ciklus 35
+
+**Stanje.** Ograda „samo engleski” otpada za KEYSKIP (E51-tip, §110) i V-BACK (§113), ali **ostaje** za V-DELETE i V-SILENT. Nova rupa G5 (rub ključa u V-BACK) je mala.
+
+**Prijedlozi:**
+1. **Ispravak G5** (raspon pomaka u V-BACK s označavanjem položaja izvan ključa, numpy i C; provjera `e69`) i ponovni sken V-BACK payloada (minute), po potrebi i 478 tokova (≈ 2–3 h u C-u).
+2. **Višejezični LM za E56 i E62** (korak (B) iz §112, jer pokrivaju < 90 % jezika): za E62 kvadrigram s razmakom, leave-one-out. Ako pomogne, ponovni sken; ako ne, **V-SILENT na cijelim stranicama** (pokriva 25/29 jezika već s engleskim LM-om), uz procjenu trajanja.
+3. V-DELETE i V-BACK × `560.13`; završni izvještaj.

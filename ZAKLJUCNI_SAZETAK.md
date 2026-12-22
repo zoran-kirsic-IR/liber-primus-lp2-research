@@ -1,6 +1,6 @@
 # Liber Primus, LP2 — zaključni sažetak istraživanja (ciklusi 1–27, 4.–16. 12. 2026.)
 
-Detalji, brojke i kod: `research_ledger.md` (§0–§111) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
+Detalji, brojke i kod: `research_ledger.md` (§0–§114) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
 Kategorije: POTVRĐENO · REPRODUCIRANO · ODBAČENO U TESTIRANOM MODELU · NEPOTVRĐENO · POTENCIJALNO ZANIMLJIVO · NIJE TESTIRANO.
 
 ## 1. Ishod u jednoj rečenici
@@ -15,7 +15,7 @@ LP2 (str. 0–55, **12.956 runa**) **nije dešifriran**. Statistički otisak odg
 | Pravilo protiv dvojki: ≈ 81 % kolizija zamijenjeno znakom nalik svježem ključu (collision-retry, q ≈ 0,8075, troši ključ); djeluje i preko prijeloma retka → šifrant je radio u vidljivom redoslijedu | POTVRĐENO | §14, §15, §33 |
 | LP2 **nema** LP1 konvenciju F-interruptera (ᚠ = 3,54 % ≈ 1/29; očekivano 4,97 %; p = 2·10⁻¹⁵) | POTVRĐENO | §32 |
 | Ključ mora biti gotovo uniforman: **engleski tekst (i LP1) kao running key isključen je samom učestalošću runa** (z > 10), neovisno o dekoderu, **i uz KEYSKIP**: χ² šifrata 624/637 naspram LP2 26,4; **isto za 307 jezika u latinici** (E68: svi parovi tekst × ključ χ² ≥ 314) | POTVRĐENO | §42, §69, §103, §106 |
-| **Otvoreni tekst ne mora biti engleski:** engleski kvadrigram u skenu E51 prepoznaje otvoreni tekst na 28 od 29 testiranih jezika (UDHR, latinica) na 120 runa i na svih 29 na 262 rune → negativi KEYSKIP skenova po cijelim stranicama (E51, E52, E57, E61) vrijede i za te jezike; višejezični LM ne dodaje gotovo ništa. Za V-DELETE, V-SILENT, V-BACK nije provjereno | POTVRĐENO (snaga; plan commitan prije mjerenja) | §109, §110 |
+| **Otvoreni tekst ne mora biti engleski:** engleski kvadrigram u skenu E51 prepoznaje otvoreni tekst na 28 od 29 testiranih jezika (UDHR, latinica) na 120 runa i na svih 29 na 262 rune → negativi KEYSKIP skenova po cijelim stranicama (E51, E52, E57, E61) vrijede i za te jezike; višejezični LM ne dodaje gotovo ništa. Isto za V-BACK (27/29 na 120, 29/29 na 262 rune). **Ne vrijedi za V-DELETE (E56) i V-SILENT (E62 na 64 rune): oni pokrivaju samo engleski i francuski** | POTVRĐENO (snaga; planovi commitani prije mjerenja) | §109, §110, §112, §113 |
 | Čista transpozicija (bilo koji redoslijed čitanja, i uz monoalfabetsku supstituciju) isključena: IoC 0,0345 = 1/29 | POTVRĐENO | §14 |
 | Riješeni tekst ima prost gematrijski zbroj rečenice u 44 % slučajeva (null 15 %, ≈ 8,7σ) → validator neovisan o jezičnom modelu | POTVRĐENO | §5, §8 |
 | LP2 ima manje dvorunskih riječi od svih engleskih registara (15,9 % naspram 22–26 %) | POTVRĐENO (neovisna reprodukcija javnog nalaza) | §13 |

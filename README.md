@@ -1,8 +1,8 @@
 # Liber Primus LP2 — reproducible cryptanalysis and exclusion record
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
-This repository is a reproducible record of what was tested, how, and with what power — 33 research cycles (Dec 2026), each with a positive control and a calibrated null.
-The full log is in Croatian (`research_ledger.md`, §0–§111; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+This repository is a reproducible record of what was tested, how, and with what power — 34 research cycles (Dec 2026), each with a positive control and a calibrated null.
+The full log is in Croatian (`research_ledger.md`, §0–§114; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -37,7 +37,8 @@ A rejection always holds only for the modelled mechanism.
 
 **Correction (cycle 32, §107).** A code review found that the V-SILENT scan skipped the last ≈ 256 offsets of every key (≈ 26 % of the offsets for the ~1,000-byte payloads, median 0.33 % for the 87 sources, ≤ 0.15 % for the LP images). It is fixed; E62, E64 and E67 were re-run with full coverage and remain negative. `560.13` (E63) was not re-run, the gap there is ≈ 2·10⁻⁶ of the offsets.
 
-**Plaintext language (cycle 33, §109–§110; plan committed before the measurement).** The English rune quadgram used by the per-page scan also detects KEYSKIP-enciphered plaintext in other languages: with the Universal Declaration of Human Rights in 29 Latin-script languages as controls (3 per cell, z from 8 nulls), the weakest control reaches z ≥ 8 with mean ≥ 12 for 28/29 languages at 120 runes (all but Tagalog) and 29/29 at 262 runes (weakest z 19.4); 20/29 at 66 runes. LP2 pages have median 263 runes; only 3 of 55 are shorter than 120. So the full-page KEYSKIP negatives above (E51, E52, E57, E61) also hold for those languages. A multilingual quadgram trained leave-one-language-out covers 28/29 as well and adds almost nothing. Not checked for the V-DELETE, V-SILENT and V-BACK instruments.
+**Plaintext language (cycle 33, §109–§110; plan committed before the measurement).** The English rune quadgram used by the per-page scan also detects KEYSKIP-enciphered plaintext in other languages: with the Universal Declaration of Human Rights in 29 Latin-script languages as controls (3 per cell, z from 8 nulls), the weakest control reaches z ≥ 8 with mean ≥ 12 for 28/29 languages at 120 runes (all but Tagalog) and 29/29 at 262 runes (weakest z 19.4); 20/29 at 66 runes. LP2 pages have median 263 runes; only 3 of 55 are shorter than 120. So the full-page KEYSKIP negatives above (E51, E52, E57, E61) also hold for those languages. A multilingual quadgram trained leave-one-language-out covers 28/29 as well and adds almost nothing.
+Same test for the other instruments (cycle 34, §112–§113): the **V-BACK** scan (full pages) covers 27/29 languages at 120 runes and 29/29 at 262, so its negatives extend too. The **V-DELETE** (E56) and **V-SILENT** (E62, run on 64-rune page prefixes) scans cover only English and French; their negatives hold only for English and French plaintext. The test also found a small edge gap in the V-BACK scan: the last ≈ (back-steps + 4) offsets of each key (≈ 15 at 262 runes) are not examined (≈ 0.5–1.7 % of the offsets for the ~1,000-byte payloads, ≤ 0.15 % for streams of ≥ 10⁴ symbols; §113, G5).
 
 The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
 
@@ -50,14 +51,14 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 6. **Plant controls at the end of the key too**, not only in the middle: ours did not, and missed an off-by-range error (§107).
 
 ## Not tested (deliberately)
-V-SILENT for the 328 local streams; V-TWOLAYER for our sources; V-BACK with `560.13` and the local streams; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext for the V-DELETE, V-SILENT and V-BACK instruments and for non-Latin scripts (for KEYSKIP full-page scans see above); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-SILENT for the 328 local streams; V-TWOLAYER for our sources; V-BACK with `560.13` and the local streams; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext for the V-DELETE and V-SILENT instruments and for non-Latin scripts (KEYSKIP and V-BACK: see above); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
 pip install -r requirements.txt
 python priprema_podataka.py                      # public sources at pinned commits → podaci/ (not in git)
 python -X utf8 cicada_istrazivanje.py --ext podaci/ext data      # transcription check (sha256 of the 12,956 runes)
-python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e70
+python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e71
 ```
 `560.13` is not redistributed: download `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13` to `podaci/dl560/560.13` (sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`). The decoders have C kernels (compiled automatically with gcc/clang; numpy fallback; equality check: command `e69`). Long runs (`--full`) use checkpoints in `podaci/ckpt/`; run times are given in the ledger header.
 
@@ -66,7 +67,7 @@ python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis 
 |---|---|
 | `cicada_istrazivanje.py` | the only executable; each analysis is a command |
 | `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
-| `research_ledger.md` | cumulative research log (Croatian), §0–§111 |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§114 |
 | `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
 | `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
 | `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |
