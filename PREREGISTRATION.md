@@ -1,0 +1,26 @@
+# Preregistration record
+
+## How plans are recorded (from 22 Dec 2026 on)
+Each new test is planned before it is run: question, controls, null, decision criteria. **From cycle 35 (22 Dec 2026, plan §118) on, every plan is pushed to this public repository before the run starts**, so GitHub's server-side push time, not only the git commit date, shows that the plan came first. The plan text is also kept in the Croatian research log (`research_ledger.md`, sections named "Plan … (zapisan i commitan prije mjerenja)").
+
+## Earlier plans (working repository, private)
+The working repository is private. Its commit history contains personal data, so it is not published. The table lists, for each written plan, the commit that first contains the plan section, its UTC commit time and the first 16 hex digits of the SHA-256 of that section's text at that commit. These dates are **self-reported**. The hashes fix the plan texts, so they can be checked later against the published log text (`research_ledger.md`, same section) or against the history if it is ever disclosed.
+
+| § | test | plan for | commit | UTC time | SHA-256 of plan section (16 hex) |
+|---|---|---|---|---|---|
+| 87 | E58 | 560.13 under KEYSKIP | `f205bcb` | 2026-12-10T13:24:00Z | `c77ef6ee5910801b` |
+| 90 | E59 | 560.13 with compositions | `2f4b15e` | 2026-12-14T13:56:49Z | `b1b988f4419a2eac` |
+| 96 | E62 | V-SILENT × payloads + 87 sources | `709fb11` | 2026-12-17T06:29:26Z | `a9fe4fbb3f658337` |
+| 98 | E63 | V-SILENT × own LP image and × 560.13 | `c4c0c42` | 2026-12-18T06:40:45Z | `97f155cf549c81d2` |
+| 100 | E64 | V-SILENT × bytes of 75 LP images | `62b7f33` | 2026-12-20T13:43:24Z | `22a1c52d508ff443` |
+| 102 | E65/E66 | V-NULL / V-BACK instruments; running key under KEYSKIP | `3c3bc93` | 2026-12-21T07:42:42Z | `188b499d85338669` |
+| 109 | E70 | plaintext-language power of the KEYSKIP scan | `d888114` | 2026-12-22T14:23:17Z | `186b8ec7af58ee52` |
+| 112 | E71 | plaintext-language power of V-DELETE / V-BACK / V-SILENT | `7be188c` | 2026-12-22T14:33:01Z | `e3a887606152df1a` |
+| 115 | G5 fix, E72 | V-BACK edge fix; multilingual LM for E56/E62 | `64cec64` | 2026-12-22T14:46:09Z | `2fc77b5d58c6a75e` |
+| 116 | V-SILENT re-run | decision: multilingual LM, 120-rune prefixes | `ffbcdf8` | 2026-12-22T15:02:54Z | `0c6ec19728f843ed` |
+
+Note on §87 (E58): the code and the first results of E58 predate the written plan (code 10 Dec 11:33, plan 13:24, first result 16:37 UTC); see issue Dukotah/cicada3301#62.
+
+## Plan §118 — night of 22/23 Dec 2026 (pushed here before the runs)
+1. **V-DELETE with a multilingual quadgram on full pages** (`E51_LM=multi`, `e56 --full`): payloads + 478 globally flat streams × ± × 55 pages; LM trained on all Latin-script UDHR languages. Reason: the leave-one-language-out power test (E72, §116) shows that this instrument covers 26/29 languages at 262 runes, Latin included (15/29 at 120 runes), so coverage holds for full-length pages (LP2 median 263 runes). Negative if max z ≈ Gumbel mode of noise and the top three candidates give p × N ≈ 1 with 200 same-length nulls; controls: the E56 power curve within the run.
+2. **V-BACK × `560.13`** (new command `e74 --full`, English quadgram; V-BACK covers 27–29/29 languages, §113): mod/rej/b5 × ± × 55 full pages, any offset in 1.19·10⁸ = 330 tests. Controls: LP1 text enciphered with 560.13 under V-BACK from offset 12821, from a random offset and at the very end of the key; instrument criterion: control p < 10⁻³. Max-stability of the V-BACK null is checked first (5 pages, 48 nulls at 2·10⁵ and 48 at 2·10⁶; p of the nulls under the prediction ≈ uniform), otherwise the scan is not interpreted. Null: 48 × 2·10⁶ per page + max-stability to L; top three: p × 330.
