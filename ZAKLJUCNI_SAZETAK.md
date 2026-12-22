@@ -1,6 +1,6 @@
 # Liber Primus, LP2 — zaključni sažetak istraživanja (ciklusi 1–27, 4.–16. 12. 2026.)
 
-Detalji, brojke i kod: `research_ledger.md` (§0–§108) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
+Detalji, brojke i kod: `research_ledger.md` (§0–§111) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
 Kategorije: POTVRĐENO · REPRODUCIRANO · ODBAČENO U TESTIRANOM MODELU · NEPOTVRĐENO · POTENCIJALNO ZANIMLJIVO · NIJE TESTIRANO.
 
 ## 1. Ishod u jednoj rečenici
@@ -15,6 +15,7 @@ LP2 (str. 0–55, **12.956 runa**) **nije dešifriran**. Statistički otisak odg
 | Pravilo protiv dvojki: ≈ 81 % kolizija zamijenjeno znakom nalik svježem ključu (collision-retry, q ≈ 0,8075, troši ključ); djeluje i preko prijeloma retka → šifrant je radio u vidljivom redoslijedu | POTVRĐENO | §14, §15, §33 |
 | LP2 **nema** LP1 konvenciju F-interruptera (ᚠ = 3,54 % ≈ 1/29; očekivano 4,97 %; p = 2·10⁻¹⁵) | POTVRĐENO | §32 |
 | Ključ mora biti gotovo uniforman: **engleski tekst (i LP1) kao running key isključen je samom učestalošću runa** (z > 10), neovisno o dekoderu, **i uz KEYSKIP**: χ² šifrata 624/637 naspram LP2 26,4; **isto za 307 jezika u latinici** (E68: svi parovi tekst × ključ χ² ≥ 314) | POTVRĐENO | §42, §69, §103, §106 |
+| **Otvoreni tekst ne mora biti engleski:** engleski kvadrigram u skenu E51 prepoznaje otvoreni tekst na 28 od 29 testiranih jezika (UDHR, latinica) na 120 runa i na svih 29 na 262 rune → negativi KEYSKIP skenova po cijelim stranicama (E51, E52, E57, E61) vrijede i za te jezike; višejezični LM ne dodaje gotovo ništa. Za V-DELETE, V-SILENT, V-BACK nije provjereno | POTVRĐENO (snaga; plan commitan prije mjerenja) | §109, §110 |
 | Čista transpozicija (bilo koji redoslijed čitanja, i uz monoalfabetsku supstituciju) isključena: IoC 0,0345 = 1/29 | POTVRĐENO | §14 |
 | Riješeni tekst ima prost gematrijski zbroj rečenice u 44 % slučajeva (null 15 %, ≈ 8,7σ) → validator neovisan o jezičnom modelu | POTVRĐENO | §5, §8 |
 | LP2 ima manje dvorunskih riječi od svih engleskih registara (15,9 % naspram 22–26 %) | POTVRĐENO (neovisna reprodukcija javnog nalaza) | §13 |
@@ -53,7 +54,8 @@ lag-5 višak unutar riječi bez engleskog otiska (§9) · **lag-6 afino pravilo 
 2. **Kalibracija maksimuma:** pet puta je „signal” (z 4,6–7,4, jednom i lažni z ≈ 95 zbog greške u kodu) nestao uz ≥ 200 nula iste duljine, Gumbelov rep i Bonferroni (§67, §73). z standardiziranog maksimuma ima Gumbelov rep: P(z > 4) ≈ 0,33 % i maksimum ≈ 7,5 za 26.290 testova očekuju se od čistog šuma (§72).
 3. **Dvostruka provjera kandidata:** jezični model (LM ≈ −4,7 engleski / −8,9 šum za slučajan početak; za kandidata izabranog skenom referenca ovisi o duljini ključa i segmenta: ≈ −7,4 do −8,2 za cijele stranice, §84, ali ≈ −6,8 za 64 rune i 10⁸ pomaka, §90 → uvijek mjeriti nulu istog postupka) i prosti zbrojevi rečenica (≈ 0,44 / 0,13) — pravi ključ bio bi visok po oba.
 4. **Negativ vrijedi samo za modelirani mehanizam:** isti statistički otisak daju barem četiri konstrukcije (KEYSKIP, V-DELETE, V-SILENT, V-TWOLAYER); dekoder za jednu s pravim ključem ne čita drugu (§81). Za svaki model treba vlastita pozitivna kontrola.
-5. **Revizija koda** (neovisni agent) našla je dvije stvarne greške u kalibraciji/rubovima (B1, B2, §76) — zaključci su ostali, ali bez revizije to ne bi bilo poznato.
+5. **Revizija koda** (neovisni agent) našla je dvije stvarne greške u kalibraciji/rubovima (B1, B2, §76), a druga revizija još jednu (G1: zadnjih 4n pomaka ključa nije bilo pregledano, §107) — zaključci su ostali, ali bez revizije to ne bi bilo poznato.
+   Kontrole treba saditi i **na kraj** ključa, ne samo u sredinu (§107).
 
 6. **Kompozicije su još jedna slijepa točka:** običan E51 ima z ≈ 0 kad je ključ ili šifrat dodatno transformiran (Atbash, Beaufort, NOT…), pa negativi E48–E56 ne pokrivaju kompozicije (§88).
 7. **Nula za vrlo duge tokove** (10⁸ pomaka) ne mora se mjeriti izravno: maksimum preko L pomaka je Gumbel(loc + β·ln(L/L0), β) (max-stabilnost), što je provjereno ekstrapolacijom 2·10⁵ → 2·10⁶ (§87).

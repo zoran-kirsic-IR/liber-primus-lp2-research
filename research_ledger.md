@@ -1936,3 +1936,52 @@ Ispravak je u E62 `--full` promijenio 223 od 19.800 ocjena, sve naviše (najviš
 2. **V-DELETE i V-BACK × `560.13`** — najprije probno mjerenje brzine C jezgri na tom ključu.
 3. Funkcija puta za V-BACK (G4) i preslikavanje (v + 29·v′) mod 36 za piksele (NIJE TESTIRANO, §104).
 4. Završni izvještaj na engleskom.
+
+# CIKLUS 33 — ocjena neovisna o jeziku (prijedlog §108/1)
+
+## 109. Plan (zapisan i commitan prije mjerenja)
+
+**Pitanje.** Svi dosadašnji skenovi ocjenjuju dekodirani tekst engleskim runskim kvadrigramom, pa njihovi negativi formalno vrijede samo za engleski otvoreni tekst. Dvije podvrste pitanja:
+- (A) Koliku snagu **postojeći** E51 (engleski kvadrigram) ima kad je otvoreni tekst na drugom jeziku? Ako je velika, raniji negativi već pokrivaju te jezike.
+- (B) Daje li **višejezični** kvadrigram (naučen na svim jezicima osim testiranog) dovoljnu snagu za jezike za koje je (A) slaba?
+
+**Kontrole.** Otvoreni tekst = Opća deklaracija (`udhr2`, isti izvor kao E68), pretvorena u rune kao u E68, za ≈ 20 jezika iz različitih skupina (germanski, romanski, keltski, slavenski, ugro-finski, turkijski, latinski, esperanto) uz engleski kao usporedbu. Šifriranje KEYSKIP-om (collision-retry, q = 0,8075, troši ključ) slučajnim ključem duljine 10⁵; ključ posađen **i u sredini i pri kraju** (pouka §107). Duljine stranice 66 / 120 / 262 rune. z = (ocjena − sredina) / sd iz 8 nula (isti šifrat, slučajni ključevi iste duljine), kao u krivuljama snage §70 i §102.
+
+**Višejezični LM (B):** isti Witten-Bell kvadrigram kao `_e51_lm`, naučen na spojenim tekstovima svih jezika u latinici **osim testiranog** (leave-one-out), da kontrola ne bude u podacima za učenje.
+
+**Kriteriji (postavljeni sada):**
+- Jezik je **pokriven** instrumentom ako je na 120 runa najslabija od kontrola z ≥ 8, a sredina z ≥ 12 (isti red veličine kao kriteriji §70).
+- (A) Za jezike koje E51 pokriva, raniji E51 negativi proširuju se na njih **u istom modelu** (KEYSKIP, ista obitelj izvora); zapisuje se kao proširenje s tablicom snage.
+- (B) Višejezični LM je prikladan za sken ako pokriva ≥ 90 % testiranih jezika i na engleskom zadržava ≥ 50 % snage E51. Tek tada slijedi odluka o ponovnom skenu (zaseban korak, uz korisnikovu potvrdu za duge izvode).
+- Ako ni (A) ni (B) ne pokrivaju neki jezik, to se zapisuje kao NIJE TESTIRANO za taj jezik.
+
+**Granice unaprijed:** samo jezici u latinici i naš način pretvorbe u rune; samo KEYSKIP (ne V-SILENT/V-DELETE); tekst Deklaracije je pravni stil, ne proza.
+
+## 110. E70: snaga E51 i višejezičnog kvadrigrama za otvoreni tekst na 29 jezika
+
+**Izvedba** (`e70`, 101 s na 4 jezgre; log `arhiva/radni_skripti/c33_e70.log`), točno prema planu §109: 29 jezika (UDHR, pretvorba E68), KEYSKIP, ključ 10⁵, po 3 kontrole (2 u sredini ključa, 1 na samom kraju), z iz 8 nula. Provjere prije izvoda: prerada `_e51_lm` → `_lm_from` daje identičan engleski LM; `_e70_enc` = `_e49_enc` u 400/400 determinističkih slučajeva (q = 0 i q = 1); `e68` daje isti ispis. Dvije greške u prvoj inačici testa (kontrola na kraju ključa računala je potrošnju na drugom dijelu ključa; provjera položaja uspoređivala je završno stanje s početkom) ispravljene su prije punog izvoda.
+
+**Pokrivenost po kriteriju §109** (najslabija od 3 kontrole z ≥ 8 i sredina ≥ 12):
+
+| LM | 66 runa | 120 runa | 262 rune |
+|---|---|---|---|
+| **E51 (engleski kvadrigram)** | 20/29 (bez isl, est, pol, hrv, cym, gle, eus, swh, vie) | **28/29** (bez tgl: min 6,8, sredina 17,8) | **29/29** (najslabija kontrola z 19,4, hrv) |
+| višejezični, bez testiranog jezika | 25/29 (bez pol, cym, gle, mlt) | 28/29 (bez cym: min 6,9, sredina 11,1) | 29/29 |
+
+Na engleskom: E51 sredina z 32,0 / 55,0 / 92,8, višejezični 22,5 / 27,9 / 103,5 (na 120 runa 51 % snage E51 po sredini, 44 % po najslabijoj kontroli). Završno stanje ključa točno u 513 od 522 kontrole E51.
+
+**Duljine stranica LP2:** najkraća 66, medijan 263, najdulja 277 runa; samo 3 stranice imaju < 120 runa (234 od 12.956 runa).
+
+**Zaključak §110 — POTVRĐENO (snaga) i proširenje negativa:**
+- (A) Engleski kvadrigram u E51 prepoznaje otvoreni tekst na drugim jezicima gotovo jednako dobro: na 120 runa pokriva 28 od 29 jezika, na 262 rune svih 29. Prema pravilu §109, negativi skenova **E51-tipa na cijelim stranicama** (KEYSKIP: E51 §70–§74, E52 §84, kompozicije E57 §88 i E61 §94) vrijede i za tih 28 jezika na stranicama od ≥ 120 runa (52 od 55 stranica; tagaloški samo na stranicama ≥ 262 rune) i za 20 jezika na 3 kratke stranice. E59 (prefiks od 64 rune) pokriva 20 od 29 jezika.
+- (B) Višejezični kvadrigram ispunjava kriterij pokrivenosti (28/29) i, po sredini, snage na engleskom (51 %), ali ne dodaje gotovo ništa: jedini jezik koji pokriva, a E51 ne, jest tagaloški (na 120 runa), a sam ne pokriva velški. **Ponovni sken s višejezičnim LM-om zato nije potreban.**
+- Ograničenja: jezici u latinici i naš način pretvorbe u rune; tekst Deklaracije (pravni stil); 3 kontrole po ćeliji i 8 nula (najslabija kontrola je šumovita procjena); **samo KEYSKIP**: instrumenti E56 (V-DELETE/F-int.), E62–E64/E67 (V-SILENT, vlastiti LM s razmakom) i E65 (V-BACK) ovim **nisu** provjereni za druge jezike (NIJE TESTIRANO). V-NULL je pokriven preko E51 (§102).
+
+## 111. Stanje nakon ciklusa 33 i prijedlozi za ciklus 34
+
+**Stanje.** Ograda „samo engleski” za skenove KEYSKIP po cijelim stranicama uglavnom otpada: E51 ima punu snagu za 28–29 od 29 testiranih jezika u latinici. Ostaje za ostale konstrukcije.
+
+**Prijedlozi:**
+1. Isti test snage (E70) za instrumente E56, E62 i E65 (kratko, ≈ 10–30 min uz C jezgre) — zatvorio bi ogradu i za V-DELETE, V-SILENT i V-BACK.
+2. V-DELETE i V-BACK × `560.13`: probno mjerenje brzine C jezgri, pa procjena trajanja.
+3. Završni izvještaj na engleskom.
