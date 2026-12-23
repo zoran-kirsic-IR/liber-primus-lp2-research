@@ -45,3 +45,12 @@ The V-TWOLAYER power test E78 passed the criterion of §123: at 262 runes with a
 C kernel for V-TWOLAYER: equal to the numpy decoder on 120/120 random inputs, ≈ 7× faster. Estimates: 87 flat sources ≈ 14 h, `560.13` ≈ 3 days, bytes of the 75 LP images ≈ 20 h; those only after the owner's decision.
 Tonight (`e81 --full`, full pages): (a) page ↔ bytes of its own LP image, 55 pages × mod/rej/b5 × ± = 330 tests; (b) 21 LP-image pixel streams × ± × 55 pages = 2,310 tests. Null: a V-TWOLAYER grid by page and key length (40 × 2·10³, 24 × 2·10⁴, 16 × 2·10⁵, 8 × 2·10⁶). Top three in (a) get 200 nulls of exact length; in (b) a key-specific null (the same key over 200 random ciphertexts with the anti-doublet rule, plus the other pages), because pixel streams are non-uniform. Control: LP1 text (262 runes) planted at the very end of a real pixel stream; criterion z ≥ 10. Negative if max z is near or below the Gumbel mode of noise and p × N ≳ 0.05.
 
+## Plan §128 — large V-TWOLAYER scans (approved by the owner; pushed here before the runs, 23 Dec 2026)
+After `e81`, in order (`e82 --full`, C kernel, full pages, ±, key restarting on every page, any offset):
+1. **87 globally flat sources**, mod and rej mappings (158 keys, ≈ 67 M symbols; b5 not included), ≈ 17,000 tests, ≈ 15 h. Null: the V-TWOLAYER grid (2·10³ … 2·10⁶).
+2. **75 LP images**, mod and rej (150 keys, ≈ 99 M symbols), 16,500 tests, ≈ 22 h. Same null.
+3. **`560.13`**, mod and rej, 220 tests, ≈ 2.5 days. First a max-stability check for V-TWOLAYER (5 pages, 24 nulls at 2·10⁵ and 24 at 2·10⁶; p of the nulls under the prediction ≈ uniform), then 24 nulls at 2·10⁶ per page + max-stability to L.
+- Controls: LP1 text (262 runes) planted at the very end of the largest key of each set (for `560.13` also from offset 12821); criterion z ≥ 10 (`560.13`: p < 10⁻³).
+- Candidates: top three per set get 48 nulls at min(L, 2·10⁵) on that page + max-stability to L, and p × N. No decoded text (no V-TWOLAYER path function).
+- Negative if max z is near or below the Gumbel mode of noise and p × N ≳ 0.05; any candidate below 0.05 gets an extra check before any conclusion.
+
