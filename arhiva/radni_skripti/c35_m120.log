@@ -1,0 +1,180 @@
+===== e62 --full (višejezični LM, 120 runa) Tue Dec 22 16:53:20 UTC 2026 =====
+
+===== e62 =====
+(0) izvori: 87 globalno ravnih (36.0 M), 3 payloada; preslikavanja ('m36', 'r36') × ±; G = 3, 120 runa po stranici [7 s]
+(1) kontrole (izvor „2016/2016/additional images/abcy97qTL.jpeg”, 280214 B; 8 nula sa slučajnim ključem iste duljine):
+   m36 +1: z   23.7 | kraj pogrešan, početak pogrešan, točnih ispisanih runa 83%, log p po simbolu -2.67 [12 s]
+   m36 -1: z   25.3 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 93%, log p po simbolu -2.67 [18 s]
+   r36 +1: z   22.9 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 91%, log p po simbolu -2.48 [24 s]
+   r36 -1: z   34.9 | kraj TOČAN, početak pogrešan, točnih ispisanih runa 86%, log p po simbolu -2.59 [29 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.23, sd 0.45; β 3.5–5.4; p nule pod predviđanjem: sredina 0.56, < 0,05: 0.027 [96 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [747 s]
+   … 20/360 [2147 s]
+   … 40/360 [3746 s]
+   … 60/360 [4346 s]
+   … 80/360 [4727 s]
+   … 100/360 [4972 s]
+   … 120/360 [5147 s]
+   … 140/360 [5273 s]
+   … 160/360 [5352 s]
+   … 180/360 [5400 s]
+   … 200/360 [5443 s]
+   … 220/360 [5481 s]
+   … 240/360 [5512 s]
+   … 260/360 [5536 s]
+   … 280/360 [5554 s]
+   … 300/360 [5572 s]
+   … 320/360 [5584 s]
+   … 340/360 [5592 s]
+   … 360/360 [5594 s]
+(4–5) 19800 testova (payloadi + 87 izvora × 2 preslikavanja × ± × 55 str.): z sredina +0.21, sd 1.08, max 6.80; z > 4: 0.328%; Gumbelov mod maksimuma šuma ≈ 7.26 [5594 s]
+   z +6.80 str. 34 2014/additional images/godel escher bach/Img_diff2.jpg r36 -1 (L = 971362)
+   z +6.79 str. 34 2014/additional images/godel escher bach/Img_diff2.jpg m36 -1 (L = 982612)
+   z +6.14 str. 11 [Dukotah] MP3 Interconnectedness m36 -1 (L = 6651873)
+   z +6.13 str. 44 2012/additional media/images/The posters/Cicada_2012_pos m36 -1 (L = 35778)
+   z +5.51 str. 44 2012/additional media/images/The posters/Cicada_2012_pos r36 -1 (L = 35250)
+   str. 34 2014/additional images/godel escher bach/Img_dif r36 -1 (L = 971362): z +6.80; 200 nula (L0 = 200000) → max-stabilnost: p 0.000696 × 19800 = 1; log p po simbolu -2.60: GU·SA·ISHANGD·Y·W·M·CUPITHANGE·COTACU·FANAA·SOWIBIL·A·UAISH·CRAJ·COMEC
+      tekst: nula istog postupka (30 ključeva L = 971362): log p -2.72 ± 0.11, max -2.47; regresija na ocjenu skena (r = -0.05) predviđa -2.76 ± 0.11 → rezidual z +1.41
+      cijela stranica (261 runa): max-stabilnost p 0.203 (z +0.71); početak puta 676804 naspram 473033 na 64 rune (različit); log p -2.78: ·B·JID·ESI·ATAYT·XIN·EOYE·CUEJTUSNEJ·HE·BANGH·GUALIM·DJUDG·TOHOWUNIMU·
+   str. 34 2014/additional images/godel escher bach/Img_dif m36 -1 (L = 982612): z +6.79; 200 nula (L0 = 200000) → max-stabilnost: p 0.000704 × 19800 = 1; log p po simbolu -2.60: GU·SA·ISHANGD·Y·W·M·CUPITHANGE·COTACU·FANAA·SOWIBIL·A·UAISH·CRAJ·COMEC
+      tekst: nula istog postupka (30 ključeva L = 982612): log p -2.72 ± 0.11, max -2.47; regresija na ocjenu skena (r = -0.05) predviđa -2.76 ± 0.11 → rezidual z +1.41
+      cijela stranica (261 runa): max-stabilnost p 0.504 (z -0.17); početak puta 684843 naspram 478427 na 64 rune (različit); log p -2.75: ·B·JID·ESI·ATAYT·XIN·EOYE·CUEJTUSNEJ·HE·BANGH·GUALIM·DJUDG·TOHOWUNIMU·
+   str. 11 [Dukotah] MP3 Interconnectedness m36 -1 (L = 6651873): z +6.14; 200 nula (L0 = 200000) → max-stabilnost: p 0.00656 × 19800 = 1; log p po simbolu -2.70: UER·IN·TB·DAWPAPENNGAI·ABULE·HUSATMUMUHSAMABOROPO·OBW·CSPETAIB·WATUSSO
+      tekst: nula istog postupka (30 ključeva L = 2000000): log p -2.67 ± 0.11, max -2.39; regresija na ocjenu skena (r = 0.19) predviđa -2.57 ± 0.11 → rezidual z -1.25
+      cijela stranica (273 runa): max-stabilnost p 0.32 (z +0.29); početak puta 3903622 naspram 1336685 na 64 rune (različit); log p -3.00: BIMPE·NA·LNGITIACILDENLOWU·NULTATB·IXII·NOAHPIA·GOHULONJWI·JABEA·JEA·B
+EXIT 0 (e62___full)
+===== e64 (višejezični LM, 120 runa) Tue Dec 22 18:30:29 UTC 2026 =====
+
+===== e64 =====
+(0) izvori: 75 LP slika (52.0 M), 0 payloada; preslikavanja ('m36', 'r36') × ±; G = 3, 120 runa po stranici [6 s]
+(1) kontrole (izvor „LP slika 74.jpg”, 315037 B; 8 nula sa slučajnim ključem iste duljine):
+   m36 +1: z   22.6 | kraj pogrešan, početak TOČAN, točnih ispisanih runa 78%, log p po simbolu -2.69 [14 s]
+   m36 -1: z   15.3 | kraj pogrešan, početak pogrešan, točnih ispisanih runa 96%, log p po simbolu -2.67 [23 s]
+   r36 +1: z   29.5 | kraj pogrešan, početak TOČAN, točnih ispisanih runa 89%, log p po simbolu -2.47 [28 s]
+   r36 -1: z   10.4 | kraj TOČAN, početak pogrešan, točnih ispisanih runa 81%, log p po simbolu -2.89 [34 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.23, sd 0.45; β 3.5–5.4; p nule pod predviđanjem: sredina 0.56, < 0,05: 0.027 [34 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [34 s]
+   … 20/300 [1188 s]
+   … 40/300 [1616 s]
+   … 60/300 [2048 s]
+   … 80/300 [2468 s]
+   … 100/300 [2843 s]
+   … 120/300 [3216 s]
+   … 140/300 [3572 s]
+   … 160/300 [3968 s]
+   … 180/300 [4287 s]
+   … 200/300 [4583 s]
+   … 220/300 [4877 s]
+   … 240/300 [5197 s]
+   … 260/300 [5516 s]
+   … 280/300 [5802 s]
+   … 300/300 [5945 s]
+(4–5) 16500 testova (75 LP slika × 2 preslikavanja × ± × 55 str.): z sredina +0.11, sd 1.11, max 6.24; z > 4: 0.406%; Gumbelov mod maksimuma šuma ≈ 7.12 [5945 s]
+   z +6.24 str.  5 LP slika 70.jpg m36 -1 (L = 750740)
+   z +6.07 str. 20 LP slika 71.jpg r36 -1 (L = 760702)
+   z +5.86 str. 46 LP slika 05.jpg m36 +1 (L = 599914)
+   z +5.76 str.  5 LP slika 05.jpg r36 +1 (L = 591273)
+   z +5.69 str.  5 LP slika 08.jpg m36 -1 (L = 638180)
+   str.  5 LP slika 70.jpg m36 -1 (L = 750740): z +6.24; 200 nula (L0 = 200000) → max-stabilnost: p 0.000369 × 16500 = 1; log p po simbolu -2.68: JALNECLIDIRISAADE·ANAE·ULLCITAWO·CULICERETO·HITILHALI·SUIPA·LETRICH·GU
+      tekst: nula istog postupka (30 ključeva L = 750740): log p -2.70 ± 0.10, max -2.48; regresija na ocjenu skena (r = 0.26) predviđa -2.57 ± 0.10 → rezidual z -1.03
+      cijela stranica (263 runa): max-stabilnost p 0.615 (z -0.41); početak puta 462071 naspram 268547 na 64 rune (različit); log p -2.92: DU·MUND·AUE·LSANONABANDIUUJ·P·YEEBNINIBUIXAECEB·LAPIIACAONTOTO·CEC·THE
+   str. 20 LP slika 71.jpg r36 -1 (L = 760702): z +6.07; 200 nula (L0 = 200000) → max-stabilnost: p 0.000775 × 16500 = 1; log p po simbolu -2.60: TIC·B·GINNIN·LAND·MENMI·LACINO·TELILELLSCENU·WIHA·RAJUN·X·TSHMAI·A·NI·
+      tekst: nula istog postupka (30 ključeva L = 760702): log p -2.74 ± 0.11, max -2.53; regresija na ocjenu skena (r = 0.46) predviđa -2.39 ± 0.10 → rezidual z -2.12
+      cijela stranica (269 runa): max-stabilnost p 0.0142 (z +2.86); početak puta 125105 naspram 125105 na 64 rune (ISTI); log p -2.68: TIC·B·GINNIN·LAND·MENMI·LACINO·TELILELLSCENU·WIHA·RAJUN·X·TSHMAI·A·NI·
+   str. 46 LP slika 05.jpg m36 +1 (L = 599914): z +5.86; 200 nula (L0 = 200000) → max-stabilnost: p 0.000333 × 16500 = 1; log p po simbolu -2.56: ·UTANGECAC·AYOJELO·TA·TXGABOTE·TSANANAM·SLIJJO·HOLL·LANARON·E·CUALE·TE
+      tekst: nula istog postupka (30 ključeva L = 599914): log p -2.72 ± 0.13, max -2.49; regresija na ocjenu skena (r = 0.17) predviđa -2.56 ± 0.13 → rezidual z +0.02
+      cijela stranica (270 runa): max-stabilnost p 0.213 (z +0.66); početak puta 451603 naspram 80904 na 64 rune (različit); log p -2.77: OEPERTAPAWB·CUANH·THE·OCU·MABITEODUITA·S·UNIAGCEAMI·SLA·NPIS·M·NAHANOS
+EXIT 0 (e64)
+===== e63 (višejezični LM, 120 runa) Tue Dec 22 20:12:56 UTC 2026 =====
+
+===== e63 =====
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [3 s]
+(A) stranica ↔ vlastita LP slika (V-SILENT, 220 testova): z sredina -0.01, sd 1.03, max 3.17; Gumbelov mod šuma ≈ 3.76 [91 s]
+   z +3.17 str. 18 LP slika 35.jpg m36 -1 (L = 538877)
+   z +2.98 str. 18 LP slika 35.jpg r36 -1 (L = 530685)
+   z +2.81 str. 34 LP slika 51.jpg r36 +1 (L = 544048)
+   najbolji: 200 nula iste duljine → Gumbel p 0.0135 × 220; log p po simbolu -2.53: INCUEALISEMPAR·AL·DI·GENTACPISUDLOCHINANGES·JIJ·MB·YACU·CUNA·LIBRUSARU
+EXIT 0 (e63)
+===== e67 (višejezični LM, 120 runa) Tue Dec 22 20:15:37 UTC 2026 =====
+
+===== e67 =====
+(0) izvori: 21 pikselnih tokova (4.2 M), 0 payloada; preslikavanja ('p36', 'pr36') × ±; G = 3, 120 runa po stranici [11 s]
+(1) kontrole (izvor „slika 06 R LSB b5”, 294573 simb.; 8 nula sa slučajnim ključem iste duljine):
+   p36 +1: z   16.1 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 85%, log p po simbolu -2.59 [21 s]
+   p36 -1: z   65.9 | kraj TOČAN, početak pogrešan, točnih ispisanih runa 94%, log p po simbolu -2.48 [27 s]
+   pr36 +1: z   46.3 | kraj TOČAN, početak TOČAN, točnih ispisanih runa 94%, log p po simbolu -2.40 [33 s]
+   pr36 -1: z   11.2 | kraj pogrešan, početak pogrešan, točnih ispisanih runa 85%, log p po simbolu -2.85 [40 s]
+(2) max-stabilnost (V-SILENT, 2·10⁴ → 2·10⁵, str. 0–9): (predviđeni − izmjereni loc)/β sredina +0.23, sd 0.45; β 3.5–5.4; p nule pod predviđanjem: sredina 0.56, < 0,05: 0.027 [40 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [40 s]
+   … 20/84 [178 s]
+   … 40/84 [331 s]
+   … 60/84 [419 s]
+   … 80/84 [504 s]
+(4–5) 4620 testova (21 pikselnih tokova × 2 preslikavanja × ± × 55 str.): z sredina +1.53, sd 1.42, max 8.57; z > 4: 5.368%; Gumbelov mod maksimuma šuma ≈ 6.13 [518 s]
+   z +8.57 str.  2 slika 14 siva LSB b5 p36 +1 (L = 181851)
+   z +8.57 str.  2 slika 14 R LSB b5 p36 +1 (L = 183696)
+   z +7.05 str.  6 slika 07 R LSB b5 p36 -1 (L = 292534)
+   z +7.05 str.  6 slika 07 siva LSB b5 p36 -1 (L = 292561)
+   z +7.05 str.  6 slika 06 siva LSB b5 p36 -1 (L = 293409)
+   str.  2 slika 14 siva LSB b5 p36 +1 (L = 181851): z +8.57; 200 nula (L0 = 181851) → max-stabilnost: p 9.58e-06 × 4620 = 0.0442; log p po simbolu -2.70: MANG·HEN·B·NIDOALOCUCAN·UXUGURIYAUE·TELI·XPOIREA·U·TATELAPHI·WUJUI·TUU
+      tekst: nula istog postupka (30 ključeva L = 181851): log p -2.70 ± 0.11, max -2.51; regresija na ocjenu skena (r = 0.28) predviđa -2.47 ± 0.11 → rezidual z -2.11
+      cijela stranica (201 runa): max-stabilnost p 0.000146 (z +6.44); početak puta 63558 naspram 63558 na 64 rune (ISTI); log p -2.70: MANG·HEN·B·NIDOALOCUCAN·UXUGURIYAUE·TELI·XPOIREA·U·TATELAPHI·WUJUI·TUU
+   str.  2 slika 14 R LSB b5 p36 +1 (L = 183696): z +8.57; 200 nula (L0 = 183696) → max-stabilnost: p 1.05e-05 × 4620 = 0.0487; log p po simbolu -2.70: MANG·HEN·B·NIDOALOCUCAN·UXUGURIYAUE·TELI·XPOIREA·U·TATELAPHI·WUJUI·TUU
+      tekst: nula istog postupka (30 ključeva L = 183696): log p -2.70 ± 0.11, max -2.51; regresija na ocjenu skena (r = 0.28) predviđa -2.47 ± 0.11 → rezidual z -2.11
+      cijela stranica (201 runa): max-stabilnost p 0.000146 (z +6.44); početak puta 65308 naspram 65308 na 64 rune (ISTI); log p -2.70: MANG·HEN·B·NIDOALOCUCAN·UXUGURIYAUE·TELI·XPOIREA·U·TATELAPHI·WUJUI·TUU
+   str.  6 slika 07 R LSB b5 p36 -1 (L = 292534): z +7.05; 200 nula (L0 = 200000) → max-stabilnost: p 1.29e-05 × 4620 = 0.0594; log p po simbolu -2.75: II·TEMES·NEE·N·NGELSEM·NEG·WAIA·DSI·BERIAL·BAE·DIA·UPRA·BYM·HAGIXTI·DU
+      tekst: nula istog postupka (30 ključeva L = 292534): log p -2.73 ± 0.13, max -2.45; regresija na ocjenu skena (r = 0.40) predviđa -2.16 ± 0.12 → rezidual z -4.76
+      cijela stranica (196 runa): max-stabilnost p 0.00334 (z +3.99); početak puta 208981 naspram 208981 na 64 rune (ISTI); log p -2.81: II·TEMES·NEE·N·NGELSEM·NEG·WAIA·DSI·BERIAL·BAE·DIA·UPRA·BYM·HAGIXTI·DU
+EXIT 0 (e67)
+GOTOVO-M120 Tue Dec 22 20:35:04 UTC 2026
+===== e63 --full (višejezični LM, 120 runa; dio B = 560.13) Tue Dec 22 20:35:59 UTC 2026 =====
+
+===== e63 =====
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [3 s]
+(A) stranica ↔ vlastita LP slika (V-SILENT, 220 testova): z sredina -0.01, sd 1.03, max 3.17; Gumbelov mod šuma ≈ 3.76 [4 s]
+   z +3.17 str. 18 LP slika 35.jpg m36 -1 (L = 538877)
+   z +2.98 str. 18 LP slika 35.jpg r36 -1 (L = 530685)
+   z +2.81 str. 34 LP slika 51.jpg r36 +1 (L = 544048)
+   najbolji: 200 nula iste duljine → Gumbel p 0.0135 × 220; log p po simbolu -2.53: INCUEALISEMPAR·AL·DI·GENTACPISUDLOCHINANGES·JIJ·MB·YACU·CUNA·LIBRUSARU
+(B) 560.13: ključ m36 L = 118818811, r36 L = 116961487 [90 s]
+   kontrola r36 -1 (pomak 12821): p 4.4e-12 (z 19.9), kraj TOČAN, točnih runa 82%, log p -2.43 [351 s]
+   kontrola m36 +1 (pomak 12821): p 1e-07 (z 12.1), kraj TOČAN, točnih runa 77%, log p -2.45 [363 s]
+   nula 48 × 2·10⁵ po stranici: β 3.0–5.4 [756 s]
+   … 22/220 [2475 s]
+   … 44/220 [3782 s]
+   … 66/220 [5435 s]
+   … 88/220 [6886 s]
+   … 110/220 [8516 s]
+===== e63 --full (višejezični LM, 120 runa; dio B = 560.13) Tue Dec 22 23:19:30 UTC 2026 =====
+GOTOVO-M120 Tue Dec 22 23:19:30 UTC 2026
+
+===== e63 =====
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [8 s]
+(A) stranica ↔ vlastita LP slika (V-SILENT, 220 testova): z sredina -0.01, sd 1.03, max 3.17; Gumbelov mod šuma ≈ 3.76 [10 s]
+   z +3.17 str. 18 LP slika 35.jpg m36 -1 (L = 538877)
+   z +2.98 str. 18 LP slika 35.jpg r36 -1 (L = 530685)
+   z +2.81 str. 34 LP slika 51.jpg r36 +1 (L = 544048)
+   najbolji: 200 nula iste duljine → Gumbel p 0.0135 × 220; log p po simbolu -2.53: INCUEALISEMPAR·AL·DI·GENTACPISUDLOCHINANGES·JIJ·MB·YACU·CUNA·LIBRUSARU
+(B) 560.13: ključ m36 L = 118818811, r36 L = 116961487 [62 s]
+   kontrola m36 +1 (pomak 12821): p 1e-07 (z 12.1), kraj TOČAN, točnih runa 77%, log p -2.45 [62 s]
+   kontrola r36 -1 (pomak 12821): p 4.4e-12 (z 19.9), kraj TOČAN, točnih runa 82%, log p -2.43 [62 s]
+   nula 48 × 2·10⁵ po stranici: β 3.0–5.4 [62 s]
+   … 22/220 [62 s]
+   … 44/220 [62 s]
+   … 66/220 [62 s]
+   … 88/220 [62 s]
+   … 110/220 [62 s]
+   … 132/220 [266 s]
+GOTOVO-M120 Tue Dec 22 23:31:59 UTC 2026
+   … 154/220 [1327 s]
+   … 176/220 [2607 s]
+   … 198/220 [3787 s]
+   … 220/220 [5219 s]
+(B) 560.13 × V-SILENT: 220 testova; z sredina -0.49, sd 0.93, max 2.84; p < 0,05: 0.027; najmanji p 0.0146 × 220 = 1 [5219 s]
+   str. 20 m36 -1: p 0.0146 × 220 = 1 (z +2.84); početak 25827466; log p -2.55 (nula teksta predviđa -2.67 ± 0.13 → rezidual z +0.96): S·XECTUBUUOD·JO·SELUNGTHIL·NUM·NGEM·SUT·CETINUICHALENEN·O·CA·PESELISY·
+      cijela stranica (269 runa): max-stabilnost p 0.285 (z +0.40); početak puta 29320946 naspram 25827466 na 64 rune (različit); log p -2.73: GO·TEGWBI·MEUCUCWENER·ARGAD·A·DRETONU·RO·O·M·NCIETAHE·COCA·I·DAUNIUO·S
+   str. 13 r36 -1: p 0.021 × 220 = 1 (z +2.55); početak 54406881; log p -2.78 (nula teksta predviđa -2.65 ± 0.12 → rezidual z -1.06): RHOLOAHCIS·F·ODERJYECA·YEANARLJ·SCANAUSBYRGA·CUCLHELDEBA·PE·SWEDDNE·AB
+   str. 13 m36 -1: p 0.0214 × 220 = 1 (z +2.54); početak 55270463; log p -2.78 (nula teksta predviđa -2.65 ± 0.12 → rezidual z -1.06): RHOLOAHCIS·F·ODERJYECA·YEANARLJ·SCANAUSBYRGA·CUCLHELDEBA·PE·SWEDDNE·AB
+EXIT 0 (e63___full)
+GOTOVO-560 Wed Dec 23 01:02:16 UTC 2026
+GOTOVO-M120 Wed Dec 23 02:43:33 UTC 2026

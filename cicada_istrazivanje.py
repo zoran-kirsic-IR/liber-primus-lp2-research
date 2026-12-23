@@ -79,6 +79,9 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e69   : provjera C jezgri (E62, E51/E56, E65) naspram numpy inačica: jednakost ocjena i ubrzanje (< 1 min; BEZ_C=1 isključuje C)
   e70   : snaga E51 i višejezičnog kvadrigrama za otvoreni tekst na 29 jezika (UDHR, KEYSKIP; ≈ 5–10 min)
   e71   : kao e70 za E56 (V-DELETE), E65 (V-BACK) i E62 (V-SILENT) (≈ 5–15 min)
+  e72   : višejezični kvadrigram (leave-one-out) za E56 i E62 na 29 jezika (≈ 15–30 min)
+  e73   : kalibrirana nula za V-SILENT kandidata s neravnomjernim (pikselnim) ključem: isti ključ na 200 slučajnih šifrata (≈ 10 min)
+  e74   : V-BACK × 560.13 po stranicama (kontrole, max-stabilnost; --full: 330 testova, ≈ 5 h u C-u). E51_LM=multi: višejezični LM za E51-obitelj (npr. e56)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -2144,7 +2147,7 @@ int e51_core(const int32_t *Cs,int n,const uint8_t *k,int L,int sg,const float *
     float *f=D; D=B; B=f; int32_t *h=H; H=G; G=h; }
   int j=lo; for(int s=lo+1;s<hi;s++) if(D[s]>D[j]) j=s;
   *out=D[j]; free(D);free(B);free(H);free(G);free(P);free(Po);free(M);free(NX); return j; }
-int e65_core(const int32_t *Cs,int n,const uint8_t *k,int S,int lo,int W,int sg,const float *LM,int nc,int back,int BB,double logq,double l28,const float *lq,float *out){
+int e65_core(const int32_t *Cs,int n,const uint8_t *k,int S,int lo,int W,int sg,const float *LM,int nc,int back,int BB,double logq,double l28,const float *lq,int nk,int v0,float *out){
   int base=nc/30; float *D=calloc(S,4),*B=malloc(4L*S); int32_t *H=malloc(4L*S),*G=malloc(4L*S); uint8_t T[29],T1[29],T2[29];
   int32_t *NX=malloc(4L*nc); for(int h=0;h<nc;h++) NX[h]=(h%base)*30;
   for(int s=0;s<S;s++){ D[s]=s>=lo&&s<lo+W?0.f:-1e9f; H[s]=nc-1; }
@@ -2153,9 +2156,10 @@ int e65_core(const int32_t *Cs,int n,const uint8_t *k,int S,int lo,int W,int sg,
     const uint8_t *q=k+i; for(int x=0;x<29;x++){ T[x]=m29(Cs[i]+sg*x); T1[x]=i?m29(Cs[i-1]+sg*x):0; T2[x]=i+1<n?m29(Cs[i+1]+sg*x):0; }
     #pragma GCC ivdep
     for(int s=0;s<S;s++){ int p=T[q[s]]; B[s]=D[s]+LM[H[s]*29+p]; G[s]=NX[H[s]]+p; }
-    if(!back&&i>0&&i<n-1&&Cs[i]!=Cs[i-1]) for(int s=0;s<S;s++) if(T2[q[s+1]]==T1[q[s]]){ double c=(double)(D[s]+fq)-l28; if(c>(double)B[s]){ B[s]=(float)c; G[s]=H[s]; } }
+    if(!back&&i>0&&i<n-1&&Cs[i]!=Cs[i-1]) for(int s=0;s<S;s++) if(s+i+1<nk&&T2[q[s+1]]==T1[q[s]]){ double c=(double)(D[s]+fq)-l28; if(c>(double)B[s]){ B[s]=(float)c; G[s]=H[s]; } }
     if(back&&i>0) for(int s=0;s<S;s++){ int p=T[q[s]];
-        for(int b=1;b<=BB&&s+b<S;b++){ if(p!=T1[q[s+b]]) break; float c=D[s+b]+LM[H[s+b]*29+p]+lq[b]; if(c>B[s]){ B[s]=c; G[s]=NX[H[s+b]]+p; } } }
+        for(int b=1;b<=BB&&s+b<S;b++){ if(s+i+b>=nk||p!=T1[q[s+b]]) break; float c=D[s+b]+LM[H[s+b]*29+p]+lq[b]; if(c>B[s]){ B[s]=c; G[s]=NX[H[s+b]]+p; } } }
+    for(int s=0;s<S;s++) if(s+i<v0||s+i>=nk) B[s]=-1e9f;              /* ciklus 35 (G5): položaji izvan stvarnog ključa */
     float *f=D; D=B; B=f; int32_t *h=H; H=G; G=h; }
   int j=0; for(int s=1;s<S;s++) if(D[s]>D[j]) j=s;
   *out=D[j]; free(D);free(B);free(H);free(G);free(NX); return j; }
@@ -2176,15 +2180,15 @@ def _e51_corec(Cs, k, sg, LM, logq=float(np.log(0.8075)), lo=0, hi=None, fint=Fa
     j = lib.e51_core(pt(Cc), n, pt(ku), L, int(sg), pt(lm), nc, pt(lq), int(fint), int(dl), pt(ld), int(lo), int(L if hi is None else hi), ctypes.byref(o))
     return float(o.value), int(j)
 
-def _e65_corec(Cs, k, sg, LM, mode, W, B=2, logq=float(np.log(0.8075))):
+def _e65_corec(Cs, k, sg, LM, mode, W, B=2, logq=float(np.log(0.8075)), v0=0):
     """C inačica _e65_core (isti potpis i rezultat)."""
     import ctypes
     lib = _e51_clib(); nc = LM.shape[0]
-    if lib is None or nc < 30: return _e65_core(Cs, k, sg, LM, mode, W, B, logq)
+    if lib is None or nc < 30: return _e65_core(Cs, k, sg, LM, mode, W, B, logq, v0)
     pt = lambda x: x.ctypes.data_as(ctypes.c_void_p); lm = np.ascontiguousarray(LM, np.float32); n = len(Cs); nul = mode == "null"
     S = W if nul else W + B * n; ku = np.zeros(max(S + n + B + 2, len(k)), np.uint8); ku[:len(k)] = k; Cc = np.ascontiguousarray(Cs, np.int32)
     lq = np.array([b * logq for b in range(B + 1)], np.float32); o = ctypes.c_float()
-    j = lib.e65_core(pt(Cc), n, pt(ku), S, 0 if nul else B * n, W, int(sg), pt(lm), nc, int(not nul), B, ctypes.c_double(logq), ctypes.c_double(np.log(28.0)), pt(lq), ctypes.byref(o))
+    j = lib.e65_core(pt(Cc), n, pt(ku), S, 0 if nul else B * n, W, int(sg), pt(lm), nc, int(not nul), B, ctypes.c_double(logq), ctypes.c_double(np.log(28.0)), pt(lq), int(len(k)), int(v0), ctypes.byref(o))
     return float(o.value), int(j)
 
 def _e51_scan(Cs, k, sg, LM, logq=float(np.log(0.8075)), block=1 << 18, fint=False, dl=0, logd=float(np.log(0.187))):
@@ -2276,10 +2280,15 @@ def _e51_path(Cs, k, sg, LM, s_end, logq=float(np.log(0.8075)), fint=False, dl=0
     out.append(0 if F0[s] else int(dec(Cs[0], ks[s]))); return lo + s, np.array(out[::-1]), int(nr), int(ni)
 
 _E51 = {}
+def _e51_lmx():
+    """LM za skenove E51-obitelji: engleski kvadrigram (_e51_lm) ili, uz E51_LM=multi, višejezični iz svih jezika UDHR u latinici (ciklus 35, §118)."""
+    if os.environ.get("E51_LM") == "multi": return _lm_from(np.concatenate([_e68_runes(t) for t in _udhr_texts().values()]), 4)
+    return _e51_lm(4)
+
 def _e51_init(ext, img):
     """Inicijalizacija radnika (radi i uz spawn na Windowsu): EXT, LP2, kvadrigramski LM, izvori ključa (lijeno)."""
     global EXT; EXT = ext; segs = segments()[:55]
-    _E51.update(C=np.array([x for s in segs for x in runes(s)]), BND=np.cumsum([0] + [len(runes(s)) for s in segs]), LM=_e51_lm(4), img=img)
+    _E51.update(C=np.array([x for s in segs for x in runes(s)]), BND=np.cumsum([0] + [len(runes(s)) for s in segs]), LM=_e51_lmx(), img=img)
 
 def _e51_sources():
     if "S" not in _E51:
@@ -2516,7 +2525,7 @@ def _e5x_run(a, fint, dl, tag, seed):
     (2) payloadi × 55 stranica (200 nula po stranici i duljini), (3) sekcija 0 (str. 0–2) × svi globalno ravni tokovi iz E49;
     --full: (4) isti tokovi × svih 55 stranica. Kandidati: ≥ 200 nula istog modela, Gumbel, Bonferroni, dekodiranje."""
     import time
-    rng = np.random.default_rng(seed); C, N, BND, LP, glob_f, local_f = _e50_tools(); P0 = np.concatenate(_lp1_sections()); LM = _e51_lm(4); t0 = time.time()
+    rng = np.random.default_rng(seed); C, N, BND, LP, glob_f, local_f = _e50_tools(); P0 = np.concatenate(_lp1_sections()); LM = _e51_lmx(); t0 = time.time()
     kw = dict(fint=fint, dl=dl)
     print(f"(0) model {tag}: fint={fint}, dl={dl}; ᚠ u sekciji 0 (str. 0–2): {int(np.sum(C[BND[0]:BND[3]] == 0))}/{BND[3]} runa; F u riješenom LP1 tekstu: {np.mean(P0 == 0):.2%}")
     NS, PG, NH, NN, LK = (66, 120, 180, 262), (0, 1, 2), 3, 8, 100000
@@ -3034,6 +3043,10 @@ def _e62_lm(order=4, nwords=572154):
     """Kvadrigram nad 30 simbola (29 runa + razmak = 29), kontekst u bazi 31 (30 = nepoznato). Tablica (31^(order−1), 30) log p."""
     seq = []
     for w in corpus_words(nwords): seq += w + [29]
+    return _lm62_from(seq, order)
+
+def _lm62_from(seq, order=4):
+    """Isti izračun kao _e62_lm (30 simbola, razmak = 29, kontekst u bazi 31), iz proizvoljnog niza (ciklus 35: višejezični LM)."""
     eng = np.array(seq, dtype=np.int64); A = 30
     p = [None, np.bincount(eng, minlength=A).astype(float) + 1]; p[1] = (p[1] / p[1].sum())[None, :]
     for m in range(2, order + 1):
@@ -3185,7 +3198,13 @@ def _e62_core2(Cs, k, LM, G, W):
         D, H = best, Hb
     j = int(np.argmax(D)); return float(D[j]), j
 
-E62_N, E62_G = 64, 3
+E62_N, E62_G = int(os.environ.get("E62_N", 64)), 3           # ciklus 35: E62_N=120 za višejezični ponovni sken (§116)
+
+def _e62_lmx():
+    """LM za V-SILENT skenove: engleski (_e62_lm) ili, uz E62_LM=multi, višejezični kvadrigram s razmakom iz svih jezika UDHR u latinici (§116)."""
+    if "LM62" not in _E51:
+        _E51["LM62"] = _lm62_from(np.concatenate([_e68_runes(t, space=True) for t in _udhr_texts().values()]), 4) if os.environ.get("E62_LM") == "multi" else _e62_lm(4)
+    return _E51["LM62"]
 
 def _e62_core_bp(Cs, k, LM, G, W):
     """Kao _e62_core2, ali s povratnim pokazivačima (za mali prozor oko poznatog kraja): vraća (D, BPg, HID)."""
@@ -3247,8 +3266,7 @@ def _e62_job(job):
     """('nul', L, sjemenka, stranice) | ('src', izvor, preslikavanje, predznak, stranice) → max ocjena V-SILENT po stranici (prvih E62_N runa).
     Izvor koji počinje sa „slika ” je pikselni tok (E50(3)), preslikavanja p36/pr36."""
     C, BND = _E51["C"], _E51["BND"]
-    if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
-    LM = _E51["LM62"]
+    LM = _e62_lmx()
     if job[0] == "nul": k = np.random.default_rng(job[2]).integers(0, 36, job[1]); pages = job[3]
     elif job[1].startswith("slika "): k = _e62_pix(job[1], job[2], job[3]); pages = job[4]
     else: k = _e62_key(_e51_sources()[job[1]], job[2], job[3]); pages = job[4]
@@ -3273,7 +3291,7 @@ def cmd_e62(a):
     (3) nula po stranici i duljini; (4) payloadi; --full: (5) 87 globalno ravnih izvora; (6) tri najbolja: 200 nula (max-stabilnost), dekodiranje."""
     import time
     from scipy.stats import gumbel_r
-    rng = np.random.default_rng(62); t0 = time.time(); C, N, BND, LP, glob_f, local_f = _e50_tools(); LM = _e62_lm(4); n = E62_N
+    rng = np.random.default_rng(62); t0 = time.time(); C, N, BND, LP, glob_f, local_f = _e50_tools(); LM = _e62_lmx(); n = E62_N
     _E51.update(img=a.img); SS = _e51_sources(); MAPS = ("m36", "r36")
     J = [(nm, mp) for nm in SS if not nm.startswith(("LP slika", "payload")) for mp in ("mod", "rej", "b5")]
     J = [j for j in J if len(k := _e48_map(SS[j[0]], j[1])) >= 1500 and (lambda g: g[0] < 45 and g[1] < 60)(glob_f(k))]
@@ -3339,8 +3357,7 @@ def _e62_bnul(arg):
     """Radnik: (stranica, broj runa, L, sjemenka[, s putem]) → (max ocjena skena, log p po simbolu najboljeg puta) za slučajan ključ duljine L."""
     pg, nr, L, seed = arg[:4]; path = arg[4] if len(arg) > 4 else True
     C, BND = _E51["C"], _E51["BND"]
-    if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
-    LM = _E51["LM62"]; Cs = C[BND[pg]:BND[pg] + nr]; k = np.random.default_rng(seed).integers(0, 36, L); v, se = _e62_scan(Cs, k, LM, G=E62_G)
+    LM = _e62_lmx(); Cs = C[BND[pg]:BND[pg] + nr]; k = np.random.default_rng(seed).integers(0, 36, L); v, se = _e62_scan(Cs, k, LM, G=E62_G)
     return (v, _e62_path(Cs, k, LM, se)[2] if path else 0.0)
 
 # ---------------------------------------------------------------- E63 (ciklus 29): V-SILENT × 560.13 i stranica ↔ vlastita LP slika (§97/1–2)
@@ -3356,14 +3373,12 @@ def _e63_job(job):
     """('big', mp, sg, stranice) → max ocjena V-SILENT na prvih E62_N runa za ključ iz 560.13; ostalo kao _e62_job."""
     if job[0] != "big": return _e62_job(job)
     C, BND = _E51["C"], _E51["BND"]
-    if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
-    k = _e63_key(job[1], job[2]); return job, np.array([_e62_scan(C[BND[p]:BND[p] + E62_N], k, _E51["LM62"], G=E62_G)[0] for p in job[3]])
+    k = _e63_key(job[1], job[2]); return job, np.array([_e62_scan(C[BND[p]:BND[p] + E62_N], k, _e62_lmx(), G=E62_G)[0] for p in job[3]])
 
 def _e63_ctl(arg):
     """Kontrola u radniku: LP1 s razmacima šifriran V-SILENT-om ključem 560.13 (mp, sg) od pomaka o; sken cijelog ključa → (oznaka, ocjena, kraj, točan kraj, točnih runa)."""
     mp, sg, o, seed = arg
-    if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
-    LM = _E51["LM62"]; rng = np.random.default_rng(seed); k = _e63_key(mp, sg); n = E62_N
+    LM = _e62_lmx(); rng = np.random.default_rng(seed); k = _e63_key(mp, sg); n = E62_N
     P30 = _e62_text(rng, int(n / 0.7) + 40); Cc, idx, jj = _e62_enc(P30, np.asarray(k[o:o + 3000], np.int64)); Cc = Cc[:n]; s_true = int(jj[n - 1]) + o - (n - 1)
     v, se = _e62_scan(Cc, k, LM); st, txt, lm = _e62_path(Cc, k, LM, se); ok = float(np.mean(np.array(_e62_path.printed) == P30[idx[:n]]))
     nl = [_e62_scan(Cc, np.random.default_rng(seed * 100 + t).integers(0, 36, 200000), LM)[0] for t in range(24)]
@@ -3374,7 +3389,7 @@ def cmd_e63(a):
     svake stranice). Nula: (A) mreža E62; (B) 48 nula po stranici na 2·10⁵ + max-stabilnost do L (validirano §96 (2)); kontrole na 560.13 od pomaka 12821."""
     import time
     from scipy.stats import gumbel_r
-    t0 = time.time(); C, N, BND, LP, glob_f, local_f = _e50_tools(); LM = _e62_lm(4); n = E62_N; _E51.update(img=a.img); SS = _e51_sources()
+    t0 = time.time(); C, N, BND, LP, glob_f, local_f = _e50_tools(); LM = _e62_lmx(); n = E62_N; _E51.update(img=a.img); SS = _e51_sources()
     with _e51_pool(a.img) as pool:
         zf = _e62_grid(pool, t0, [(2000, 40), (20000, 24), (200000, 16), (2000000, 8)], "e62_nula")
         # (A) stranica n ↔ bajtovi vlastite LP slike (kao E51 (7)), V-SILENT, m36/r36 ±
@@ -3430,9 +3445,8 @@ def cmd_e63(a):
 def _e63_fjob(job):
     """('bigF', mp, sg, stranica, a, b): V-SILENT sken cijele stranice za početke ključa 560.13 u [a, b) → (max ocjena, kraj s u cijelom ključu)."""
     _, mp, sg, p, a, b = job; C, BND = _E51["C"], _E51["BND"]
-    if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
     k = _e63_key(mp, sg); CF = C[BND[p]:BND[p + 1]]; nF = len(CF); seg = k[a:min(len(k), b + nF * (E62_G + 1) + 2)]
-    v, se = _e62_scan(CF, seg, _E51["LM62"], G=E62_G); return job, np.array([v, a + se])
+    v, se = _e62_scan(CF, seg, _e62_lmx(), G=E62_G); return job, np.array([v, a + se])
 
 # ---------------------------------------------------------------- E64 (ciklus 30): V-SILENT × bajtovi svih 75 LP slika (§99/1)
 def cmd_e64(a):
@@ -3458,7 +3472,7 @@ def _e65_enc(P, K, sg, mode, q=0.8075, rng=None):
         out.append(c); j += 1
     return np.array(out, np.int64)
 
-def _e65_core(Cs, k, sg, LM, mode, W, B=2, logq=float(np.log(0.8075))):
+def _e65_core(Cs, k, sg, LM, mode, W, B=2, logq=float(np.log(0.8075)), v0=0):
     """Viterbi po svim početnim pomacima (W) za V-NULL / V-BACK, P_i = C_i + sg·K, runski kvadrigram (_e51_lm, kontekst baza 30).
     null: stanje s = j − i ne mijenja se (nula troši ispisanu runu i ključ); ispisana runa i je nula ako je C_{i+1} + sg·K[s+i+1] ≡ C_{i−1} + sg·K[s+i]
           i C_i ≠ C_{i−1} (otvoreni tekst ne napreduje, kazna log q).
@@ -3466,34 +3480,58 @@ def _e65_core(Cs, k, sg, LM, mode, W, B=2, logq=float(np.log(0.8075))):
           za v = 1..b (svaki odbijeni pokušaj bio je kolizija), kazna b·log q. Vraća (max ocjena, kraj stanja)."""
     n = len(Cs); nc = LM.shape[0]; base = max(nc // 30, 1); LMf = LM.ravel().astype(np.float32); NEG = np.float32(-1e9)
     k = np.asarray(k, np.int32); Cs = [int(x) for x in Cs]
-    S = W if mode == "null" else W + B * n; need = S + n + B + 2
+    S = W if mode == "null" else W + B * n; need = S + n + B + 2; nk = len(k)
     if len(k) < need: k = np.concatenate([k, np.zeros(need - len(k), np.int32)])
+    VAL = (np.arange(len(k)) >= v0) & (np.arange(len(k)) < nk)          # ciklus 35 (G5): položaji izvan stvarnog ključa su nevaljani
     dec = lambda c, a, b: ((c + sg * k[a:b]) % 29).astype(np.int32)
     D = np.full(S, NEG, np.float32); lo = 0 if mode == "null" else B * n; D[lo:lo + W] = 0; H = np.full(S, nc - 1, np.int32)
     for i in range(n):
         P = dec(Cs[i], i, i + S); best = D + LMf[H * 29 + P]; Hn = (H % base) * 30 + P
         if mode == "null" and 0 < i < n - 1 and Cs[i] != Cs[i - 1]:
-            m = dec(Cs[i + 1], i + 1, i + 1 + S) == dec(Cs[i - 1], i, i + S)
+            m = (dec(Cs[i + 1], i + 1, i + 1 + S) == dec(Cs[i - 1], i, i + S)) & VAL[i + 1:i + 1 + S]
             c = D + logq - np.log(28.0); w = m & (c > best); best = np.where(w, c, best); Hn = np.where(w, H, Hn)   # ciklus 32: emisija nula-rune
         if mode == "back" and i > 0:
             ok = np.ones(S, bool)
             for b in range(1, B + 1):
-                ok &= P == dec(Cs[i - 1], i + b, i + b + S)          # odbijeni pokušaj na ključu x+i+b bio je kolizija s C_{i−1}
+                ok &= (P == dec(Cs[i - 1], i + b, i + b + S)) & VAL[i + b:i + b + S]   # odbijeni pokušaj na ključu x+i+b bio je kolizija s C_{i−1}
                 src = np.minimum(np.arange(S) + b, S - 1); c = D[src] + LMf[H[src] * 29 + P] + b * logq
                 w = ok & (np.arange(S) + b < S) & (c > best); best = np.where(w, c, best); Hn = np.where(w, (H[src] % base) * 30 + P, Hn)
+        best = np.where(VAL[i:i + S], best, NEG)
         D, H = best.astype(np.float32), Hn
     j = int(np.argmax(D)); return float(D[j]), j
 
+def _e65_path(Cs, k, sg, LM, s_end, B=2, logq=float(np.log(0.8075))):
+    """Put V-BACK (G4, ciklus 35): Viterbi s povratnim pokazivačima u uskom prozoru oko poznatog kraja s_end (iz _e65_scan; ključ zadnje rune = s_end + n − 1).
+    Isti model i ocjena kao _e65_core (mode='back'). Vraća (početni pomak, otvoreni tekst, broj koraka natrag, ocjena puta)."""
+    n = len(Cs); nc = LM.shape[0]; base = max(nc // 30, 1); LMf = LM.ravel().astype(np.float32); NEG = np.float32(-1e9); Cs = [int(x) for x in Cs]
+    a0 = max(0, s_end - 2); S = (s_end - a0) + B * n + 2; kk = np.asarray(k[a0:a0 + S + n + B + 2], np.int64); nk = len(kk)
+    if nk < S + n + B + 2: kk = np.concatenate([kk, np.zeros(S + n + B + 2 - nk, np.int64)])
+    VAL = np.arange(len(kk)) < nk; dec = lambda c, a, b: ((c + sg * kk[a:b]) % 29).astype(np.int32)
+    D = np.zeros(S, np.float32); H = np.full(S, nc - 1, np.int32); BP = np.zeros((n, S), np.int8); PP = np.zeros((n, S), np.int8)
+    for i in range(n):
+        P = dec(Cs[i], i, i + S); best = D + LMf[H * 29 + P]; Hn = (H % base) * 30 + P; bp = np.zeros(S, np.int8)
+        if i > 0:
+            ok = np.ones(S, bool)
+            for b in range(1, B + 1):
+                ok &= (P == dec(Cs[i - 1], i + b, i + b + S)) & VAL[i + b:i + b + S]
+                src = np.minimum(np.arange(S) + b, S - 1); c = D[src] + LMf[H[src] * 29 + P] + b * logq
+                w = ok & (np.arange(S) + b < S) & (c > best); best = np.where(w, c, best); Hn = np.where(w, (H[src] % base) * 30 + P, Hn); bp = np.where(w, b, bp)
+        best = np.where(VAL[i:i + S], best, NEG); D, H = best.astype(np.float32), Hn; BP[i] = bp; PP[i] = P
+    x = s_end - a0; score = float(D[x]); txt = []; nb = 0
+    for i in range(n - 1, -1, -1):
+        txt.append(int(PP[i, x])); b = int(BP[i, x]); nb += b; x += b
+    return a0 + x, txt[::-1], nb, score
+
 def _e65_scan(Cs, k, sg, LM, mode, block=1 << 18, B=2):
     """Blokovi početnih pomaka; vraća (max ocjena, početni pomak približno = kraj stanja − lo)."""
-    n = len(Cs); L = max(len(k) - n - B - 2, 1); best = (-np.inf, 0)
+    n = len(Cs); L = max(len(k) - n + 1, 1) if mode == "null" else len(k); best = (-np.inf, 0)   # ciklus 35 (G5): svi pomaci (V-BACK troši < n ključa)
     for a in range(0, L, block):
         b = min(L, a + block); W = b - a
         if mode == "null": v, j = _e65_corec(Cs, k[a:b + n + 4], sg, LM, mode, W, B); st = a + j
         else:
             a0 = max(0, a - B * n); pad = B * n - (a - a0)
             seg = k[a0:b + n + B + 4]; seg = np.concatenate([np.zeros(pad, np.int64), np.asarray(seg, np.int64)]) if pad else seg
-            v, j = _e65_corec(Cs, seg, sg, LM, mode, W, B); st = a + j - B * n
+            v, j = _e65_corec(Cs, seg, sg, LM, mode, W, B, v0=pad); st = a + j - B * n
         if v > best[0]: best = (v, st)
     return best
 
@@ -3558,8 +3596,10 @@ def cmd_e65(a):
             for z_, pg, nm, mp, sg in R[:3]:
                 k = _e48_map(SS[nm], mp); Cs = C[BND[pg]:BND[pg + 1]]; v, st = _e65_scan(Cs, k, sg, LM, mode)
                 nl = np.array([r[0] for _, r in pool.imap(_e65_job, [("nul", len(k), 6600000 + 1000 * pg + t, [pg], mode) for t in range(200)], chunksize=4)])
-                pg_ = _e51_gumbel(nl, v); s51 = _e51_scan(Cs, k, sg, LM)[1]; _, d, _, _ = _e51_path(Cs, k, sg, LM, s51)
-                print(f"   z {z_:+5.2f} str. {pg:2d} {nm[:48]} {mp} {sg:+d}: 200 nula (L = {len(k)}) → Gumbel p {pg_:.3g} × {nt} = {min(1, pg_ * nt):.3g}; tekst (E51 put, približno): "
+                pg_ = _e51_gumbel(nl, v)
+                if mode == "back": _, d, nb, _ = _e65_path(Cs, k, sg, LM, st); tl = f"tekst (V-BACK put, {nb} koraka natrag)"   # ciklus 35: G4
+                else: s51 = _e51_scan(Cs, k, sg, LM)[1]; _, d, _, _ = _e51_path(Cs, k, sg, LM, s51); tl = "tekst (E51 put)"
+                print(f"   z {z_:+5.2f} str. {pg:2d} {nm[:48]} {mp} {sg:+d}: 200 nula (L = {len(k)}) → Gumbel p {pg_:.3g} × {nt} = {min(1, pg_ * nt):.3g}; {tl}: "
                       + "".join(LAT[x] for x in d)[:60], flush=True)
 
 # ---------------------------------------------------------------- E66 (ciklus 31): tekući ključ pod KEYSKIP — granica neovisna o dekoderu (§101/2, Dukotah R49-C23)
@@ -3758,13 +3798,20 @@ def _e71_back(P, K, sg, q=0.8075, rng=None):
 def _e71_job(job):
     """(instrument, jezik, ext, sjemenka) → [(instrument, jezik, n, kontrola, z, —)] za 3 duljine × 3 kontrole (2 u sredini ključa, 1 na kraju), 8 nula."""
     global EXT
-    ins, lang, EXT, seed = job; rng = np.random.default_rng(seed); T = _udhr_texts(); L = 100000; sg = -1; out = []
+    ins, lang, EXT, seed = job[:4]; multi = len(job) > 4 and job[4] == "multi"; rng = np.random.default_rng(seed); T = _udhr_texts(); L = 100000; sg = -1; out = []
+    fam = lambda x: x.split("_")[0]; rest = [k for k in T if fam(k) != fam(lang)]                 # višejezični LM: svi jezici osim testiranog (leave-one-out)
     if ins == "E62 V-SILENT":
-        if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
-        LM = _E51["LM62"]; P0 = _e68_runes(T[lang], space=True); NS = (64, 120, 262); A = 36
+        if multi: LM = _lm62_from(np.concatenate([_e68_runes(T[k], space=True) for k in rest]), 4)
+        else:
+            if "LM62" not in _E51: _E51["LM62"] = _e62_lm(4)
+            LM = _E51["LM62"]
+        P0 = _e68_runes(T[lang], space=True); NS = (64, 120, 262); A = 36
     else:
-        if "E" not in _E51: _E51["E"] = _e51_lm(4)
-        LM = _E51["E"]; P0 = _e68_runes(T[lang]); NS = (66, 120, 262); A = 29
+        if multi: LM = _lm_from(np.concatenate([_e68_runes(T[k]) for k in rest]), 4)
+        else:
+            if "E" not in _E51: _E51["E"] = _e51_lm(4)
+            LM = _E51["E"]
+        P0 = _e68_runes(T[lang]); NS = (66, 120, 262); A = 29
     for n in NS:
         for c in range(3):
             K = rng.integers(0, A, L); o0 = int(rng.integers(0, len(P0) - 3 * n)); r2 = np.random.default_rng(seed + 7 * n + c)
@@ -3802,9 +3849,119 @@ def cmd_e71(a):
             print(f"   {lang:7s} " + " | ".join(row) + ("   POKRIVEN" if ok[nk][-1][1] else "   —"))
         for n in NS: print(f"   n = {n}: pokriveno {sum(o for _, o in ok[n])}/{len(ok[n])}; nepokriveni: {', '.join(l for l, o in ok[n] if not o) or 'nijedan'}")
 
+# ---------------------------------------------------------------- E72 (ciklus 35): višejezični LM za E56 i E62 (§115/2)
+def cmd_e72(a):
+    """E72 (§115–§116): kao E71 za E56 (V-DELETE) i E62 (V-SILENT), ali s višejezičnim kvadrigramom naučenim na svim jezicima UDHR osim testiranog
+    (leave-one-out; za E62 s razmakom). Iste sjemenke kao E71 → iste kontrole i nule. Kriterij §115: ≥ 90 % jezika pokriveno (E56 na 120, E62 na 64 rune)
+    i na engleskom ≥ 50 % sredine z engleskog LM-a (engleski LM se ovdje ponovno računa za engleski, iste sjemenke)."""
+    import multiprocessing as mp, time
+    INS = ("E56 V-DELETE", "E62 V-SILENT"); t0 = time.time(); kk = {"E56 V-DELETE": 0, "E62 V-SILENT": 2}
+    jobs = [(ins, l, EXT, 7100 + 97 * i + 10000 * kk[ins], "multi") for ins in INS for i, l in enumerate(E70_JEZICI)]
+    jobs += [(ins, "eng", EXT, 7100 + 10000 * kk[ins]) for ins in INS]; R = []
+    with mp.Pool(max(1, min(4, os.cpu_count() or 1))) as pool:
+        for job, r in zip(jobs, pool.imap(_e71_job, jobs)): R += [x + (len(job) > 4,) for x in r]
+    print(f"(1) {len(E70_JEZICI)} jezika × 2 instrumenta × 3 duljine × 3 kontrole, višejezični LM bez testiranog jezika (z iz 8 nula) [{time.time() - t0:.0f} s]")
+    for ins in INS:
+        NS = (64, 120, 262) if "V-SILENT" in ins else (66, 120, 262); nk = NS[0] if "V-SILENT" in ins else 120; ok = {}
+        print(f"\n— {ins}, višejezični LM: najslabija / srednja z po duljini {NS}; pokriven ({nk} runa: min ≥ 8, sredina ≥ 12)")
+        for lang in E70_JEZICI:
+            row = []
+            for n in NS:
+                z = [r[4] for r in R if r[0] == ins and r[1] == lang and r[2] == n and r[6]]; row.append(f"{min(z):6.1f} / {np.mean(z):5.1f}")
+                ok.setdefault(n, []).append((lang, min(z) >= 8 and np.mean(z) >= 12))
+            print(f"   {lang:7s} " + " | ".join(row) + ("   POKRIVEN" if ok[nk][-1][1] else "   —"))
+        for n in NS: print(f"   n = {n}: pokriveno {sum(o for _, o in ok[n])}/{len(ok[n])}; nepokriveni: {', '.join(l for l, o in ok[n] if not o) or 'nijedan'}")
+        ze = [r[4] for r in R if r[0] == ins and r[1] == "eng" and r[2] == nk and not r[6]]; zm = [r[4] for r in R if r[0] == ins and r[1] == "eng" and r[2] == nk and r[6]]
+        f = sum(o for _, o in ok[nk]) / len(ok[nk]); q = np.mean(zm) / np.mean(ze)
+        print(f"   engleski na {nk} runa: engleski LM sredina z {np.mean(ze):.1f}, višejezični {np.mean(zm):.1f} ({100 * q:.0f} %) → kriterij §115: "
+              f"{'PROLAZI' if f >= 0.9 and q >= 0.5 else 'NE PROLAZI'} (pokriveno {100 * f:.0f} %)")
+
+# ---------------------------------------------------------------- E73 (ciklus 35): kalibrirana nula za V-SILENT kandidata s neravnomjernim ključem
+def _e73_rand_c(rng, n, q=0.8075):
+    """Slučajni šifrat od n runa s pravilom protiv dvojki kao LP2 (dvojka se odbaci s vjerojatnošću q)."""
+    out = [int(rng.integers(29))]
+    while len(out) < n:
+        x = int(rng.integers(29))
+        if x == out[-1] and rng.random() < q: continue
+        out.append(x)
+    return np.array(out)
+
+def cmd_e73(a):
+    """E73 (§117): za V-SILENT kandidata čiji ključ nije ravnomjeran (pikselni tok) nula se računa s ISTIM ključem: sken preko 200 slučajnih šifrata
+    iste duljine (pravilo protiv dvojki) + isti ključ na ostalim stranicama LP2; prvih E62_N runa i cijela stranica. Kandidati u E73="ime|mp|sg|str;…"
+    (zadano: dva najbolja iz e67 s E62_LM=multi, E62_N=120). LM i duljina kao u skenu (E62_LM, E62_N)."""
+    import time
+    from scipy.stats import gumbel_r
+    C, N, BND, LP, glob_f, local_f = _e50_tools(); _E51.update(img=a.img); LM = _e62_lmx(); t0 = time.time()
+    cand = os.environ.get("E73", "slika 14 siva LSB b5|p36|1|2;slika 07 R LSB b5|p36|-1|6")
+    print(f"(0) LM: {'višejezični' if os.environ.get('E62_LM') == 'multi' else 'engleski'}, prvih {E62_N} runa; 200 slučajnih šifrata po odsječku")
+    for c in cand.split(";"):
+        nm, mp, sg, pg = c.split("|"); sg, pg = int(sg), int(pg); k = _e62_pix(nm, mp, sg) if nm.startswith("slika ") else _e62_key(_e51_sources()[nm], mp, sg)
+        for n in (E62_N, BND[pg + 1] - BND[pg]):
+            Cs = C[BND[pg]:BND[pg] + n]; v = _e62_scan(Cs, k, LM)[0]; rng = np.random.default_rng(7300 + 100 * pg + n)
+            nl = np.array([_e62_scan(_e73_rand_c(rng, n), k, LM)[0] for _ in range(200)])
+            oth = np.array([_e62_scan(C[BND[q]:BND[q] + n], k, LM)[0] for q in range(55) if q != pg and BND[q + 1] - BND[q] >= n])
+            loc, b = gumbel_r.fit(nl)
+            print(f"   {nm} {mp} {sg:+d}, str. {pg}, {n} runa: opaženo {v:.1f}; nula istog ključa {nl.mean():.1f} ± {nl.std():.1f} (max {nl.max():.1f}) → z {(v - nl.mean()) / nl.std():+.2f},"
+                  f" Gumbel p {gumbel_r.sf(v, loc, b):.2e}; isti ključ na {len(oth)} drugih stranica: max {oth.max():.1f}, rang opaženog {int((oth >= v).sum()) + 1}/{len(oth) + 1} [{time.time() - t0:.0f} s]", flush=True)
+
+# ---------------------------------------------------------------- E74 (ciklus 35): V-BACK × 560.13 (§118)
+def _e74_job(job):
+    """('nul', L, sjemenka, stranice) → max V-BACK ocjena po stranici za slučajni ključ; ('k560', mp, sg, stranice) → isto za ključ iz 560.13 (cijele stranice)."""
+    C, BND, LM = _E51["C"], _E51["BND"], _E51["LM"]
+    if job[0] == "nul": k = np.random.default_rng(job[2]).integers(0, 29, job[1], dtype=np.uint8); sg = -1
+    else: k = _e58_key(_e58_path(), job[1]); sg = job[2]
+    return job, np.array([_e65_scan(C[BND[p]:BND[p + 1]], k, sg, LM, "back")[0] for p in job[3]])
+
+def _e74_ctl(arg):
+    """Kontrola: LP1 tekst (263 rune) šifriran V-BACK-om ključem 560.13 mod od zadanog pomaka (−1 = tako da završi na samom kraju ključa);
+    sken cijelog ključa + 24 nule od 2·10⁶ (max-stabilnost do 118,8 M) → (oznaka, pomak, z, p)."""
+    from scipy.stats import gumbel_r
+    lab, off, seed = arg; LM = _E51["LM"]; rng = np.random.default_rng(seed); K = _e58_key(_e58_path(), "mod"); P0 = np.concatenate(_lp1_sections()); n = 263
+    Pt = np.roll(P0, -int(rng.integers(len(P0))))[:n]
+    if off < 0:                                                    # najveći pomak za koji tekst još stane u ključ (kontrola na samom kraju)
+        for o in range(len(K) - 2, len(K) - 3 * n, -1):
+            try: _e71_back(Pt, np.asarray(K[o:], int), -1, rng=np.random.default_rng(seed)); off = o; break
+            except IndexError: continue
+    Cc, used = _e71_back(Pt, np.asarray(K[off:off + 3 * n], int), -1, rng=np.random.default_rng(seed)); assert off + used <= len(K)
+    v = _e65_scan(Cc, K, -1, LM, "back")[0]
+    nv = np.array([_e65_scan(Cc, np.random.default_rng(seed * 100 + t).integers(0, 29, 2000000, dtype=np.uint8), -1, LM, "back")[0] for t in range(24)])
+    pp, zz = _e58_p(np.array([v]), len(K), 2000000, np.array([gumbel_r.fit(nv)])); return lab, off, float(zz[0]), float(pp[0])
+
+def cmd_e74(a):
+    """E74 (§118): V-BACK (E65, B = 2) × DATA/560.13 (mod/rej/b5, ±, bilo koji pomak, ključ ispočetka na svakoj stranici, cijele stranice).
+    (1) kontrole: LP1 tekst šifriran V-BACK-om ključem 560.13 od pomaka 12821, od slučajnog pomaka i na samom kraju ključa; (2) provjera max-stabilnosti
+    za V-BACK (5 segmenata, 48 nula na 2·10⁵ i 48 na 2·10⁶); --full: (3) nula po stranici 48 × 2·10⁶ + max-stabilnost do L; (4) 330 testova;
+    tri najbolja: p × 330 i (približni) E51 put. Kontrolne točke e74_*."""
+    import time
+    from scipy.stats import gumbel_r
+    t0 = time.time(); fn = _e58_path(); C, N, BND, LP, glob_f, local_f = _e50_tools(); LM = _e51_lmx(); K = {mp: _e58_key(fn, mp) for mp in ("mod", "rej", "b5")}
+    print(f"(0) {fn}: ključevi " + ", ".join(f"{m} L = {len(k)}" for m, k in K.items()) + " (V-BACK, B = 2, cijele stranice)", flush=True)
+    with _e51_pool(a.img) as pool:
+        for lab, off, z, p in pool.imap(_e74_ctl, [("pomak 12821", 12821, 741), ("slučajni pomak", int(np.random.default_rng(74).integers(10 ** 6, 10 ** 8)), 742), ("kraj ključa", -1, 743)]):
+            print(f"(1) kontrola {lab} ({off}): z {z:.1f}, p {p:.2g} [{time.time() - t0:.0f} s]", flush=True)
+        SV = [5, 20, 33, 49, 52]
+        V5 = np.array([r for _, r in _ck_imap(pool, [("nul", 200000, 7410000 + t, SV) for t in range(48)], "e74_val5", fn=_e74_job)])
+        V6 = np.array([r for _, r in _ck_imap(pool, [("nul", 2000000, 7420000 + t, SV) for t in range(48)], "e74_val6", fn=_e74_job)])
+        F5 = np.array([gumbel_r.fit(V5[:, i]) for i in range(len(SV))]); F6 = np.array([gumbel_r.fit(V6[:, i]) for i in range(len(SV))])
+        loc6 = F5[:, 0] + F5[:, 1] * np.log(10); pv = gumbel_r.sf(V6, loc6[None, :], F5[None, :, 1])
+        print(f"(2) max-stabilnost V-BACK (2·10⁵ → 2·10⁶, str. {SV}): predviđeni − izmjereni loc " + ", ".join(f"{x:+.1f}" for x in loc6 - F6[:, 0])
+              + f" (β {F6[:, 1].min():.1f}–{F6[:, 1].max():.1f}); p nule pod predviđanjem: sredina {pv.mean():.2f}, < 0,05: {np.mean(pv < 0.05):.3f} [{time.time() - t0:.0f} s]", flush=True)
+        if not a.full: return
+        P55 = list(range(55)); VN = np.array([r for _, r in _ck_imap(pool, [("nul", 2000000, 7430000 + t, P55) for t in range(48)], "e74_nula", fn=_e74_job)])
+        F = np.array([gumbel_r.fit(VN[:, i]) for i in range(55)]); print(f"(3) nula po stranici (48 × 2·10⁶): β {F[:, 1].min():.1f}–{F[:, 1].max():.1f} [{time.time() - t0:.0f} s]", flush=True); R = []
+        for j, r in _ck_imap(pool, [("k560", mp, sg, [p]) for mp in K for sg in (-1, 1) for p in P55], "e74_str", fn=_e74_job):
+            pp, zz = _e58_p(r, len(K[j[1]]), 2000000, F[j[3]]); R.append((pp[0], zz[0], j[3][0], j[1], j[2]))
+            if len(R) % 22 == 0: print(f"   … {len(R)}/330 [{time.time() - t0:.0f} s]", flush=True)
+        R.sort(); zs = np.array([r[1] for r in R]); ps = np.array([r[0] for r in R]); nt = len(R)
+        print(f"(4) {nt} testova: z sredina {zs.mean():+.2f}, sd {zs.std():.2f}, max {zs.max():.2f}; najmanji p {ps.min():.3g} × {nt} = {min(1, ps.min() * nt):.3g} [{time.time() - t0:.0f} s]", flush=True)
+        for p_, z_, pg, mp, sg in R[:3]:
+            Cs = C[BND[pg]:BND[pg + 1]]; v, se = _e65_scan(Cs, K[mp], sg, LM, "back"); st, d, nb, _ = _e65_path(Cs, K[mp], sg, LM, se)   # ciklus 35: G4
+            print(f"   str. {pg:2d} {mp} {sg:+d}: z {z_:+.2f}, p {p_:.3g} × {nt} = {min(1, p_ * nt):.3g}; početak {st}, {nb} koraka natrag; tekst (V-BACK put): " + "".join(LAT[x] for x in d)[:60], flush=True)
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)

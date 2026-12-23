@@ -1,8 +1,9 @@
 # Liber Primus LP2 — reproducible cryptanalysis and exclusion record
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
-This repository is a reproducible record of what was tested, how, and with what power — 34 research cycles (Dec 2026), each with a positive control and a calibrated null.
-The full log is in Croatian (`research_ledger.md`, §0–§114; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+This repository is a reproducible record of what was tested, how, and with what power — 35 research cycles (Dec 2026), each with a positive control and a calibrated null.
+**Final report (English): `REPORT.md`** — what was excluded, under which construction, for which plaintext languages, with what power. Preregistration record: `PREREGISTRATION.md`.
+The full log is in Croatian (`research_ledger.md`, §0–§121; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -33,6 +34,9 @@ A rejection always holds only for the modelled mechanism.
 | **V-SILENT × bytes of all 75 LP images** × 55 pages (both mappings, ±, any offset; 16,500 tests) | E64 (decoder E62); controls on a real LP image z 14.9–32.3 | max z 7.75 (same file as the best E62 candidate), p × N = 1; full-page and text-null checks negative (re-run after the fix below) | §100, §107 |
 | **V-SILENT × 21 pixel streams of the LP images** × 55 pages (6-bit groups, 2 of 6 bit phases, ±; 4,620 tests) | E67; controls on a real pixel stream z 16.4–30.6 | max z 6.38, p × N = 1; the null is not calibrated for these non-uniform streams, so the decision rests on the full-page check (p 0.11 / 0.32, different start) | §104, §107 |
 | **V-BACK** (key pointer steps back on a collision): payloads + 478 flat streams × 55 pages (27,280 tests) | E65; weakest control z ≥ 20 on 66–262 runes | max z 7.09 < Gumbel mode 7.51, p × N = 1 | §102 |
+| **V-BACK × `560.13`**: mod/rej/b5 × ± × 55 full pages, any offset in 1.19·10⁸ (330 tests) | E74; controls z 80–92 incl. one at the very end of the key; max-stability of the V-BACK null validated (2·10⁵ → 2·10⁶) | max z 3.49, min p × 330 = 1; candidate text (proper V-BACK path) unreadable | §120 |
+| **V-SILENT re-run with a multilingual quadgram** on 120-rune prefixes (covers 28/29 languages): payloads + 87 sources, bytes of 75 LP images, 21 pixel streams, own image, `560.13` | E62–E64, E67 with the multilingual LM; key-specific null (E73) for the non-uniform pixel streams | max z 6.80 / 6.24 / — / 3.17 / 2.84, all p × N = 1 or below noise | §117 |
+| **V-DELETE re-run with a multilingual quadgram** on full pages: payloads + 478 streams (27,280 tests) | E56 multilingual; **reduced power** (English LP1 control z 3.4 at 262 runes) | max z 7.03 < noise mode 7.49 | §119 |
 | **V-NULL** (a null rune is printed on a collision): payloads (990 tests), and all sources previously scanned with E51 | E65; the plain E51 scan has full power for V-NULL (weakest control z 20.5) | max z 4.31 < Gumbel mode 4.93; earlier E51 negatives carry over | §102, §107 |
 
 **Correction (cycle 32, §107).** A code review found that the V-SILENT scan skipped the last ≈ 256 offsets of every key (≈ 26 % of the offsets for the ~1,000-byte payloads, median 0.33 % for the 87 sources, ≤ 0.15 % for the LP images). It is fixed; E62, E64 and E67 were re-run with full coverage and remain negative. `560.13` (E63) was not re-run, the gap there is ≈ 2·10⁻⁶ of the offsets.
@@ -51,14 +55,14 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 6. **Plant controls at the end of the key too**, not only in the middle: ours did not, and missed an off-by-range error (§107).
 
 ## Not tested (deliberately)
-V-SILENT for the 328 local streams; V-TWOLAYER for our sources; V-BACK with `560.13` and the local streams; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-English plaintext for the V-DELETE and V-SILENT instruments and for non-Latin scripts (KEYSKIP and V-BACK: see above); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-SILENT and V-BACK for the 328 local streams; V-TWOLAYER; V-DELETE with `560.13`; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
 pip install -r requirements.txt
 python priprema_podataka.py                      # public sources at pinned commits → podaci/ (not in git)
 python -X utf8 cicada_istrazivanje.py --ext podaci/ext data      # transcription check (sha256 of the 12,956 runes)
-python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e71
+python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis is a command: data, known, stats, e8 … e74
 ```
 `560.13` is not redistributed: download `https://archive.org/download/3301.iso/3301.iso/DATA%2F560.13` to `podaci/dl560/560.13` (sha256 `db79072ce580efa54acf5f31f3ef0eb00aef867871a051d04e27ee5e7fbc112f`). The decoders have C kernels (compiled automatically with gcc/clang; numpy fallback; equality check: command `e69`). Long runs (`--full`) use checkpoints in `podaci/ckpt/`; run times are given in the ledger header.
 
@@ -67,7 +71,7 @@ python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis 
 |---|---|
 | `cicada_istrazivanje.py` | the only executable; each analysis is a command |
 | `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
-| `research_ledger.md` | cumulative research log (Croatian), §0–§114 |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§121 |
 | `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
 | `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
 | `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |

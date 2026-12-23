@@ -1,6 +1,6 @@
 # Liber Primus, LP2 — zaključni sažetak istraživanja (ciklusi 1–27, 4.–16. 12. 2026.)
 
-Detalji, brojke i kod: `research_ledger.md` (§0–§114) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
+Detalji, brojke i kod: `research_ledger.md` (§0–§121) i `cicada_istrazivanje.py` (svaka tvrdnja ima naredbu: `python -X utf8 cicada_istrazivanje.py --ext podaci/ext <naredba>`).
 Kategorije: POTVRĐENO · REPRODUCIRANO · ODBAČENO U TESTIRANOM MODELU · NEPOTVRĐENO · POTENCIJALNO ZANIMLJIVO · NIJE TESTIRANO.
 
 ## 1. Ishod u jednoj rečenici
@@ -44,6 +44,9 @@ LP2 (str. 0–55, **12.956 runa**) **nije dešifriran**. Statistički otisak odg
 | **V-BACK** (Dukotah C9: na koliziju ključ ide natrag) — payloadi + 478 globalno ravnih tokova × ± × 55 str. (27.280 testova) | E65 (vlastiti Viterbi); kontrole z ≥ 20 na 66–262 runa (E51 ondje pada na z 0,9); max z 7,09 < Gumbelov mod šuma 7,51, kandidati p × N = 1 | §102 |
 | **V-NULL** (na koliziju ispisana nula-runa) — payloadi (E65) i, kao posljedica krivulje snage, **svi izvori ranije skenirani E51-om** | E65 + E51: E51 ima punu snagu pod V-NULL (kontrole z 32–106, min 20,5), pa raniji negativi vrijede i za tu konstrukciju | §102 |
 | **V-SILENT × 21 pikselni tok LP slika** × ± × 55 str. (4.620 testova) | E67; kontrole z 16,4–30,6 na stvarnom pikselnom toku; nula nije kalibrirana za neravnomjerne tokove (z napuhan, sredina +0,61) → odluka po cijeloj stranici: oba kandidata p 0,11 / 0,32 uz drugi početak ključa | §104 |
+| **V-SILENT s višejezičnim LM-om** (prvih 120 runa; pokriva 28/29 jezika, sve osim velškog): payloadi + 87 izvora (19.800), bajtovi 75 LP slika (16.500), 21 pikselni tok (4.620), vlastita slika (220), **`560.13`** (220) | E62/E63/E64/E67 s `E62_LM=multi`; kontrole z 10,4–65,9; max z 6,80 / 6,24 / (pikseli: nula istog ključa, E73) / 3,17 / 2,84 — sve ispod šuma ili p × N = 1; najbolji kandidati na cijeloj stranici ne odskaču | §117 |
+| **V-DELETE s višejezičnim LM-om** na cijelim stranicama: payloadi + 478 tokova × ± × 55 str. (27.280) | E56 s `E51_LM=multi`; max z 7,03 < mod šuma 7,49, p × N = 1; **smanjena snaga** (engleska LP1 kontrola na 262 rune najslabija z 3,4), pokrivenost 26/29 jezika procijenjena iz E72 | §119 |
+| **V-BACK × `560.13`** (mod/rej/b5, ±, bilo koji pomak u 1,19·10⁸, cijele stranice; 330 testova) | E74 (E65 + max-stabilnost validirana za V-BACK); kontrole z 80–92 (pomak 12821, slučajni, **kraj ključa**); max z 3,49, najmanji p × 330 = 1; tekst kandidata pravim V-BACK putom nečitljiv | §120 |
 | DH-tip (g^i mod p, svi primitivni korijeni Cicadinih prostih), 15 velikih Cicadinih brojeva u bazi 29, φ/σ s proizvoljnim početkom (i po stranici) | sken + kvadrigram po stranici (agent 4) | §83 |
 
 ## 4. Slabi tragovi (nijedan ne preživljava strogu korekciju)
@@ -64,4 +67,4 @@ lag-5 višak unutar riječi bez engleskog otiska (§9) · **lag-6 afino pravilo 
 `560.13` je skeniran i odbačen u testiranim modelima: KEYSKIP, kompozicije i V-SILENT (§87, §90, §98). Inače: ključ ili njegov izvor koji **nije** javno arhiviran (nova poruka, sjemenka, postupak), ili potvrda da je ključ transformacija nekog artefakta (npr. dekodirani PCM audio, XOR dviju datoteka, izvorni video). Za bilo koji takav kandidat test je sada brz: `_e48_scan` (jedan ključ kroz LP2, sekunde po MB) i `_e51_scan` (svaka stranica, ≈ 2,8 s po milijun pomaka po stranici), uz kontrolu i kalibraciju iz §70–§74 (`python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51`).
 
 ## 7. NIJE TESTIRANO (svjesno)
-kompozicije u kombinaciji s F-int./V-DELETE (E56 × E57) · `560.13` s V-DELETE/F-int. (E56) · druga preslikavanja bajtova `560.13` osim mod/rej/b5 · V-SILENT za 328 lokalnih tokova; V-TWOLAYER za naše izvore (§97) · V-BACK za `560.13` i lokalne tokove · V-DELETE na stranicama ≲ 80 runa i za 328 lokalno ravnih tokova (§85) · neaditivne ili višeslojne operacije sa slučajnim parametrima (statistički neodvojive od OTP-a) · otvoreni tekst koji nije engleski/Runeglish · transformirani izvori (PCM, XOR, video) · tvrdnja o „5 novih stranica / RSA bloku” (nije pronađena).
+kompozicije u kombinaciji s F-int./V-DELETE (E56 × E57) · `560.13` s V-DELETE/F-int. (E56) · druga preslikavanja bajtova `560.13` osim mod/rej/b5 · V-SILENT za 328 lokalnih tokova; V-TWOLAYER za naše izvore (§97) · V-BACK za lokalne tokove · V-DELETE na stranicama ≲ 80 runa i za 328 lokalno ravnih tokova (§85) · neaditivne ili višeslojne operacije sa slučajnim parametrima (statistički neodvojive od OTP-a) · otvoreni tekst u pismima izvan latinice; V-DELETE za jezike izvan pokrivenosti E72 (§119) · transformirani izvori (PCM, XOR, video) · tvrdnja o „5 novih stranica / RSA bloku” (nije pronađena).

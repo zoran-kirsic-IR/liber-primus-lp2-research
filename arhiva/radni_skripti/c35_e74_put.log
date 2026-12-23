@@ -1,0 +1,28 @@
+
+===== e74 =====
+(0) podaci/ext/../dl560/560.13: ključevi mod L = 118818811, rej L = 107677654, b5 L = 172281572 (V-BACK, B = 2, cijele stranice)
+(1) kontrola pomak 12821 (12821): z 80.4, p 9.4e-46 [287 s]
+(1) kontrola slučajni pomak (20623359): z 92.4, p 1.9e-52 [291 s]
+(1) kontrola kraj ključa (118818552): z 89.6, p 6.5e-51 [291 s]
+(2) max-stabilnost V-BACK (2·10⁵ → 2·10⁶, str. [5, 20, 33, 49, 52]): predviđeni − izmjereni loc -11.2, +10.6, -4.3, -2.3, +7.5 (β 5.1–14.4); p nule pod predviđanjem: sredina 0.48, < 0,05: 0.071 [291 s]
+(3) nula po stranici (48 × 2·10⁶): β 6.2–14.2 [291 s]
+   … 22/330 [291 s]
+   … 44/330 [291 s]
+   … 66/330 [291 s]
+   … 88/330 [291 s]
+   … 110/330 [291 s]
+   … 132/330 [291 s]
+   … 154/330 [291 s]
+   … 176/330 [291 s]
+   … 198/330 [291 s]
+   … 220/330 [291 s]
+   … 242/330 [291 s]
+   … 264/330 [291 s]
+   … 286/330 [291 s]
+   … 308/330 [291 s]
+   … 330/330 [291 s]
+(4) 330 testova: z sredina -0.15, sd 1.03, max 3.49; najmanji p 0.00639 × 330 = 1 [291 s]
+   str. 20 mod +1: z +3.49, p 0.00639 × 330 = 1; početak 40026568, 13 koraka natrag; tekst (V-BACK put): AEAYDFBYEHIDONGSEASEASCTHHDABOEEYWCNGIAOEOHDYNGERMANGOSBEARE
+   str. 43 rej -1: z +3.18, p 0.0095 × 330 = 1; početak 35508394, 10 koraka natrag; tekst (V-BACK put): NGRCWINEJUSSIAOLDMRBINOWEWBTUERTSGGMFMXASJFEAFTEASXEXTHRLLRC
+   str.  2 b5 +1: z +2.85, p 0.0144 × 330 = 1; početak 100120668, 3 koraka natrag; tekst (V-BACK put): NOASOSDEAPOEPOOEEXAEEAGODAUIAJUNGDMBOITLELEBTADEAEANGWRITRCI
+EXIT 0

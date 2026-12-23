@@ -1,0 +1,8 @@
+
+===== e73 =====
+(0) LM: višejezični, prvih 120 runa; 200 slučajnih šifrata po odsječku
+   slika 14 siva LSB b5 p36 +1, str. 2, 120 runa: opaženo -450.9; nula istog ključa -490.1 ± 7.3 (max -463.8) → z +5.35, Gumbel p 1.62e-03; isti ključ na 51 drugih stranica: max -474.7, rang opaženog 1/52 [96 s]
+   slika 14 siva LSB b5 p36 +1, str. 2, 201 runa: opaženo -822.1; nula istog ključa -847.5 ± 8.2 (max -824.8) → z +3.09, Gumbel p 1.74e-02; isti ključ na 45 drugih stranica: max -818.7, rang opaženog 4/46 [249 s]
+   slika 07 R LSB b5 p36 -1, str. 6, 120 runa: opaženo -455.7; nula istog ključa -488.0 ± 7.2 (max -468.7) → z +4.48, Gumbel p 3.49e-03; isti ključ na 51 drugih stranica: max -473.7, rang opaženog 1/52 [397 s]
+   slika 07 R LSB b5 p36 -1, str. 6, 196 runa: opaženo -813.9; nula istog ključa -824.4 ± 8.9 (max -801.5) → z +1.18, Gumbel p 1.49e-01; isti ključ na 46 drugih stranica: max -803.5, rang opaženog 9/47 [627 s]
+EXIT 0

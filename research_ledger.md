@@ -2031,3 +2031,93 @@ Na engleskom: E56 sredina z 16,1 / 14,8 / 39,2; V-BACK 23,3 / 68,6 / 86,9; V-SIL
 1. **Ispravak G5** (raspon pomaka u V-BACK s označavanjem položaja izvan ključa, numpy i C; provjera `e69`) i ponovni sken V-BACK payloada (minute), po potrebi i 478 tokova (≈ 2–3 h u C-u).
 2. **Višejezični LM za E56 i E62** (korak (B) iz §112, jer pokrivaju < 90 % jezika): za E62 kvadrigram s razmakom, leave-one-out. Ako pomogne, ponovni sken; ako ne, **V-SILENT na cijelim stranicama** (pokriva 25/29 jezika već s engleskim LM-om), uz procjenu trajanja.
 3. V-DELETE i V-BACK × `560.13`; završni izvještaj.
+
+# CIKLUS 35 — ispravak G5 i višejezični LM za E56/E62 (prijedlozi §114/1–2)
+
+## 115. Plan (zapisan i commitan prije mjerenja)
+
+**(1) Ispravak G5.** `_e65_scan` pregledava sve početne pomake (V-BACK: do kraja ključa, jer koraci natrag troše manje od n simbola; V-NULL: do len − n), a jezgra (numpy i C) označava nevaljanima položaje izvan stvarnog ključa, i na kraju i u dopuni sprijeda (umjesto dopune nulama, koja stvara lažni „konstantni ključ”).
+- Kriteriji ispravka: (a) kontrola posađena d = 0…40 mjesta od kraja nađena na 66 / 120 / 262 rune, s istom ocjenom kao uz produljen ključ; (b) `e69`: numpy i C daju iste ocjene; (c) regresija: za pomake unutar starog raspona i izvan dopune sprijeda ocjene se ne mijenjaju.
+- Zatim ponovni `e65` (krivulja snage, nule, payloadi pod oba moda) i, ako probno mjerenje pokaže ≤ ≈ 4 h, `e65 --full` (V-BACK × 478 tokova, 27.280 testova) s novim kontrolnim točkama.
+
+**(2) Višejezični LM za E56 i E62** (korak (B) iz §112, jer pokrivaju < 90 % jezika): isti test kao E71, ali LM naučen na svim jezicima UDHR osim testiranog (leave-one-out); za E62 kvadrigram s razmakom (30 simbola, kontekst u bazi 31), izračun istovjetan `_e62_lm`.
+- Kriterij (isti kao §109 (B)): pokriva ≥ 90 % jezika (E56 na 120 runa, E62 na 64 rune) i na engleskom zadržava ≥ 50 % snage engleskog LM-a (po sredini z). Ako da → ponovni sken tog instrumenta s višejezičnim LM-om (zaseban korak s procjenom trajanja); ako ne → za V-SILENT prijedlog skena na cijelim stranicama, za V-DELETE zapis NIJE TESTIRANO za ostale jezike.
+
+## 116. Ispravak G5, E72 (višejezični LM) i odluka o ponovnom V-SILENT skenu
+
+**(1) Ispravak G5** (commit `2f67cba`): `_e65_scan` pregledava sve početne pomake (V-BACK do kraja ključa, V-NULL do len − n); jezgra (numpy i C) označava nevaljanima položaje izvan stvarnog ključa, i na kraju i u dopuni sprijeda. Kriteriji §115:
+- (a) kontrola posađena d = 0, 1, 4, 8, 16, 24, 40 mjesta od kraja (n = 66 / 120 / 262, V-BACK; d = 0, 1, 4 za V-NULL): ocjena **ista** kao uz ključ produljen za 500 simbola u svih 30 slučajeva — PROŠLO;
+- (b) `e69`: V-NULL 0/400 i V-BACK 0/400 razlika između numpy i C — PROŠLO;
+- (c) regresija (12 ključeva, oba moda, pravi ključ u sredini): 24/24 ocjena i položaja identično starom kodu — PROŠLO.
+- Ponovni `e65` (log `c35.log`): krivulja snage identična §107 (kontrole u sredini ključa ispravak ne dira); V-NULL payloadi 990 testova, max z 4,30 (mod šuma 4,93), tri najbolja p × 990 = 1; V-BACK payloadi 990, max z 4,76 (4,93). `e65 --full` (V-BACK × 478 tokova) u tijeku.
+
+**(2) E72** (`e72`, 561 s; log `c35_e72.log`): isti test kao E71, LM naučen na svim jezicima UDHR osim testiranog (leave-one-out); provjere: `_lm62_from` daje LM istovjetan `_e62_lm`, a E71 s engleskim LM-om nakon izmjene daje isti rezultat.
+
+| instrument, višejezični LM | kratko | 120 runa | 262 rune | kriterij §115 |
+|---|---|---|---|---|
+| E56 (V-DELETE) | 66: 2/29 | 15/29 (52 %) | 26/29 | **NE PROLAZI** (engleski 72 % snage) |
+| E62 (V-SILENT) | 64: 16/29 (55 %) | **28/29** (bez cym) | 28/29 | **NE PROLAZI** na 64 rune (engleski 114 %) |
+
+→ **V-DELETE:** prema pravilu §115 negativi E56 za jezike osim engleskog i francuskog ostaju **NIJE TESTIRANO**.
+
+**(3) Odluka za V-SILENT — odstupanje od plana, s razlogom.** Pravilo §115 za neuspjeh predviđa ponovni sken na **cijelim stranicama s engleskim LM-om** (E71: 25/29 jezika na 262 rune; ≈ 4× trajanje skena od 64 rune). E72 pokazuje da **višejezični LM na prefiksu od 120 runa** pokriva 28/29 jezika (≈ 2× trajanje). Biram tu varijantu jer pokriva više jezika uz manji trošak; to je izbor instrumenta za novi sken, ne tvrdnja o rezultatu, ali je odluka donesena nakon pogleda u podatke E72, pa je ovdje izrijekom zapisana.
+- Provjere instrumenta prije skena (višejezični LM iz svih jezika UDHR, n = 120): kontrole s engleskim tekstom LP1 u sredini ključa z 22,5 i 22,2, točan početak, 90 % točnih runa; kontrola na kraju ključa (d = 1 / 5) z 8,8 / 55,4; isti tekst na d = 0…500 od kraja daje istu ocjenu (rub nije problem).
+- Red izvoda (u noćnom lancu nakon `e65 --full`, kontrolne točke `_m120`): `e62 --full` (payloadi + 87 izvora), `e64` (75 LP slika), `e63` (`560.13`), `e67` (21 pikselni tok). Rezultati u §117.
+
+## 118. Plan za noć 22./23. 12. (zapisan i commitan prije mjerenja; objavljen i u javnom repozitoriju prije izvoda)
+
+**(1) V-DELETE s višejezičnim LM-om na cijelim stranicama** (`E51_LM=multi`, `e56 --full`, kontrolne točke `_m`): isti skup kao §85 (payloadi + 478 globalno ravnih tokova × ± × 55 str.), LM = kvadrigram iz svih jezika UDHR u latinici. Razlog: E72 (§116) pokazuje da E56 s višejezičnim LM-om na 262 rune pokriva 26/29 jezika, uključujući latinski (najslabija kontrola 16,4, sredina 23,5), a na 120 runa samo 15/29 — dakle pokrivenost vrijedi za stranice od ≈ 262 rune (medijan LP2 263).
+- Kriterij negativa: max z ispod ili oko Gumbelova moda šuma, tri najbolja s 200 nula iste duljine i modela → p × N, dekodiranje. Kontrole: krivulja snage E56 (engleski LP1) u samom izvodu.
+
+**(2) V-BACK × `560.13`** (nova naredba `e74 --full`, engleski LM, koji za V-BACK pokriva 27–29/29 jezika, §113): mod/rej/b5 × ± × 55 cijelih stranica, bilo koji pomak u 1,19·10⁸ = 330 testova.
+- Kontrole: LP1 tekst šifriran V-BACK-om ključem 560.13 od pomaka 12821, od slučajnog pomaka i **na samom kraju ključa**. Kriterij instrumenta: kontrole p < 10⁻³.
+- Max-stabilnost za V-BACK nije bila provjerena → korak (2): 5 stranica, 48 nula na 2·10⁵ i 48 na 2·10⁶; kriterij: p nule pod predviđanjem ≈ uniformno (sredina ≈ 0,5, udio < 0,05 ≈ 0,05). Ako ne prođe, rezultat skena se ne tumači dok se nula ne popravi.
+- Nula: 48 × 2·10⁶ po stranici + max-stabilnost do L; tri najbolja: p × 330; tekst samo približno (E51 put; za V-BACK nema funkcije puta, G4).
+
+**Redoslijed:** nakon `e63 --full` (§117): (1), pa (2). Procjena ≈ 1,5–2 h + ≈ 6 h.
+
+## 117. V-SILENT s višejezičnim LM-om na prefiksu od 120 runa (odluka §116) — rezultati
+
+Log `arhiva/radni_skripti/c35_m120.log`; kontrolne točke `_m120`; LM = kvadrigram s razmakom iz svih jezika UDHR u latinici (pokriva 28/29 jezika na 120 runa u leave-one-out testu E72; ne pokriva velški); max-stabilnost nule 2·10⁴ → 2·10⁵: (predviđeni − izmjereni loc)/β sredina +0,23, sd 0,45, p nule pod predviđanjem sredina 0,56.
+
+| sken | kontrole (z; točnih runa) | testova | z sredina / sd | max z (mod šuma) | tri najbolja |
+|---|---|---|---|---|---|
+| payloadi + 87 izvora (`e62 --full`) | 22,9–34,9; 83–93 % | 19.800 | +0,21 / 1,08 | 6,80 (7,26) | p × N = 1; cijela stranica p 0,20 / 0,50 / 0,32, drugi početak; reziduali teksta +1,41 / +1,41 / −1,25 |
+| bajtovi 75 LP slika (`e64`) | 10,4–29,5; 78–96 % | 16.500 | +0,11 / 1,11 | 6,24 (7,12) | p × N = 1; cijela stranica p 0,615 (drugi početak) / 0,0142 (isti početak, z +2,86 — pravi ključ na ≈ 262 rune daje z ≈ 30–60, §113) / 0,213 (drugi početak) |
+| stranica ↔ vlastita LP slika (`e63` (A)) | — | 220 | −0,01 / 1,03 | 3,17 (3,76) | p 0,0135 × 220 = 1 |
+| 21 pikselni tok (`e67`) | 11,2–65,9; 85–94 % | 4.620 | **+1,53 / 1,42** (nula nije kalibrirana) | 8,57 | nominalno p × N 0,044 / 0,049 (isti tok) / 0,059 → **E73** (nula istog ključa, 200 slučajnih šifrata): slika 14, str. 2: 120 runa z +5,35, p 1,6·10⁻³ (× 4.620 ≫ 1), cijela stranica z +3,09, p 0,017, isti ključ jednako dobar na 3 druge stranice (rang 4/46); slika 07, str. 6: z +4,48, p 3,5·10⁻³; cijela stranica z +1,18, p 0,15, rang 9/47 |
+| `560.13` (`e63 --full` (B)) | od pomaka 12821: m36 p 10⁻⁷ (z 12,1, 77 %), r36 p 4,4·10⁻¹² (z 19,9, 82 %) | 220 | −0,49 / 0,93 | 2,84; p < 0,05: 2,7 % | najmanji p 0,0146 × 220 = 1; cijela stranica p 0,285, drugi početak; reziduali teksta +0,96 / −1,06 |
+
+**Zaključak §117 — ODBAČENO U TESTIRANOM MODELU:** pod V-SILENT (ključ mod 36, 7 tihih simbola, razmak šifriran; prvih 120 runa svake stranice, ključ ispočetka na svakoj stranici, bilo koji pomak) nijedan od testiranih izvora — payloadi, 87 globalno ravnih izvora, bajtovi 75 LP slika, vlastita LP slika, 21 pikselni tok, `560.13` — nije ključ nijedne stranice, **za otvoreni tekst na bilo kojem od 28 testiranih jezika u latinici** (svi osim velškog; E72). Time V-SILENT negativi više nisu samo engleski/francuski (§113).
+- Pouka (nova metoda E73): za ključ koji nije ravnomjeran kandidat se ocjenjuje nulom **istog ključa** (200 slučajnih šifrata s pravilom protiv dvojki + isti ključ na drugim stranicama), ne uniformnom nulom; nominalni p × N 0,04 pao je na nezanimljivo.
+- Granice: 120 runa (stranica 50 ima 92 rune: tamo cijela stranica); druga preslikavanja piksela (2 od 6 faza po 6 bitova); kalibracija max-stabilnosti od 2·10⁵ do 1,19·10⁸ za V-SILENT je pretpostavka (§98).
+
+## 119. Noćni izvodi §118 — (1) V-DELETE s višejezičnim LM-om na cijelim stranicama
+
+Log `arhiva/radni_skripti/c35_noc.log`; `E51_LM=multi`, `e56 --full`, kontrolne točke `_m`.
+- **Krivulja snage u izvodu** (engleski LP1 tekst, umetnut na početak str. 0/1/2; 9 kontrola, 24 nule po duljini): V-DELETE kontrole pod E56 sredina / najslabija z: 120 runa 5,7 / 1,1; 180 runa 12,5 / 4,0; 262 rune 11,3 / 3,4. Za usporedbu, E51 na KEYSKIP kontrolama 262 rune 58,3 / 51,1. → Višejezični LM u E56 ima **slabu snagu za engleski LP1 tekst** (za engleski vrijedi raniji sken s engleskim LM-om, §85). E72 (UDHR, leave-one-out, nula na istom šifratu) dao je za engleski na 262 rune 25,0 / 43,7: razlika je u tekstu (LP1 naspram UDHR) i u nuli (stvarne stranice LP2 naspram istog šifrata). Pokrivenost ostalih jezika (26/29 na 262 rune) zato je procjena iz E72, ne iz ovog izvoda.
+- **Payloadi** (990 testova): z sredina +0,04, sd 1,02, max 4,63; dva najbolja p 0,0057 / 0,02 → × 990 = 1; beam LM −8,58 / −8,71 (šum ≈ −8,9).
+- **478 tokova × 55 str.** (26.290 testova): z sredina −0,05, sd 1,06, **max 7,03** (Gumbelov mod šuma 7,49); tri najbolja (`Magicsquare.jpg mod +1` str. 12; `Liber primus pages/1033.jpg mod +1` str. 45; PGP potpisi b5 +1 str. 7): Gumbel p 2,2·10⁻⁴ / 1,1·10⁻³ / 2,1·10⁻³ → × 26.290 = 1; beam LM −8,96 / −8,76 / −8,43 (šum).
+
+**Zaključak §119 (1) — ODBAČENO U TESTIRANOM MODELU** (V-DELETE + F-interrupteri, payloadi i 478 globalno ravnih tokova, ključ ispočetka na svakoj stranici, cijele stranice, višejezični kvadrigram). Za jezike koje E72 pokazuje pokrivenima na 262 rune (26/29, uključujući latinski) ovo proširuje V-DELETE negativ, ali uz **ogradu o snazi**: ista instrumentacija na engleskom LP1 tekstu ima najslabiju kontrolu z 3,4 na 262 rune, pa pokrivenost nije jednako čvrsta kao za KEYSKIP i V-BACK (§110, §113). Kategorija za druge jezike: negativ uz smanjenu snagu, ne puna pokrivenost.
+
+## 120. Noćni izvodi §118 — (2) V-BACK × `560.13` (E74) i put za V-BACK (G4)
+
+Logovi `c35_noc.log` (izvod) i `c35_e74_put.log` (isti izvod iz kontrolnih točaka, s tekstom kandidata pravim V-BACK putom).
+- **Kontrole** (LP1 tekst 263 rune, V-BACK s ključem 560.13 mod): pomak 12821 z 80,4, p 9,4·10⁻⁴⁶; slučajni pomak 20.623.359 z 92,4, p 1,9·10⁻⁵²; **na samom kraju ključa** (pomak 118.818.552, tekst završava 1 simbol prije kraja) z 89,6, p 6,5·10⁻⁵¹ → kriterij §118 (p < 10⁻³) PROŠAO; ispravak G5 radi i na punom ključu. (Prvi pokušaj kontrole na kraju srušio se zbog greške u postavljanju kontrole, ne u skenu; ispravljeno prije izvoda.)
+- **Max-stabilnost za V-BACK** (5 stranica, 48 nula na 2·10⁵ i 48 na 2·10⁶): predviđeni − izmjereni loc −11,2 / +10,6 / −4,3 / −2,3 / +7,5 (β 5,1–14,4); p nule pod predviđanjem sredina 0,48, udio < 0,05 0,071 (240 vrijednosti; +1,5 sd od 0,05) → kriterij PROŠAO, uz rezervu: pogreška lokacije do ≈ ±1 β po dekadi znači da p za L = 1,19·10⁸ može biti netočan za faktor nekoliko puta (važno samo uz kandidata blizu praga).
+- Nula po stranici 48 × 2·10⁶: β 6,2–14,2.
+- **330 testova** (mod/rej/b5 × ± × 55 cijelih stranica): z sredina −0,15, sd 1,03, **max 3,49**; najmanji p 0,0064 × 330 = 1. Tri najbolja (V-BACK put, `_e65_path`): str. 20 mod +1 (početak 40.026.568, 13 koraka natrag) `AEAYDFBYEHIDONGSEASEASCTHHDABOEE…`; str. 43 rej −1 (35.508.394, 10) `NGRCWINEJUSSIAOLDMRBINOWEWBTUERT…`; str. 2 b5 +1 (100.120.668, 3) `NOASOSDEAPOEPOOEEXAEEAGODAUIAJUN…` — nečitljivo.
+- **G4 riješen:** `_e65_path` (Viterbi s povratnim pokazivačima oko poznatog kraja); na 5 kontrola (66–262 rune, i na kraju ključa) ocjena puta = ocjena skena, točan početak, 100 % točnih runa.
+
+**Zaključak §120 — ODBAČENO U TESTIRANOM MODELU:** `560.13` (mod/rej/b5, ±, bilo koji pomak u 1,19·10⁸, ključ ispočetka na svakoj stranici, cijele stranice) nije ključ nijedne stranice LP2 pod V-BACK (B = 2). Engleski LM, koji za V-BACK pokriva 27/29 jezika na 120 runa i 29/29 na 262 (§113). Snaga: kontrole z 80–92, uključujući kraj ključa. Granice: B > 2 koraka natrag nije modeliran; max-stabilnost ekstrapolirana 1,8 dekade (rezerva gore).
+
+## 121. Stanje nakon ciklusa 35 i prijedlozi za ciklus 36
+
+**Stanje.** Ispravljena rupa G5 i riješen G4. V-SILENT s višejezičnim LM-om (§117) i V-BACK × `560.13` (§120) negativni; V-DELETE s višejezičnim LM-om negativan uz smanjenu snagu (§119). Planovi se od §118 objavljuju u javnom repozitoriju prije izvoda (`PREREGISTRATION.md`, s popisom ranijih plan-commitova i SHA-256 tekstova). Završni izvještaj na engleskom: `REPORT.md`. Nacrt odgovora Dukotahu: `arhiva/agenti_c35/nacrt_odgovor_issue62.md` (objavljuje korisnik).
+
+**Prijedlozi:**
+1. **V-DELETE × `560.13`** (E56 s ključem od 1,19·10⁸; procjena ≈ 8 h u C-u) — zadnja velika rupa za `560.13`.
+2. Jača instrumentacija za V-DELETE na drugim jezicima (snaga višejezičnog E56 slaba, §119).
+3. V-TWOLAYER: nema instrumenta; prvo definicija i kontrola.
+4. Odgovor u issueu #62 (korisnik).

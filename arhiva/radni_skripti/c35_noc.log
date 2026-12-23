@@ -1,0 +1,97 @@
+===== e56 --full (višejezični LM, cijele stranice) Wed Dec 23 01:03:00 UTC 2026 =====
+
+===== e56 =====
+(0) model E56 (F-int. + brisanje): fint=True, dl=2; ᚠ u sekciji 0 (str. 0–2): 34/729 runa; F u riješenom LP1 tekstu: 1.57%
+(1) krivulja snage (LP1 tekst, umetnut na početak str. 0/1/2; 9 kontrola po vrsti, 24 nula po duljini i modelu; z sred. / najslabiji):
+    66 runa | E51/KEYSKIP:   8.9 /   6.4 | E51/KEYSKIP+F-int:   6.9 /   0.7 | E51/V-DELETE:   0.0 /  -1.1 | E56 (F-int. + brisanje)/KEYSKIP:   3.8 /   0.6 | E56 (F-int. + brisanje)/KEYSKIP+F-int:   3.8 /   0.2 | E56 (F-int. + brisanje)/V-DELETE:   0.2 /  -0.9
+   120 runa | E51/KEYSKIP:  17.4 /  15.1 | E51/KEYSKIP+F-int:  12.0 /  -0.1 | E51/V-DELETE:   0.4 /  -1.2 | E56 (F-int. + brisanje)/KEYSKIP:  18.9 /   4.5 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  18.4 /   4.6 | E56 (F-int. + brisanje)/V-DELETE:   5.7 /   1.1
+   180 runa | E51/KEYSKIP:  44.4 /  37.7 | E51/KEYSKIP+F-int:  28.4 /   7.5 | E51/V-DELETE:   1.4 /  -2.0 | E56 (F-int. + brisanje)/KEYSKIP:  24.8 /  12.7 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  25.1 /  15.7 | E56 (F-int. + brisanje)/V-DELETE:  12.5 /   4.0
+   262 runa | E51/KEYSKIP:  58.3 /  51.1 | E51/KEYSKIP+F-int:  36.3 /   6.0 | E51/V-DELETE:   2.2 /  -2.1 | E56 (F-int. + brisanje)/KEYSKIP:  20.4 /   9.8 | E56 (F-int. + brisanje)/KEYSKIP+F-int:  20.8 /  12.2 | E56 (F-int. + brisanje)/V-DELETE:  11.3 /   3.4
+(2) 3 payloada × 3 preslikavanja × ± × 55 str. = 990 testova (E56 (F-int. + brisanje), 200 nula po stranici i duljini): z sredina +0.04, sd 1.02, max 4.63 [63 s]
+   z +4.63 str. 32 payload 2014-01-liber-primus-hash-block- rej -1: opaženo   -408.7, nula (200, L = 902)   -431.8 ±  5.6, max   -413.4 | Gumbel p = 0.0057 → × 990 = 1 | beam LM -8.58 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.36, 0 F-int.: DAXGAMCIUURIEYOENGUUTDWEBUCLJARIOIPSICTOSHUM
+   z +3.24 str. 30 payload 2014-01-liber-primus-hash-block- rej +1: opaženo   -937.7, nula (200, L = 894)   -963.1 ±  8.0, max   -939.0 | Gumbel p = 0.02 → × 990 = 1 | beam LM -8.71 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.63, 2 F-int.: RANHHNGSSALSHUSIOLUMBEDNGFIUNMUILEBAWIXACUEL
+   nula po duljini ključa (L: skupni sd) 2000: 6.5, 20000: 5.3, 200000: 4.7, 2000000: 4.9; faktor sd po stranici 0.47–1.35 [503 s]
+   … 50/478 [4038 s]
+   … 100/478 [4814 s]
+   … 150/478 [5182 s]
+   … 200/478 [5378 s]
+   … 250/478 [5481 s]
+   … 300/478 [5557 s]
+   … 350/478 [5603 s]
+   … 400/478 [5635 s]
+   … 450/478 [5652 s]
+(4) E56 (F-int. + brisanje) za 478 globalno ravnih tokova × 55 stranica = 26290 testova: z sredina -0.05, sd 1.06, max 7.03; Gumbelov mod maksimuma šuma ≈ 7.49 [5654 s]
+   z +7.03 str. 12 2014/additional images/Magicsquare.jpg mod +1
+   z +6.07 str. 45 2014/additional images/Liber primus pages/1033.jpg mod +1
+   z +5.87 str.  7 [Dukotah] PGP potpisi 2012–2015 b5 +1
+   z +5.77 str.  2 2014/additional images/Runes-warning.jpg rej -1
+   z +5.74 str. 24 2015/images/Plannedp.jpg b5 +1
+   z +7.03 str. 12 2014/additional images/Magicsquare.jpg   mod +1: opaženo   -894.2, nula (200, L = 148039)   -925.1 ±  4.9, max   -901.1 | Gumbel p = 0.00022 → × 26290 = 1 | beam LM -8.96 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.69, 3 F-int.: APYAFIUNELELLABANGSCHATUNTISCHAGUILUFYENFGTU
+   z +6.07 str. 45 2014/additional images/Liber primus page mod +1: opaženo   -929.8, nula (200, L = 342361)   -955.5 ±  4.9, max   -937.8 | Gumbel p = 0.0011 → × 26290 = 1 | beam LM -8.76 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.55, 0 F-int.: UECUMEIJNGDEFOORCWACEFORWOIWEANYIWYOSERUCIET
+   z +5.87 str.  7 [Dukotah] PGP potpisi 2012–2015          b5  +1: opaženo   -714.4, nula (200, L = 41553)   -738.0 ±  5.2, max   -717.3 | Gumbel p = 0.0021 → × 26290 = 1 | beam LM -8.43 (engl. ≈ −4,7; šum ≈ −8,9), put: quadgram -6.74, 0 F-int.: EHSUNIFRTIJTYUJANUINEHUARAEDIGAMECANDSUUDIFI
+EXIT 0 (e56m)
+===== e74 --full (V-BACK × 560.13) Wed Dec 23 02:38:09 UTC 2026 =====
+
+===== e74 =====
+(0) podaci/ext/../dl560/560.13: ključevi mod L = 118818811, rej L = 107677654, b5 L = 172281572 (V-BACK, B = 2, cijele stranice)
+(1) kontrola pomak 12821 (12821): z 80.4, p 9.4e-46 [272 s]
+(1) kontrola slučajni pomak (20623359): z 92.4, p 1.9e-52 [273 s]
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 3900, in _e74_ctl
+    for _ in range(4): _, used = _e71_back(Pt, np.asarray(K[off:off + 3 * n], int), -1, rng=np.random.default_rng(seed)); off = len(K) - used
+                                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 3767, in _e71_back
+    c = (int(p) - sg * int(K[j])) % 29; mx = max(mx, j)
+                           ~^^^
+IndexError: index 255 is out of bounds for axis 0 with size 255
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 3942, in <module>
+    print(f"\n===== {name} ====="); globals()["cmd_" + name](a)
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 3916, in cmd_e74
+    for lab, off, z, p in pool.imap(_e74_ctl, [("pomak 12821", 12821, 741), ("slučajni pomak", int(np.random.default_rng(74).integers(10 ** 6, 10 ** 8)), 742), ("kraj ključa", -1, 743)]):
+                          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 873, in next
+    raise value
+IndexError: index 255 is out of bounds for axis 0 with size 255
+EXIT 1 (e74)
+GOTOVO-NOC Wed Dec 23 02:42:44 UTC 2026
+===== e74 --full (V-BACK × 560.13; ispravljena kontrola na kraju) Wed Dec 23 02:43:33 UTC 2026 =====
+
+===== e74 =====
+(0) podaci/ext/../dl560/560.13: ključevi mod L = 118818811, rej L = 107677654, b5 L = 172281572 (V-BACK, B = 2, cijele stranice)
+(1) kontrola pomak 12821 (12821): z 80.4, p 9.4e-46 [279 s]
+(1) kontrola slučajni pomak (20623359): z 92.4, p 1.9e-52 [280 s]
+(1) kontrola kraj ključa (118818552): z 89.6, p 6.5e-51 [282 s]
+(2) max-stabilnost V-BACK (2·10⁵ → 2·10⁶, str. [5, 20, 33, 49, 52]): predviđeni − izmjereni loc -11.2, +10.6, -4.3, -2.3, +7.5 (β 5.1–14.4); p nule pod predviđanjem: sredina 0.48, < 0,05: 0.071 [448 s]
+(3) nula po stranici (48 × 2·10⁶): β 6.2–14.2 [2383 s]
+   … 22/330 [3435 s]
+   … 44/330 [4429 s]
+   … 66/330 [5303 s]
+   … 88/330 [6239 s]
+   … 110/330 [7194 s]
+   … 132/330 [8104 s]
+   … 154/330 [8991 s]
+   … 176/330 [9805 s]
+   … 198/330 [10629 s]
+   … 220/330 [11465 s]
+   … 242/330 [13080 s]
+   … 264/330 [14768 s]
+   … 286/330 [16224 s]
+   … 308/330 [17583 s]
+   … 330/330 [18911 s]
+(4) 330 testova: z sredina -0.15, sd 1.03, max 3.49; najmanji p 0.00639 × 330 = 1 [18911 s]
+   str. 20 mod +1: z +3.49, p 0.00639 × 330 = 1; tekst (E51 put, približno): IADNEEATMESTDETHFCHEATALTGUMPHUGSSLATEGPIARLLYNGTHBEADOCEOIN
+   str. 43 rej -1: z +3.18, p 0.0095 × 330 = 1; tekst (E51 put, približno): UGAWCRSIEOWOTAELGARAMTHIFBTIXIDUNGRGPMHCETBNNGWNANUSOEAUHSTY
+   str.  2 b5 +1: z +2.85, p 0.0144 × 330 = 1; tekst (E51 put, približno): JSDYHCTHESRWTHDOEJLJBTHBNPOATROTHNIAHEDOTHJNGSOERYFWCAEEAFLT
+EXIT 0 (e74b)
+GOTOVO-E74 Wed Dec 23 08:05:13 UTC 2026
