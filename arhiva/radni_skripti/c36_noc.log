@@ -1,0 +1,119 @@
+===== e76 Wed Dec 23 16:04:21 UTC 2026 =====
+
+===== e76 =====
+(0) 328 lokalno ravnih tokova, 212.1 M simbola [577 s]
+(1) kontrola na toku „slika 06 R LSB b5” (499581 simb.), lokalno ravni prozor (pomak 445353, razmak do kraja 53969): z 68.7 [590 s]
+(1) kontrola na toku „slika 06 R LSB b5” (499581 simb.), kraj toka (pomak 499326, razmak do kraja 3): z 45.7 [601 s]
+   nula back (L: skupni sd) 2000: 19.5, 20000: 16.4, 200000: 14.3, 2000000: 13.8; faktor stranice 0.60–1.37 [601 s]
+   … 50/656 [2564 s]
+   … 100/656 [3633 s]
+   … 150/656 [4584 s]
+   … 200/656 [5499 s]
+   … 250/656 [6299 s]
+   … 300/656 [7090 s]
+   … 350/656 [7850 s]
+   … 400/656 [8566 s]
+   … 450/656 [9269 s]
+   … 500/656 [9890 s]
+   … 550/656 [10351 s]
+   … 600/656 [10495 s]
+   … 650/656 [10523 s]
+(3) V-BACK × 328 lokalnih tokova × ± × 55 str. = 36080 testova: z sredina -0.09, sd 1.11, max 6.85; z > 4: 0.377%; Gumbelov mod šuma ≈ 7.73 [10525 s]
+   z +6.85 str. 43 2014/additional images/Liber primus pages/Onion_3_v3.jpg rej -1
+   z +6.82 str. 33 LP slika 30.jpg rej +1
+   z +6.77 str.  0 LP slika 63.jpg mod +1
+   z +6.65 str. 40 LP slika 46.jpg mod -1
+   z +6.61 str. 44 LP slika 33.jpg rej +1
+   z +6.85 str. 43 2014/additional images/Liber primus pages/Onion_3_ -1: 200 nula (L = 307552) → Gumbel p 0.000145 × 36080 = 1; početak 43108, 6 koraka natrag; tekst: OSJNHAFOEDBUYAEEOEASOISTTHATYIMAYPNGFBEAEOBOENGEEASJAGHTLTMF
+   z +6.82 str. 33 LP slika 30.jpg rej +1: 200 nula (L = 557392) → Gumbel p 0.00026 × 36080 = 1; početak 62175, 7 koraka natrag; tekst: CEAMUNNGJOHTHMOFRDDGJEEMSBFYEUUAYONRYHWHELBLDIFMCNGFHIAMOEAT
+   z +6.77 str.  0 LP slika 63.jpg mod +1: 200 nula (L = 779656) → Gumbel p 0.00032 × 36080 = 1; početak 615423, 9 koraka natrag; tekst: FPRECEIYYIASWXJBCSSDFTHEGEOOMYPNDXAUONGJHTPAEOUONGPHUWCONMMR
+EXIT 0 (e76)
+===== e77 Wed Dec 23 19:02:06 UTC 2026 =====
+
+===== e77 =====
+(0) 41 izvora (iz 328 lokalnih tokova), 14.6 MB; LM višejezični, prvih 120 runa [589 s]
+(1) kontrola na „/2014/additional images/Liber primus pages/Pg4.jpg” (2070134 simb.), sredina toka (pomak 1623269): z 38.1, početak TOČAN, točnih runa 87% [623 s]
+(1) kontrola na „/2014/additional images/Liber primus pages/Pg4.jpg” (2070134 simb.), kraj toka (pomak 2069764): z 64.2, početak TOČAN, točnih runa 84% [658 s]
+   nula V-SILENT po duljini ključa (L: skupni sd) 2000: 7.5, 20000: 6.2, 200000: 5.6, 2000000: 4.8; faktor stranice 0.66–1.18 [658 s]
+   … 40/164 [1686 s]
+   … 80/164 [2097 s]
+   … 120/164 [2152 s]
+   … 160/164 [2175 s]
+(2) V-SILENT × 41 izvora × 2 × ± × 55 str. = 9020 testova: z sredina +0.34, sd 1.15, max 6.19; z > 4: 0.665%; Gumbelov mod šuma ≈ 6.65 [2177 s]
+   z +6.19 str. 37 /../ext3/cij/2016/2016/additional images/4gq25.jpg r36 +1
+   z +6.18 str. 37 /../ext3/cij/2016/2016/additional images/4gq25.jpg m36 +1
+   z +6.10 str.  9 /2014/additional images/Liber primus pages/Pg1.jpg r36 +1
+   z +6.07 str.  4 2014/additional images/Liber primus pages/Huh2.jpg r36 +1
+   z +6.03 str. 46 dditional images/Liber primus pages/Onion_3_v3.jpg m36 +1
+   str. 37 ij/2016/2016/additional images/4gq25.jpg r36 +1, 120 runa: nula istog ključa → z +3.42, Gumbel p 1.22e-02 (× 9020 = 1); rang na stranicama 1/52; tekst: H·NI·RUHNO·WA·SA·O·SA·TI·MULU·A·P·DEFELLT·GA·NASPAC·UCA·ARTA
+   str. 37 ij/2016/2016/additional images/4gq25.jpg r36 +1, 228 runa: nula istog ključa → z +0.71, Gumbel p 2.36e-01 (× 9020 = 1); rang na stranicama 13/41; tekst: BA·NI·BI·NU·RU·N·AT·OSE·MILIAR·PUPPIAJ·RADA·GUEO·CAN·NG·HI·N
+   str. 37 ij/2016/2016/additional images/4gq25.jpg m36 +1, 120 runa: nula istog ključa → z +3.59, Gumbel p 1.11e-02 (× 9020 = 1); rang na stranicama 1/52; tekst: H·NI·RUHNO·WA·SA·O·SA·TI·MULU·A·P·DEFELLT·GA·NASPAC·UCA·ARTA
+   str. 37 ij/2016/2016/additional images/4gq25.jpg m36 +1, 228 runa: nula istog ključa → z +0.71, Gumbel p 2.29e-01 (× 9020 = 1); rang na stranicama 11/41; tekst: BA·NI·BI·NU·RU·N·AT·OSE·MILIAR·PUPPIAJ·RADA·GUEO·CAN·NG·HI·N
+   str.  9 tional images/Liber primus pages/Pg1.jpg r36 +1, 120 runa: nula istog ključa → z +4.51, Gumbel p 3.30e-03 (× 9020 = 1); rang na stranicama 1/52; tekst: OUC·NACUNLARANGT·ACA·UNGISIHANJIJICAE·NNAAN·ENGCANTIAFFEDOSI
+   str.  9 tional images/Liber primus pages/Pg1.jpg r36 +1, 268 runa: nula istog ključa → z +1.19, Gumbel p 1.29e-01 (× 9020 = 1); rang na stranicama 2/21; tekst: CU·C·NDA·MUUMO·AFAUTREN·FORACUNDI·TI·JIDH·FOIS·M·FORMA·GOBIC
+EXIT 0 (e77)
+GOTOVO-NOC36 Wed Dec 23 19:57:12 UTC 2026
+===== e78 (V-TWOLAYER test snage, poslužitelj) Wed Dec 23 19:57:13 UTC 2026 =====
+
+===== e78 =====
+   n = 120, ključ 10000, kraj: z 15.1 (ključ samo oko pravog mjesta: z 15.1) [10 s]
+   n = 120, ključ 10000, sredina: z 15.9 (ključ samo oko pravog mjesta: z 15.9) [10 s]
+   n = 120, ključ 10000, sredina: z 37.2 (ključ samo oko pravog mjesta: z 37.2) [11 s]
+   n = 262, ključ 10000, sredina: z 10.9 (ključ samo oko pravog mjesta: z 10.9) [31 s]
+   n = 262, ključ 10000, sredina: z 37.0 (ključ samo oko pravog mjesta: z 37.0) [55 s]
+   n = 262, ključ 10000, kraj: z 37.0 (ključ samo oko pravog mjesta: z 37.0) [80 s]
+   n = 120, ključ 100000, sredina: z 30.7 (ključ samo oko pravog mjesta: z 30.7) [123 s]
+   n = 120, ključ 100000, sredina: z 37.1 (ključ samo oko pravog mjesta: z 37.1) [132 s]
+   n = 120, ključ 100000, kraj: z 1.7 (ključ samo oko pravog mjesta: z 1.7) [138 s]
+   n = 262, ključ 100000, sredina: z 35.4 (ključ samo oko pravog mjesta: z 35.4) [358 s]
+   n = 262, ključ 100000, sredina: z 26.9 (ključ samo oko pravog mjesta: z 26.9) [398 s]
+   n = 262, ključ 100000, kraj: z 53.1 (ključ samo oko pravog mjesta: z 53.1) [402 s]
+(1) n = 120, ključ 10000: najslabija 15.1, sredina 22.7
+(1) n = 120, ključ 100000: najslabija 1.7, sredina 23.2
+(1) n = 262, ključ 10000: najslabija 10.9, sredina 28.3
+(1) n = 262, ključ 100000: najslabija 26.9, sredina 38.5
+(2) kriterij §123 (262 rune, ključ 10⁵: najslabija ≥ 8 i sredina ≥ 12): PROLAZI
+EXIT 0 (e78)
+GOTOVO-E78 Wed Dec 23 20:03:55 UTC 2026
+bash: -c: line 1: syntax error near unexpected token `('
+bash: -c: line 1: `python3 -X utf8 cicada_istrazivanje.py --ext podaci/ext e79; echo EXIT $? (e79)'
+
+===== e79 =====
+Traceback (most recent call last):
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 4224, in <module>
+    print(f"\n===== {name} ====="); globals()["cmd_" + name](a)
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 4199, in cmd_e79
+    t0 = time.time(); C, N, BND, LP, glob_f, local_f = _e50_tools(); LM = _e51_lm(4); SS = _e51_sources(); P55 = list(range(55)); P0 = np.concatenate(_lp1_sections())
+                                                                                           ~~~~~~~~~~~~^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 2301, in _e51_sources
+    ns = _ap.Namespace(img=_E51["img"]); S = _e49_sources(ns)
+                           ~~~~^^^^^^^
+KeyError: 'img'
+EXIT 1 (e79)
+
+===== e79 =====
+(1) kontrola: LP1 tekst 262 runa na samom kraju ključa od 1.100 (pomak 830): z 24.0 (20 nula) [6 s]
+(2) nula 40 × L = 1.100 po stranici: sd 2.8–7.5 [136 s]
+(3) V-TWOLAYER × payloadi: 990 testova; z sredina -0.07, sd 1.07, max 5.10; z > 4: 0.202%; Gumbelov mod šuma ≈ 4.93 [200 s]
+   z +5.10 str. 22 payload 2014-01-liber-primus-hash-block-outguess b5 +1: 200 nula (L = 1430) → Gumbel p 0.0144 × 990 = 1 [210 s]
+   z +4.56 str. 41 payload 2014-01-liber-primus-hash-block.bin b5 +1: 200 nula (L = 1437) → Gumbel p 0.00227 × 990 = 1 [230 s]
+   z +3.96 str. 18 payload 2014-01-liber-primus-hash-block.bin mod -1: 200 nula (L = 991) → Gumbel p 0.011 × 990 = 1 [241 s]
+EXIT 0 (e79)
+===== e81 --full (V-TWOLAYER × vlastite LP slike i pikseli) Wed Dec 23 20:11:02 UTC 2026 =====
+GOTOVO-NOC36 Wed Dec 23 20:11:02 UTC 2026
+
+===== e81 =====
+(1) kontrola: LP1 tekst 262 runa na samom kraju pikselnog toka (499581 simb.; pomak 499250, razmak 33): z 24.5 [950 s]
+GOTOVO-NOC36 Wed Dec 23 22:22:33 UTC 2026
+(2) nula V-TWOLAYER (L: sd sredina po stranicama) 2000: 4.8, 20000: 4.2, 200000: 3.7, 2000000: 3.6 [10200 s]
+(a) stranica ↔ vlastita LP slika: 330 testova; z sredina -0.11, sd 1.15, max 4.31; z > 4: 0.606%; Gumbelov mod šuma ≈ 4.07 [11801 s]
+   z +4.31 str. 26 LP slika 43.jpg -1 (L = 674207): 200 nula → Gumbel p 0.0136 × 330 = 1 [12938 s]
+   z +4.15 str. 50 LP slika 68.jpg +1 (L = 658868): 200 nula → Gumbel p 0.00255 × 330 = 0.843 [13339 s]
+   z +3.77 str. 20 LP slika 37.jpg +1 (L = 483315): 200 nula → Gumbel p 0.029 × 330 = 1 [14244 s]
+(b) 21 pikselni tok: 2310 testova; z sredina +0.00, sd 1.17, max 6.94; z > 4: 0.649%; Gumbelov mod šuma ≈ 5.59 [20406 s]
+   z +6.94 str. 38 (15, 'R LSB b5') -1 (L = 246948): 200 nula → Gumbel p 0.00265 × 2310 = 1; isti ključ na ostalim stranicama: rang 15/55 [20882 s]
+   z +6.72 str. 38 (16, 'R LSB b5') -1 (L = 267864): 200 nula → Gumbel p 0.00345 × 2310 = 1; isti ključ na ostalim stranicama: rang 15/55 [21414 s]
+   z +6.29 str. 38 (14, 'R LSB b5') -1 (L = 317229): 200 nula → Gumbel p 0.0073 × 2310 = 1; isti ključ na ostalim stranicama: rang 15/55 [22001 s]
+EXIT 0 (e81)
+GOTOVO-E81 Thu Dec 24 02:17:43 UTC 2026

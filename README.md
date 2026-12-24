@@ -1,9 +1,9 @@
 # Liber Primus LP2 — reproducible cryptanalysis and exclusion record
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
-This repository is a reproducible record of what was tested, how, and with what power — 35 research cycles (Dec 2026), each with a positive control and a calibrated null.
+This repository is a reproducible record of what was tested, how, and with what power — 36 research cycles (Dec 2026), each with a positive control and a calibrated null.
 **Final report (English): `REPORT.md`** — what was excluded, under which construction, for which plaintext languages, with what power. Preregistration record: `PREREGISTRATION.md`.
-The full log is in Croatian (`research_ledger.md`, §0–§121; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+The full log is in Croatian (`research_ledger.md`, §0–§129; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -38,6 +38,10 @@ A rejection always holds only for the modelled mechanism.
 | **V-SILENT re-run with a multilingual quadgram** on 120-rune prefixes (covers 28/29 languages): payloads + 87 sources, bytes of 75 LP images, 21 pixel streams, own image, `560.13` | E62–E64, E67 with the multilingual LM; key-specific null (E73) for the non-uniform pixel streams | max z 6.80 / 6.24 / — / 3.17 / 2.84, all p × N = 1 or below noise | §117 |
 | **V-DELETE re-run with a multilingual quadgram** on full pages: payloads + 478 streams (27,280 tests) | E56 multilingual; **reduced power** (English LP1 control z 3.4 at 262 runes) | max z 7.03 < noise mode 7.49 | §119 |
 | **V-NULL** (a null rune is printed on a collision): payloads (990 tests), and all sources previously scanned with E51 | E65; the plain E51 scan has full power for V-NULL (weakest control z 20.5) | max z 4.31 < Gumbel mode 4.93; earlier E51 negatives carry over | §102, §107 |
+| **V-DELETE × `560.13`**: mod/rej/b5 × ± × 55 full pages, any offset in 1.19·10⁸ (330 tests) | E75 (E56 + max-stability, validated for E56, conservative); controls z 22.4 / 37.5 / 29.0 incl. the very end of the key | max z 3.25, min p × 330 = 1; decoded text unreadable | §124 |
+| **V-BACK × 328 locally flat streams** × 55 full pages (36,080 tests) | E76; controls on a real non-stationary stream z 68.7, and 45.7 at its very end | max z 6.85 < Gumbel mode 7.73, p × N = 1 | §125 |
+| **V-SILENT × sources of the locally flat streams** (41 sources, 14.6 MB, multilingual LM, 120 runes; 9,020 tests) | E77; controls z 38.1 and 64.2 at the end of the stream | max z 6.19 < noise 6.65; candidates with a key-specific null p × N = 1 | §125 |
+| **V-TWOLAYER** (strict skip + a shift that jumps with p 0.186 per rune): payloads (990), page ↔ own LP image (330), 21 pixel streams (2,310), full pages | E78 own Viterbi over shift × alignment (power test: weakest control z 26.9 at 262 runes; reproduced to the digit on a second computer) + C kernel; controls at the end of the key z 24 | max z 5.10 / 4.31 / 6.94, best p × N ≥ 0.84; English LM only | §126–§129 |
 
 **Correction (cycle 32, §107).** A code review found that the V-SILENT scan skipped the last ≈ 256 offsets of every key (≈ 26 % of the offsets for the ~1,000-byte payloads, median 0.33 % for the 87 sources, ≤ 0.15 % for the LP images). It is fixed; E62, E64 and E67 were re-run with full coverage and remain negative. `560.13` (E63) was not re-run, the gap there is ≈ 2·10⁻⁶ of the offsets.
 
@@ -55,7 +59,7 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 6. **Plant controls at the end of the key too**, not only in the middle: ours did not, and missed an off-by-range error (§107).
 
 ## Not tested (deliberately)
-V-SILENT and V-BACK for the 328 local streams; V-TWOLAYER; V-DELETE with `560.13`; V-DELETE/F-interrupters with `560.13` and with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-TWOLAYER for the 87 flat sources, the 75 LP images and `560.13` (running, plan §128), and for other languages / pages under 262 runes; V-DELETE/F-interrupters with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```

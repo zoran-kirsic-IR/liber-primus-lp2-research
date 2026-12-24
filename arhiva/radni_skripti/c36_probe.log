@@ -1,0 +1,12 @@
+
+===== e76 =====
+(0) 328 lokalno ravnih tokova, 212.1 M simbola [668 s]
+(1) kontrola na toku „slika 06 R LSB b5” (499581 simb.), lokalno ravni prozor (pomak 445353, razmak do kraja 53969): z 68.7 [682 s]
+(1) kontrola na toku „slika 06 R LSB b5” (499581 simb.), kraj toka (pomak 499326, razmak do kraja 3): z 45.7 [696 s]
+EXIT 0
+
+===== e77 =====
+(0) 114 izvora (iz 328 lokalnih tokova), 66.3 MB; LM višejezični, prvih 120 runa [635 s]
+(1) kontrola na „LP slika 10.jpg” (4240332 simb.), sredina toka (pomak 3328898): z 24.7, početak TOČAN, točnih runa 93% [709 s]
+(1) kontrola na „LP slika 10.jpg” (4240332 simb.), kraj toka (pomak 4239964): z 22.2, početak TOČAN, točnih runa 84% [782 s]
+EXIT 0

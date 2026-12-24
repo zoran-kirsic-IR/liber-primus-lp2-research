@@ -2121,3 +2121,111 @@ Logovi `c35_noc.log` (izvod) i `c35_e74_put.log` (isti izvod iz kontrolnih toča
 2. Jača instrumentacija za V-DELETE na drugim jezicima (snaga višejezičnog E56 slaba, §119).
 3. V-TWOLAYER: nema instrumenta; prvo definicija i kontrola.
 4. Odgovor u issueu #62 (korisnik).
+
+# CIKLUS 36 — V-DELETE × `560.13` (prijedlog §121/1)
+
+## 122. Plan (zapisan i commitan prije mjerenja; objavljen u javnom repozitoriju prije izvoda)
+
+**Pitanje.** Je li `560.13` ključ neke stranice LP2 pod V-DELETE (strogi filtar + brisanje δ = 0,187; uz LP1 F-interruptere), uz ključ ispočetka na svakoj stranici i bilo koji pomak? To je zadnja od Dukotahovih konstrukcija s instrumentom koja na `560.13` još nije skenirana.
+
+**Instrument:** E56 (`_e51_scan(..., fint=True, dl=2)`, C jezgra), **engleski kvadrigram**, jer višejezični ima smanjenu snagu (§119). Pokrivenost jezika (§113): engleski i francuski na 120 runa; 7/29 jezika (eng, deu, fra, spa, ita, ron, swe) na 262 rune. Cijele stranice; mod/rej/b5 × ± × 55 = **330 testova** (nova naredba `e75 --full`).
+
+**Kontrole:** LP1 tekst (263 rune nakon brisanja) šifriran V-DELETE-om ključem 560.13 mod od pomaka 12821, od slučajnog pomaka i **na samom kraju ključa**. Kriterij instrumenta: kontrole p < 10⁻³.
+
+**Nula:**
+- max-stabilnost za E56 dosad nije provjerena, pa najprije korak provjere: 5 stranica, 48 nula na 2·10⁵ i 48 na 2·10⁶. Kriterij: p nule pod predviđanjem ≈ uniformno (sredina ≈ 0,5, udio < 0,05 ≈ 0,05); ako ne prođe, sken se ne tumači.
+- zatim 48 × 2·10⁶ po stranici + max-stabilnost do L.
+
+**Odluka:** negativ ako je najmanji p × 330 ≳ 0,05 i ako tri najbolja kandidata (tekst E56 putom, `_e51_path` s fint/dl) nisu čitljiva. Svaki kandidat s p × 330 < 0,05 dobiva dodatnu provjeru: 200 nula iste duljine i modela, dekodiranje, cijela stranica s drugim izvorom nule.
+
+**Procjena:** ≈ 7–8 h u C-u (4 jezgre).
+
+## 123. Plan za noć 23./24. 12. (zapisan i commitan prije mjerenja; objavljen u javnom repozitoriju prije izvoda)
+
+Redoslijed nakon `e75 --full` (§122); sve u C jezgrama, kontrolne točke:
+
+**(1) V-BACK × 328 lokalno ravnih tokova** (E50(3): pikseli 21, E48 tokovi 216, datoteke 91; ukupno ≈ 212 M simbola), ključ ispočetka na svakoj stranici, bilo koji pomak, cijele stranice, ± (nova naredba `e76 --full`). Nula: mreža E65 V-BACK (`_g5`, kao §116). Kontrole: LP1 tekst šifriran V-BACK-om stvarnim nestacionarnim tokom (u lokalno ravnom prozoru) i jedan na samom kraju toka; kriterij: z ≥ 10. Odluka: max z prema Gumbelovu modu šuma; tri najbolja: 200 nula iste duljine, p × N, tekst V-BACK putom; ako je raspodjela z pomaknuta (sredina > +0,3, kao u §104), kandidati dobivaju i nulu istog ključa (E73-način).
+
+**(2) V-SILENT × lokalno ravni tokovi** (bez piksela, koji su već u §117): izvorni bajtovi E48 tokova i datoteka iz (1), preslikani m36/r36, ±, prvih 120 runa, višejezični LM (28/29 jezika), nula `_m120` (nova naredba `e77 --full`). Kontrola na stvarnom toku, i na kraju toka. Odluka kao (1); za neravnomjerne ključeve kandidati se ocjenjuju nulom istog ključa (E73).
+
+**(3) V-TWOLAYER — test snage prije skena** (nova naredba `e78`): A = strict(P, K, 29), C = A + s, pomak s skače na novu uniformnu vrijednost s vjerojatnošću 0,186 po runi (definicija `arhiva/agenti_c27/`). Dekoder: Viterbi nad (poravnanje ključa × pomak 0..28), strogo pravilo, kvadrigram. Kontrole: LP1 tekst, ključ 10⁴ i 10⁵, posađen u sredini i na kraju, n = 120 / 262; z iz 8 nula na istom šifratu.
+- Kriterij snage (za sken): na 262 rune najslabija od 3 kontrole z ≥ 8, sredina ≥ 12, uz ključ 10⁵.
+- Ako prolazi: plan skena (payloadi + 87 izvora) u zasebnom §. Ako ne prolazi: V-TWOLAYER se zapisuje kao **NIJE TESTIRANO (instrument nema snagu)**, s izmjerenim brojevima, jer s ključem iste duljine i pravim pomakom dekoder ne može razlikovati pravi ključ od šuma.
+
+## 124. E75: V-DELETE × `560.13` — rezultat (plan §122)
+
+Log `arhiva/radni_skripti/c36_e75.log` (`e75 --full`, ≈ 6,2 h u C-u).
+- **Kontrole** (LP1 tekst, 263 rune nakon brisanja, V-DELETE s ključem 560.13 mod): pomak 12821 z 22,4, p 1,9·10⁻¹³; slučajni pomak 66.722.841 z 37,5, p 7,8·10⁻²²; **na samom kraju ključa** (pomak 118.818.460, razmak do kraja 3) z 29,0, p 4·10⁻¹⁷ → kriterij §122 (p < 10⁻³) PROŠAO.
+- **Max-stabilnost za E56** (5 stranica, 48 + 48 nula): predviđeni − izmjereni loc +2,6 / +6,2 / −1,0 / +1,6 / +1,5 (β 3,2–5,6); p nule pod predviđanjem sredina 0,60, udio < 0,05 0,021 → prolazi, s odstupanjem u konzervativnom smjeru (predviđena nula malo viša, p sustavno nešto veći; ne može stvoriti lažni pozitiv).
+- Nula po stranici 48 × 2·10⁶: β 2,9–7,1.
+- **330 testova** (mod/rej/b5 × ± × 55 cijelih stranica): z sredina −0,12, sd 1,07, **max 3,25**; najmanji p 0,0087 × 330 = 1. Tri najbolja (E56 put): str. 17 mod −1 (početak 25.290.031) `STILEDCHWPLAYHADSAWEDSCASMOAWHEAD…`; str. 38 mod +1 (84.216.988) `CHADANGETEFIRMSIDNGHEAHHEOBDATNG…`; str. 47 mod −1 (70.713.660) `UTMERCOMPETAHEAUYWITTHIRDIATERNG…` — nečitljivo (kratke engleske riječi nastaju iz slobode brisanja, kao u šumu).
+
+**Zaključak §124 — ODBAČENO U TESTIRANOM MODELU:** `560.13` (mod/rej/b5, ±, bilo koji pomak u 1,19·10⁸, ključ ispočetka na svakoj stranici, cijele stranice) nije ključ nijedne stranice LP2 pod V-DELETE (+ LP1 F-interrupteri; E56, dl = 2). Jezici: engleski i francuski pouzdano, 7/29 na stranicama pune duljine (§113). Time je `560.13` skeniran pod svim Dukotahovim konstrukcijama koje imaju instrument (KEYSKIP §87, kompozicije §90, V-SILENT §98/§117, V-BACK §120, V-DELETE ovdje; V-NULL preko E51); ostaje samo V-TWOLAYER (§123/3).
+
+## 125. Noć §123 — (1) V-BACK i (2) V-SILENT × lokalno ravni tokovi
+
+Log `arhiva/radni_skripti/c36_noc.log` (probe kontrola: `c36_probe.log`).
+
+**(1) V-BACK × 328 lokalno ravnih tokova** (`e76 --full`, `CK_SUFIKS=_g5`; 212,1 M simbola; ≈ 2,9 h):
+- Kontrole na stvarnom nestacionarnom toku („slika 06 R LSB b5”, 499.581 simb.): u lokalno ravnom prozoru z 68,7; **na samom kraju toka** (razmak 3) z 45,7 → kriterij §123 (z ≥ 10) PROŠAO.
+- Nula: mreža E65 V-BACK iz §116 (sd 19,5 → 13,8).
+- **36.080 testova**: z sredina −0,09, sd 1,11 (raspodjela nije pomaknuta), **max 6,85** (Gumbelov mod šuma 7,73). Tri najbolja (`Onion_3_v3.jpg rej −1` str. 43; `LP slika 30.jpg rej +1` str. 33; `LP slika 63.jpg mod +1` str. 0): 200 nula iste duljine → Gumbel p 1,5·10⁻⁴ / 2,6·10⁻⁴ / 3,2·10⁻⁴ → × 36.080 = 1; tekst V-BACK putom (6–9 koraka natrag) nečitljiv.
+
+**(2) V-SILENT × lokalno ravni tokovi** (`e77 --full`, višejezični LM, 120 runa, `_m120`): 41 izvor (E48 tokovi i datoteke iz 328 lokalnih tokova, bez piksela i bajtova LP slika — oni su u §117), 14,6 MB.
+- Kontrole na stvarnom toku (`Pg4.jpg`, 2.070.134 simb.): sredina z 38,1, točan početak, 87 % runa; **kraj toka** z 64,2, točan početak, 84 % runa.
+- **9.020 testova**: z sredina +0,34, sd 1,15 (blago pomaknuto, neravnomjerni ključevi), **max 6,19** (mod šuma 6,65). Tri najbolja, s nulom istog ključa (E73-način):
+  - `4gq25.jpg r36 +1`, str. 37: 120 runa z +3,42, p 0,012 (× 9.020 = 1); cijela stranica z +0,71, p 0,24, isti ključ jednako dobar na 12 drugih stranica (rang 13/41);
+  - isti izvor, `m36 +1`: 120 runa p 0,011; cijela stranica p 0,23, rang 11/41;
+  - `Pg1.jpg r36 +1`, str. 9: 120 runa z +4,51, p 0,0033 (× N = 1); cijela stranica z +1,19, p 0,13, rang 2/21;
+  - tekstovi nečitljivi.
+
+**Zaključak §125 — ODBAČENO U TESTIRANOM MODELU:** nijedan od 328 lokalno ravnih tokova nije ključ nijedne stranice pod V-BACK (cijele stranice; jezici 27–29/29), i nijedan izvor tih tokova pod V-SILENT (120 runa, višejezični LM; 28/29 jezika). Time su lokalno ravni tokovi skenirani pod KEYSKIP (§84), kompozicijama (§94), V-BACK i V-SILENT; ostaje V-DELETE na kratkim stranicama i V-TWOLAYER.
+
+## 126. E78 (V-TWOLAYER test snage) i plan skena (zapisan i commitan prije skena; objavljen u javnom repozitoriju)
+
+**E78** (log `c36_noc.log`; isto pokrenuto i na korisnikovu laptopu, Windows, 8 radnika: prvih 6 kontrola **identično do znamenke** — neovisna reprodukcija na drugom računalu i sustavu): LP1 tekst, V-TWOLAYER (strict + pomak koji skače s vjerojatnošću 0,186), z iz 8 nula na istom šifratu; „ključ samo oko pravog mjesta” u svim slučajevima daje isti z kao sken cijelog ključa (maksimum je na pravom mjestu):
+
+| n | ključ | kontrole (sredina, sredina, kraj) | najslabija / sredina |
+|---|---|---|---|
+| 120 | 10⁴ | 15,9 · 37,2 · 15,1 | 15,1 / 22,7 |
+| 120 | 10⁵ | 30,7 · 37,1 · **1,7** | 1,7 / 23,2 |
+| 262 | 10⁴ | 37,0 · 10,9 · 37,0 | 10,9 / 28,3 |
+| 262 | 10⁵ | 35,4 · 26,9 · 53,1 | **26,9 / 38,5** |
+
+→ Kriterij §123 (262 rune, ključ 10⁵: najslabija ≥ 8, sredina ≥ 12) **PROŠAO**. Na 120 runa jedna kontrola ima z 1,7 i na pravom mjestu (nije rub, nego slaba snaga za taj tekst) → sken samo na **cijelim stranicama**. Instrument: Viterbi nad (pomak × poravnanje), preskoci uz isti pomak (aproksimacija, ≈ 0,6 % runa).
+
+**Plan skena V-TWOLAYER:**
+1. **Noćas: payloadi** (3 payloada × mod/rej/b5 × ± × 55 cijelih stranica = 990 testova; nova naredba `e79`). Nula: 40 slučajnih ključeva duljine 1.100 po stranici (z po stranici); tri najbolja: 200 nula točne duljine na toj stranici, Gumbel, p × 990. Kontrola u izvodu: LP1 tekst (262 rune) posađen na samom kraju slučajnog ključa duljine 1.100. Odluka: negativ ako je max z ≈ ili ispod Gumbelova moda šuma i p × 990 ≳ 0,05. Ograničenje: za V-TWOLAYER nema funkcije puta (tekst kandidata se ne ispisuje).
+2. **C jezgra za V-TWOLAYER** (ista ocjena kao numpy na slučajnim ulazima; provjera kao `e69`) i izmjereno trajanje skena 87 izvora (36 M simbola) i `560.13`. Sam sken tih izvora (procjena ≥ 1 dan i s C jezgrom) tek uz korisnikovu odluku.
+
+## 127. Plan: V-TWOLAYER × vlastite LP slike i pikselni tokovi (zapisan i commitan prije izvoda; objavljen u javnom repozitoriju)
+
+C jezgra za V-TWOLAYER (`_e78_scanc`, provjera `e80`): 120/120 slučajnih ulaza identično numpy inačici; ≈ 33 µs po pomaku i stranici uz zauzet procesor (≈ 7× brže od numpy). Procjena: 87 izvora ≈ 14 h, `560.13` ≈ 3 dana, bajtovi 75 LP slika ≈ 20 h — ti skenovi samo uz korisnikovu odluku (§126).
+
+Manji skenovi za noć (nova naredba `e81 --full`, cijele stranice, C jezgra):
+- (a) **stranica ↔ bajtovi vlastite LP slike** (kao E63 (A)): 55 str. × mod/rej/b5 × ± = **330 testova**.
+- (b) **21 pikselni tok LP slika** (E50(3)) × ± × 55 str. = **2.310 testova**.
+- Nula: mreža V-TWOLAYER po stranici i duljini (40 × 2·10³, 24 × 2·10⁴, 16 × 2·10⁵, 8 × 2·10⁶), log-linearna interpolacija. Tri najbolja u (a): 200 nula točne duljine; u (b): nula istog ključa (200 slučajnih šifrata s pravilom protiv dvojki + ostale stranice), jer su pikselni tokovi neravnomjerni (§104).
+- Kontrola u izvodu: LP1 tekst (262 rune) posađen na samom kraju stvarnog pikselnog toka. Kriterij: z ≥ 10.
+- Odluka: max z prema Gumbelovu modu šuma; p × N ≳ 0,05 → negativ.
+
+## 128. Plan: veliki V-TWOLAYER skenovi (korisnik odobrio 23. 12.; zapisan i commitan prije izvoda; objavljen u javnom repozitoriju)
+
+Nakon `e81` (§127), redom (nova naredba `e82 --full`, C jezgra, cijele stranice, ±, ključ ispočetka na svakoj stranici, bilo koji pomak):
+1. **87 globalno ravnih izvora**, preslikavanja **mod i rej** (158 ključeva, ≈ 67 M simbola; b5, još ≈ 50 M, nije uključen: moguće proširenje) → ≈ 17.000 testova, procjena ≈ 15 h. Nula: mreža `e81_nula` (2·10³ … 2·10⁶, log-linearno).
+2. **75 LP slika**, mod i rej (150 ključeva, ≈ 99 M simbola) → 16.500 testova, procjena ≈ 22 h. Ista nula.
+3. **`560.13`**, mod i rej → 220 testova, procjena ≈ 2,5 dana. Najprije provjera max-stabilnosti za V-TWOLAYER (5 stranica, 24 nule na 2·10⁵ i 24 na 2·10⁶; kriterij p nule pod predviđanjem ≈ uniformno), zatim 24 nule na 2·10⁶ po stranici + max-stabilnost do L.
+- Kontrole: LP1 tekst (262 rune) na samom kraju najvećeg ključa skupa (za `560.13` i od pomaka 12821); kriterij z ≥ 10 (za `560.13` p < 10⁻³).
+- Kandidati: tri najbolja po skupu → 48 nula na min(L, 2·10⁵) na toj stranici + max-stabilnost do L, p × N. Tekst se ne ispisuje (nema funkcije puta za V-TWOLAYER).
+- Odluka: negativ ako je max z ≈ ili ispod Gumbelova moda šuma i p × N ≳ 0,05. Svaki kandidat s p × N < 0,05 dobiva dodatnu provjeru prije bilo kakvog zaključka.
+
+## 129. V-TWOLAYER × payloadi (E79), vlastite LP slike i pikseli (E81) — rezultati (planovi §126, §127)
+
+Log `arhiva/radni_skripti/c36_noc.log`.
+- **E79 — payloadi** (numpy dekoder): kontrola na samom kraju ključa od 1.100 z 24,0; nula 40 × L = 1.100 po stranici (sd 2,8–7,5). **990 testova**: z sredina −0,07, sd 1,07, **max 5,10** (Gumbelov mod šuma 4,93). Tri najbolja (200 nula točne duljine): p 0,0144 / 0,00227 / 0,011 → × 990 = 1.
+- **C jezgra** (`_e78_scanc`, `e80`): 120/120 slučajnih ulaza identično numpy dekoderu; raspored po pomaku ključa ≈ 3× brži od prve C inačice, ≈ 7× od numpy (≈ 33 µs po pomaku i stranici uz zauzet procesor).
+- **E81** (C jezgra): kontrola LP1 tekst na kraju stvarnog pikselnog toka (razmak 33) z 24,5; nula V-TWOLAYER po duljini (sd sredina 4,8 / 4,2 / 3,7 / 3,6 za 2·10³ … 2·10⁶).
+  - **(a) stranica ↔ vlastita LP slika**, 330 testova: z sredina −0,11, sd 1,15, **max 4,31** (mod šuma 4,07); tri najbolja (200 nula točne duljine): str. 26 slika 43 p 0,0136 × 330 = 1; str. 50 slika 68 p 0,0026 × 330 = 0,84 (str. 50 ima samo 92 rune); str. 20 slika 37 p 0,029 × 330 = 1.
+  - **(b) 21 pikselni tok**, 2.310 testova: z sredina +0,00, sd 1,17, **max 6,94** (mod šuma 5,59; vjerojatnost takvog maksimuma pod Gumbelovim repom ≈ 0,16). Tri najbolja su **sva sa str. 38** (slike 15, 16, 14, `R LSB b5`, −1); nula istog ključa: p 0,0027 / 0,0035 / 0,0073 → × 2.310 = 1; isti ključ na ostalim stranicama svaki put **rang 15/55** → str. 38 pod V-TWOLAYER općenito daje visoke ocjene za neravnomjerne pikselne ključeve, nije vezana uz određeni ključ.
+
+**Zaključak §129 — ODBAČENO U TESTIRANOM MODELU:** pod V-TWOLAYER (strogo pravilo + pomak koji skače s vjerojatnošću 0,186; cijele stranice; ključ ispočetka na svakoj stranici; bilo koji pomak) payloadi, bajtovi vlastite LP slike i 21 pikselni tok LP slika nisu ključ nijedne stranice LP2. Snaga: kontrole z 24 na kraju ključa; E78: na 262 rune najslabija z 26,9. Jezici: engleski LM (pokrivenost drugih jezika za V-TWOLAYER nije mjerena — NIJE TESTIRANO). Granice: pomak modeliran kao skok na uniformnu vrijednost; preskok ključa uz isti pomak (aproksimacija); nema funkcije puta.

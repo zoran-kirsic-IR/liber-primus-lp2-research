@@ -1,0 +1,30 @@
+===== e75 --full (V-DELETE × 560.13) Wed Dec 23 09:39:03 UTC 2026 =====
+
+===== e75 =====
+(0) podaci/ext/../dl560/560.13: ključevi mod L = 118818811, rej L = 107677654, b5 L = 172281572 (E56: F-int. + brisanje dl = 2, cijele stranice)
+(1) kontrola pomak 12821 (12821; razmak do kraja ključa 118805638): z 22.4, p 1.9e-13 [296 s]
+(1) kontrola slučajni pomak (66722841; razmak do kraja ključa 52095619): z 37.5, p 7.8e-22 [296 s]
+(1) kontrola kraj ključa (118818460; razmak do kraja ključa 3): z 29.0, p 4e-17 [296 s]
+(2) max-stabilnost E56 (2·10⁵ → 2·10⁶, str. [5, 20, 33, 49, 52]): predviđeni − izmjereni loc +2.6, +6.2, -1.0, +1.6, +1.5 (β 3.2–5.6); p nule pod predviđanjem: sredina 0.60, < 0,05: 0.021 [493 s]
+(3) nula po stranici (48 × 2·10⁶): β 2.9–7.1 [2480 s]
+   … 22/330 [3551 s]
+   … 44/330 [4783 s]
+   … 66/330 [6148 s]
+   … 88/330 [7238 s]
+   … 110/330 [8204 s]
+   … 132/330 [9191 s]
+   … 154/330 [10428 s]
+   … 176/330 [11444 s]
+   … 198/330 [12712 s]
+   … 220/330 [14147 s]
+   … 242/330 [16062 s]
+   … 264/330 [17866 s]
+   … 286/330 [19318 s]
+   … 308/330 [20923 s]
+   … 330/330 [22484 s]
+(4) 330 testova: z sredina -0.12, sd 1.07, max 3.25; najmanji p 0.0087 × 330 = 1 [22484 s]
+   str. 17 mod -1: z +3.25, p 0.0087 × 330 = 1; početak 25290031; tekst (E56 put): STILEDCHWPLAYHADSAWEDSCASMOAWHEADRAILAGSOFATEDOWSWAYTOASCYFO
+   str. 38 mod +1: z +3.17, p 0.0096 × 330 = 1; početak 84216988; tekst (E56 put): CHADANGETEFIRMSIDNGHEAHHEOBDATNGTHEIRUELLILYHARDOUEOUREPOLIT
+   str. 47 mod -1: z +3.04, p 0.0113 × 330 = 1; početak 70713660; tekst (E56 put): UTMERCOMPETAHEAUYWITTHIRDIATERNGEINHEMINIMPCLUNGDEGREITLICCT
+EXIT 0 (e75)
+GOTOVO-E75 Wed Dec 23 16:04:05 UTC 2026
