@@ -54,3 +54,6 @@ After `e81`, in order (`e82 --full`, C kernel, full pages, ±, key restarting on
 - Candidates: top three per set get 48 nulls at min(L, 2·10⁵) on that page + max-stability to L, and p × N. No decoded text (no V-TWOLAYER path function).
 - Negative if max z is near or below the Gumbel mode of noise and p × N ≳ 0.05; any candidate below 0.05 gets an extra check before any conclusion.
 
+
+## Plan §132 — extra check of the best V-TWOLAYER × LP-images candidate (pushed here before the run, 25 Dec 2026)
+The LP-images scan (16,500 tests) gave max z 10.63 (page 38, `LP slika 54.jpg` mod, −1; L = 500,790) against a Gumbel noise mode of 7.12; 48 nulls + max-stability give p 3.6·10⁻⁵ × 16,500 = 0.60. That is not a signal under §128, but the maximum is 3.5 above the mode and page 38 already scored high for non-uniform keys (§129). Extra checks, all three must be negative for a rejection: **A** z on page 38 for all 300 keys of the set (is page 38 shifted in general; rank of the candidate); **B** the same key on the other 54 pages (rank of page 38); **C** a key-specific null: the same key over 200 random ciphertexts of page-38 length with the anti-doublet rule, Gumbel p × 16,500. A signal would need C p × N < 0.05 and the candidate standing out both among keys (A) and among pages (B).
