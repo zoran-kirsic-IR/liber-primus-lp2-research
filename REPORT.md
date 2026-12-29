@@ -59,7 +59,8 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 | 21 LP-image pixel streams (64 / 120 multilingual) | V-SILENT | 4,620 × 2 | key-specific null needed; best candidates unremarkable | Eng/Fr / 28 | §104, §117 |
 | **`560.13`**, any offset in 1.19·10⁸ (64 / 120 multilingual) | V-SILENT | 220 × 2 | min p × 220 = 0.43 / 1 | Eng/Fr / 28 | §98, §117 |
 | 41 sources of the locally flat streams (120 multilingual) | V-SILENT | 9,020 | max z 6.19 < noise 6.65; key-specific null for candidates | 28 | §125 |
-| payloads; page ↔ bytes of its own LP image; 21 LP-image pixel streams (full pages) | V-TWOLAYER | 990 + 330 + 2,310 | max z 5.10 / 4.31 / 6.94; best p × N ≥ 0.84 | English only (not measured for others) | §126–§129 |
+| payloads; page ↔ bytes of its own LP image; 21 LP-image pixel streams (full pages) | V-TWOLAYER | 990 + 330 + 2,310 | max z 5.10 / 4.31 / 6.94; best p × N ≥ 0.84 | English only (E84: 1/29) | §126–§129 |
+| 87 flat sources; bytes of 75 LP images; **`560.13`** (mod/rej, full pages) | V-TWOLAYER | 17,380 + 16,500 + 220 | max z 7.15 (noise 7.16) / 10.63 / 7.31; key-specific null (LP images) and a 2·10⁷ null (`560.13`, page 44) give p × N = 1; decoded path unreadable, like the nulls | English only (E84: 1/29) | §131–§133, §135 |
 
 **Reduced power of multilingual V-DELETE.** On English LP1 control text, the weakest control reached only z 3.4 at 262 runes, against 51 for KEYSKIP. The 26/29 coverage figure comes from the leave-one-out UDHR test (§116), not from this run (§119).
 
@@ -67,12 +68,13 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 1. **Positive controls.** Every scan includes controls: real or LP1 plaintext enciphered with the same mechanism, planted in the same kind of key. Since §107 one control sits at the very end of the key. Two silent range errors would otherwise have gone unnoticed: V-SILENT skipped the last ≈ 4n offsets (G1) and V-BACK the last ≈ (back-steps + 4) offsets (G5). Both were fixed and the affected scans re-run (§107, §116).
 2. **Nulls and the maximum.**
    - A standardized scan maximum has a Gumbel tail. Candidates are judged with ≥ 200 nulls of the same length and model, a Gumbel fit and a family-wise correction (§72).
-   - For keys of 10⁷–10⁸ symbols the null is extrapolated by max-stability, loc + β·ln(L/L0). This was validated for KEYSKIP over 2·10⁵ → 2·10⁶ (§87), for V-SILENT over 2·10⁴ → 2·10⁵ (§96) and for V-BACK over 2·10⁵ → 2·10⁶ (§120).
+   - For keys of 10⁷–10⁸ symbols the null is extrapolated by max-stability, loc + β·ln(L/L0). This was validated for KEYSKIP over 2·10⁵ → 2·10⁶ (§87), for V-SILENT over 2·10⁴ → 2·10⁵ (§96) and for V-BACK over 2·10⁵ → 2·10⁶ (§120). For V-TWOLAYER it underestimates the tail (loc −0.9 … −1.6): the best `560.13` candidate went from p × 220 = 0.0105 (2·10⁶ null) to 1 (2·10⁷ null) (§133).
 3. **Non-uniform keys.** A null built from uniform random keys inflates z for non-uniform streams: for LP-image pixel streams the mean z was +0.6 to +1.5. The key-specific null (E73) scans the same key over 200 random ciphertexts with the anti-doublet rule, and over the other pages. It turned nominal p × N ≈ 0.04 into unremarkable results (§104, §117).
 4. **Plaintext language is a property of the instrument.**
    - Power for non-English plaintext was measured with UDHR texts in 29 languages, with plans committed before the measurements (§109–§116).
    - The English quadgram sees other languages well in the KEYSKIP and V-BACK Viterbi decoders.
    - It sees them hardly at all in V-DELETE and in short-prefix V-SILENT, where the decoder's extra freedom (deletions, hidden symbols) lets noise fit English almost as well.
+   - In V-TWOLAYER it sees **no language except English** (z ≈ 0 at 262 runes for 28 languages, §135); a multilingual quadgram covers 9/29, not Latin. All V-TWOLAYER negatives hold for English plaintext only.
 5. **Independent code reviews.** Two reviews found real errors: B1 and B2 (§76), and G1 (§107). Every conclusion survived the fixes.
 6. **C kernels.** The decoders have C kernels, checked equal to the numpy versions on 1,600 random inputs (command `e69`). They run 2–19× faster, which made full runs over `560.13` take hours instead of days (§107).
 
@@ -83,7 +85,7 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 - The three signals do not co-occur at word level: a shared mechanism is rejected with power 0.84 (§92).
 
 ## 7. Not tested
-- V-TWOLAYER for the 87 flat sources, the bytes of the 75 LP images and `560.13`: running (§128). V-TWOLAYER language coverage, pages under 262 runes and a path (decoded text) function.
+- V-TWOLAYER for any plaintext language other than English (§135); b5 mapping for the 87 sources and LP images; pages under 262 runes. Running (cycle 37, §134): V-TWOLAYER × 183 locally flat streams and × `560.13` b5.
 - V-DELETE for the 328 locally flat streams and on pages under about 80 runes.
 - Other byte or pixel mappings: only 2 of the 6 six-bit phases of the pixels were used.
 - Non-Latin scripts and our Runeglish transliteration only.
@@ -98,4 +100,4 @@ python priprema_podataka.py          # public sources at pinned commits → poda
 python -X utf8 cicada_istrazivanje.py --ext podaci/ext data     # transcription check
 python -X utf8 cicada_istrazivanje.py --ext podaci/ext e69      # C kernels equal to numpy
 ```
-Each analysis is a command (`e8` … `e82`). Long runs use checkpoints in `podaci/ckpt/`. To get `560.13`, see the README. Preregistration record: `PREREGISTRATION.md`.
+Each analysis is a command (`e8` … `e86`). Long runs use checkpoints in `podaci/ckpt/`. To get `560.13`, see the README. Preregistration record: `PREREGISTRATION.md`.

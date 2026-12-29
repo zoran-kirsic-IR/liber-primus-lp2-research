@@ -1,0 +1,19 @@
+
+===== e78 =====
+   n = 120, klju─ì 10000, sredina: z 15.9 (klju─ì samo oko pravog mjesta: z 15.9) [55 s]
+   n = 120, klju─ì 10000, sredina: z 37.2 (klju─ì samo oko pravog mjesta: z 37.2) [55 s]
+   n = 120, klju─ì 10000, kraj: z 15.1 (klju─ì samo oko pravog mjesta: z 15.1) [55 s]
+   n = 262, klju─ì 10000, sredina: z 37.0 (klju─ì samo oko pravog mjesta: z 37.0) [115 s]
+   n = 262, klju─ì 10000, sredina: z 10.9 (klju─ì samo oko pravog mjesta: z 10.9) [116 s]
+   n = 262, klju─ì 10000, kraj: z 37.0 (klju─ì samo oko pravog mjesta: z 37.0) [165 s]
+   n = 120, klju─ì 100000, kraj: z 1.7 (klju─ì samo oko pravog mjesta: z 1.7) [464 s]
+   n = 120, klju─ì 100000, sredina: z 30.7 (klju─ì samo oko pravog mjesta: z 30.7) [464 s]
+   n = 120, klju─ì 100000, sredina: z 37.1 (klju─ì samo oko pravog mjesta: z 37.1) [464 s]
+   n = 262, klju─ì 100000, sredina: z 35.4 (klju─ì samo oko pravog mjesta: z 35.4) [741 s]
+   n = 262, klju─ì 100000, sredina: z 26.9 (klju─ì samo oko pravog mjesta: z 26.9) [742 s]
+   n = 262, klju─ì 100000, kraj: z 53.1 (klju─ì samo oko pravog mjesta: z 53.1) [755 s]
+(1) n = 120, klju─ì 10000: najslabija 15.1, sredina 22.7
+(1) n = 120, klju─ì 100000: najslabija 1.7, sredina 23.2
+(1) n = 262, klju─ì 10000: najslabija 10.9, sredina 28.3
+(1) n = 262, klju─ì 100000: najslabija 26.9, sredina 38.5
+(2) kriterij ┬º123 (262 rune, klju─ì 10Γü╡: najslabija ΓëÑ 8 i sredina ΓëÑ 12): PROLAZI

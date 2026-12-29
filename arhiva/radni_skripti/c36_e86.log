@@ -1,0 +1,9 @@
+
+===== e86 =====
+(0) _e78_path: 12 slučajnih ulaza, različitih od _e78_scan: 0; kontrola LP1 (262 rune, pomak 12821): ocjena puta -857.2 = sken prozora -857.2, početak 12821 (stvarni 12821), ispravnih runa 72.9%; NTHEMAGAINTHISISTHEDECEPTIANMOSTTHNGSARENCEWHOWERESERUNGANDR [2 s]
+(D1) 200 nula na 2·10⁶ (str. 44): loc -1015.18, β 2.817 [9456 s]
+(D2) 24 nule na 2·10⁷: loc -1007.06, β 3.522; predviđeni iz D1 − izmjereni loc -1.64; p nula D2 pod predviđanjem D1 sredina 0.34 [21407 s]
+(D1/D2) kandidat ocjena -983.66: D1 z 5.17, p 0.000742 × 220 = 0.163; D2 z 3.42, p 0.00698 × 220 = 1; empirijski D1 nula ≥ kandidata: 0/200 (na 2·10⁶, bez ekstrapolacije)
+(D3) najbolji blok od 851968 (2^16 pomaka): ocjena -983.66 (sken -983.66) [23876 s]
+(D3) podblok od 863232: ocjena -983.66; put na prozoru: ocjena -983.66, početak u ključu 864228, kraj 864513, preskoka 12, skokova pomaka 69, LM/runa -3.60 (n = 273) [23879 s]
+    otvoreni tekst: NDWORDEACHSTONEWCWISSHEALETIRWASTDIDICTOLEATTHEYSAWHYISSUREXCELEFELTTHATTEMADASATCHEMUSLYTOCCWHESGAMBITSWHOWFIGUREGIANTYFONLYFROMANARRANDTHEMSELFWINDIUINETHATRIGHTWASUDDENEMIGHTURBACCOFLOWTOCOLLOFROMSOMESLARSNOJOCURYWITCEROATHEUOTRINLIEURGOHESAMILNGLIGINWOULDCONTYTHESOFHEUNDARTICW

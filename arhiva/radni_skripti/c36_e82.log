@@ -1,0 +1,169 @@
+===== e82 --full E82_SET=src Thu Dec 24 02:18:35 UTC 2026 =====
+
+===== e82 =====
+(0) skup src: 158 ključeva, 67.1 M simbola; × ± × 55 str. = 17380 testova [4 s]
+(1) kontrola kraj ključa (ključ ('[Dukotah] MP3 Interconnectedness', 'mod'), L = 6651873, pomak 6651069): z 10.1, p 1.3e-06 [409 s]
+===== e82 --full E82_SET=src Thu Dec 24 08:52:10 UTC 2026 =====
+
+===== e82 =====
+(0) skup src: 158 ključeva, 67.1 M simbola; × ± × 55 str. = 17380 testova [4 s]
+(1) kontrola kraj ključa (ključ ('[Dukotah] MP3 Interconnectedness', 'mod'), L = 6651873, pomak 6651069): z 10.1, p 1.3e-06 [435 s]
+   … 173/3476 [11390 s]
+   … 346/3476 [20519 s]
+   … 519/3476 [27136 s]
+   … 692/3476 [31317 s]
+   … 865/3476 [34523 s]
+   … 1038/3476 [37070 s]
+   … 1211/3476 [39341 s]
+   … 1384/3476 [40703 s]
+   … 1557/3476 [41568 s]
+   … 1730/3476 [42184 s]
+   … 1903/3476 [42737 s]
+   … 2076/3476 [43214 s]
+   … 2249/3476 [43615 s]
+   … 2422/3476 [43907 s]
+   … 2595/3476 [44144 s]
+   … 2768/3476 [44342 s]
+   … 2941/3476 [44532 s]
+   … 3114/3476 [44677 s]
+   … 3287/3476 [44767 s]
+   … 3460/3476 [44807 s]
+(3) V-TWOLAYER × src: 17380 testova; z sredina +0.03, sd 1.11, max 7.15; z > 4: 0.437%; Gumbelov mod šuma ≈ 7.16 [44808 s]
+Traceback (most recent call last):
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 4416, in <module>
+    print(f"\n===== {name} ====="); globals()["cmd_" + name](a)
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 4406, in cmd_e82
+    L = Ls[sp]; L0 = min(L, 200000); v = _e82_job(("k", sp, sg, [pg]))[1][0]
+                                         ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/cicada_lp2/cicada_istrazivanje.py", line 4345, in _e82_job
+    C, BND, LM = _E51["C"], _E51["BND"], _E51["LM"]
+                 ~~~~^^^^^
+KeyError: 'C'
+EXIT 1 (e82_src)
+===== e82 --full E82_SET=lp Thu Dec 24 21:19:00 UTC 2026 =====
+
+===== e82 =====
+(0) skup lp: 150 ključeva, 98.6 M simbola; × ± × 55 str. = 16500 testova [2 s]
+(1) kontrola kraj ključa (ključ ('LP slika 10.jpg', 'mod'), L = 4240332, pomak 4240062): z 12.0, p 1.2e-07 [359 s]
+   … 165/3300 [16329 s]
+   … 330/3300 [21835 s]
+   … 495/3300 [26599 s]
+   … 660/3300 [31008 s]
+   … 825/3300 [35668 s]
+   … 990/3300 [40079 s]
+   … 1155/3300 [44036 s]
+   … 1320/3300 [48394 s]
+   … 1485/3300 [52132 s]
+   … 1650/3300 [55725 s]
+   … 1815/3300 [59159 s]
+   … 1980/3300 [62314 s]
+   … 2145/3300 [65502 s]
+   … 2310/3300 [68521 s]
+===== e82 --full E82_SET=src Fri Dec 25 16:28:50 UTC 2026 =====
+
+===== e82 =====
+(0) skup src: 158 ključeva, 67.1 M simbola; × ± × 55 str. = 17380 testova [3 s]
+(1) kontrola kraj ključa (ključ ('[Dukotah] MP3 Interconnectedness', 'mod'), L = 6651873, pomak 6651069): z 10.1, p 1.3e-06 [407 s]
+   … 173/3476 [407 s]
+   … 346/3476 [407 s]
+   … 519/3476 [407 s]
+   … 692/3476 [407 s]
+   … 865/3476 [407 s]
+   … 1038/3476 [407 s]
+   … 1211/3476 [407 s]
+   … 1384/3476 [407 s]
+   … 1557/3476 [407 s]
+   … 1730/3476 [407 s]
+   … 1903/3476 [407 s]
+   … 2076/3476 [407 s]
+   … 2249/3476 [407 s]
+   … 2422/3476 [407 s]
+   … 2595/3476 [407 s]
+   … 2768/3476 [407 s]
+   … 2941/3476 [407 s]
+   … 3114/3476 [407 s]
+   … 3287/3476 [407 s]
+   … 3460/3476 [407 s]
+(3) V-TWOLAYER × src: 17380 testova; z sredina +0.03, sd 1.11, max 7.15; z > 4: 0.437%; Gumbelov mod šuma ≈ 7.16 [407 s]
+   z +7.15 str. 53 ('2012/additional media/images/UMa-nedknxEIvArh.png', 'mod') -1 (L = 24767): 48 nula na 24767 + max-stabilnost → p 0.000438 × 17380 = 1 [416 s]
+   z +6.98 str. 47 ('2012/additional media/Unverified and Leaked information/x9 +1 (L = 11551): 48 nula na 11551 + max-stabilnost → p 5.37e-05 × 17380 = 0.934 [421 s]
+   z +6.98 str. 47 ('2013/additional files/Winners leak/0iKcgK8.png', 'mod') +1 (L = 11551): 48 nula na 11551 + max-stabilnost → p 5.37e-05 × 17380 = 0.934 [427 s]
+EXIT 0 (e82_src)
+===== e82 --full E82_SET=lp Fri Dec 25 16:35:58 UTC 2026 =====
+
+===== e82 =====
+(0) skup lp: 150 ključeva, 98.6 M simbola; × ± × 55 str. = 16500 testova [2 s]
+(1) kontrola kraj ključa (ključ ('LP slika 10.jpg', 'mod'), L = 4240332, pomak 4240062): z 12.0, p 1.2e-07 [334 s]
+   … 165/3300 [334 s]
+   … 330/3300 [334 s]
+   … 495/3300 [334 s]
+   … 660/3300 [334 s]
+   … 825/3300 [334 s]
+   … 990/3300 [334 s]
+   … 1155/3300 [334 s]
+   … 1320/3300 [334 s]
+   … 1485/3300 [334 s]
+   … 1650/3300 [334 s]
+   … 1815/3300 [334 s]
+   … 1980/3300 [334 s]
+   … 2145/3300 [334 s]
+   … 2310/3300 [334 s]
+   … 2475/3300 [3092 s]
+   … 2640/3300 [6143 s]
+   … 2805/3300 [9338 s]
+   … 2970/3300 [12419 s]
+   … 3135/3300 [14992 s]
+   … 3300/3300 [16333 s]
+(3) V-TWOLAYER × lp: 16500 testova; z sredina -0.09, sd 1.13, max 10.63; z > 4: 0.485%; Gumbelov mod šuma ≈ 7.12 [16333 s]
+   z +10.63 str. 38 ('LP slika 54.jpg', 'mod') -1 (L = 500790): 48 nula na 200000 + max-stabilnost → p 3.62e-05 × 16500 = 0.597 [16418 s]
+   z +8.40 str. 51 ('LP slika 32.jpg', 'rej') +1 (L = 462532): 48 nula na 200000 + max-stabilnost → p 0.000217 × 16500 = 1 [16510 s]
+   z +6.82 str. 19 ('LP slika 35.jpg', 'rej') -1 (L = 486948): 48 nula na 200000 + max-stabilnost → p 0.00479 × 16500 = 1 [16611 s]
+EXIT 0 (e82_lp)
+===== e82 --full E82_SET=560 Fri Dec 25 21:12:49 UTC 2026 =====
+
+===== e82 =====
+(0) skup 560: 2 ključeva, 226.5 M simbola; × ± × 55 str. = 220 testova [3 s]
+(1) kontrola kraj ključa (ključ ('mod',), L = 118818811, pomak 118818541): z 18.7, p 2.2e-11 [4030 s]
+(1) kontrola pomak 12821 (ključ ('mod',), L = 118818811, pomak 12821): z 34.2, p 5e-20 [8152 s]
+(2) max-stabilnost V-TWOLAYER (2·10⁵ → 2·10⁶): predviđeni − izmjereni loc -0.9, +0.2, -0.5, -1.0, +0.0; p nule pod predviđanjem sredina 0.44, < 0,05: 0.083 [9983 s]
+   … 11/220 [40223 s]
+   … 22/220 [49598 s]
+   … 33/220 [58210 s]
+   … 44/220 [69479 s]
+   … 55/220 [77371 s]
+   … 66/220 [87405 s]
+   … 77/220 [96990 s]
+===== e82 --full E82_SET=560 Sun Dec 27 00:52:57 UTC 2026 =====
+
+===== e82 =====
+(0) skup 560: 2 ključeva, 226.5 M simbola; × ± × 55 str. = 220 testova [4 s]
+(1) kontrola kraj ključa (ključ ('mod',), L = 118818811, pomak 118818541): z 18.7, p 2.2e-11 [4327 s]
+(1) kontrola pomak 12821 (ključ ('mod',), L = 118818811, pomak 12821): z 34.2, p 5e-20 [9042 s]
+(2) max-stabilnost V-TWOLAYER (2·10⁵ → 2·10⁶): predviđeni − izmjereni loc -0.9, +0.2, -0.5, -1.0, +0.0; p nule pod predviđanjem sredina 0.44, < 0,05: 0.083 [9042 s]
+   … 11/220 [9042 s]
+   … 22/220 [9042 s]
+   … 33/220 [9042 s]
+   … 44/220 [9042 s]
+   … 55/220 [9042 s]
+   … 66/220 [9042 s]
+   … 77/220 [9042 s]
+   … 88/220 [20432 s]
+   … 99/220 [33638 s]
+   … 110/220 [44141 s]
+   … 121/220 [56450 s]
+   … 132/220 [68762 s]
+   … 143/220 [78910 s]
+   … 154/220 [91992 s]
+   … 165/220 [101528 s]
+   … 176/220 [113814 s]
+   … 187/220 [126259 s]
+   … 198/220 [137314 s]
+   … 209/220 [151713 s]
+   … 220/220 [161038 s]
+(3) V-TWOLAYER × 560: 220 testova; z sredina +0.15, sd 1.22, max 7.31; z > 4: 0.909%; Gumbelov mod šuma ≈ 3.76 [161038 s]
+   z +7.31 str. 44 ('rej',) -1 (L = 107677654): 48 nula na 200000 + max-stabilnost → p 0.00114 × 220 = 0.251 [165645 s]
+   z +5.50 str. 25 ('mod',) +1 (L = 118818811): 48 nula na 200000 + max-stabilnost → p 0.121 × 220 = 1 [170680 s]
+   z +3.68 str.  8 ('rej',) +1 (L = 107677654): 48 nula na 200000 + max-stabilnost → p 0.0356 × 220 = 1 [174851 s]
+EXIT 0 (e82_560)
+GOTOVO-E82 Tue Dec 29 01:27:09 UTC 2026

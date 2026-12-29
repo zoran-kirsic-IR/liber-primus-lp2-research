@@ -1,7 +1,7 @@
 # Liber Primus LP2 — reproducible cryptanalysis and exclusion record
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
-This repository is a reproducible record of what was tested, how, and with what power — 36 research cycles (Dec 2026), each with a positive control and a calibrated null.
+This repository is a reproducible record of what was tested, how, and with what power — 37 research cycles (Dec 2026), each with a positive control and a calibrated null.
 **Final report (English): `REPORT.md`** — what was excluded, under which construction, for which plaintext languages, with what power. Preregistration record: `PREREGISTRATION.md`.
 The full log is in Croatian (`research_ledger.md`, §0–§129; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
@@ -42,6 +42,7 @@ A rejection always holds only for the modelled mechanism.
 | **V-BACK × 328 locally flat streams** × 55 full pages (36,080 tests) | E76; controls on a real non-stationary stream z 68.7, and 45.7 at its very end | max z 6.85 < Gumbel mode 7.73, p × N = 1 | §125 |
 | **V-SILENT × sources of the locally flat streams** (41 sources, 14.6 MB, multilingual LM, 120 runes; 9,020 tests) | E77; controls z 38.1 and 64.2 at the end of the stream | max z 6.19 < noise 6.65; candidates with a key-specific null p × N = 1 | §125 |
 | **V-TWOLAYER** (strict skip + a shift that jumps with p 0.186 per rune): payloads (990), page ↔ own LP image (330), 21 pixel streams (2,310), full pages | E78 own Viterbi over shift × alignment (power test: weakest control z 26.9 at 262 runes; reproduced to the digit on a second computer) + C kernel; controls at the end of the key z 24 | max z 5.10 / 4.31 / 6.94, best p × N ≥ 0.84; English LM only | §126–§129 |
+| **V-TWOLAYER** × 87 flat sources (17,380), bytes of 75 LP images (16,500), **`560.13`** mod/rej (220), full pages | E82 (C kernel); controls at the end of the longest key z 10.1 / 12.0, `560.13` z 18.7 (end) and 34.2 | max z 7.15 (noise mode 7.16) / 10.63 / 7.31; LP images: key-specific null p × N = 1; `560.13` page 44: 2·10⁷ null p × N = 1, decoded path (new `_e78_path`) unreadable like the nulls. **English plaintext only** (E84) | §131–§133 |
 
 **Correction (cycle 32, §107).** A code review found that the V-SILENT scan skipped the last ≈ 256 offsets of every key (≈ 26 % of the offsets for the ~1,000-byte payloads, median 0.33 % for the 87 sources, ≤ 0.15 % for the LP images). It is fixed; E62, E64 and E67 were re-run with full coverage and remain negative. `560.13` (E63) was not re-run, the gap there is ≈ 2·10⁻⁶ of the offsets.
 
@@ -59,7 +60,7 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 6. **Plant controls at the end of the key too**, not only in the middle: ours did not, and missed an off-by-range error (§107).
 
 ## Not tested (deliberately)
-V-TWOLAYER for the 87 flat sources, the 75 LP images and `560.13` (running, plan §128), and for other languages / pages under 262 runes; V-DELETE/F-interrupters with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-TWOLAYER for **any plaintext language other than English** (E84, §135: with the English quadgram the V-TWOLAYER decoder covers 1/29 UDHR languages, z ≈ 0 for the other 28 at 262 runes; a multilingual quadgram covers 9/29, not Latin), for pages under 262 runes and with the b5 mapping; V-TWOLAYER × 183 locally flat streams and × `560.13` b5 are running (cycle 37, plan §134); V-DELETE/F-interrupters with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
