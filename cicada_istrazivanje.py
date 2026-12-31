@@ -101,6 +101,7 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e90   : C26 (Dukotah) Faza 1: generator knjiga s ponovljenim ključem, kalibracija, LLR po runi (zajednički n-gram, pravi/nepoznat hod), potrebni L (§141; --full 120 knjiga, red 4)
   e93   : Runda 57 (Dukotah C33): riječno indeksirani retci (U2b, U3 ρ1, WORDNET, FREQRANK, SENSE, R47-L2) pod izmiješanim duljinama riječi (b′); dekoder segmentacije + keyskip (C jezgra), Faza 0, kontrole, nula blok-maksimuma, sken (§143; --full)
   e94   : Runda 57 Faza 2: G3 (cw/dw, A1/A2; str. 0–5, CS/CE) i R14 W1–W4 (55 str.) pod b′; DP (riječ, položaj u riječi, pomak), C jezgra, Faza 0, kontrole, nula slučajnih funkcija g, sken (§145; --full)
+  e95   : Runda 57 Faza 3: R44 7-gram — vjerojatnost istog tiskanog uzorka razmaka na oba mjesta pod b′ (Monte Carlo 10⁶ miješanja; §143)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -6036,9 +6037,51 @@ def cmd_e94(a):
         print(f"    put najboljeg (LM {sc:.3f}): {txt[:120]}")
         print(f"    odluka: {'KANDIDAT (provjera puta)' if pq < 0.01 else 'nema kandidata (p × N ≥ 0,01)'} [{time.time()-t0:.0f} s]")
 
+
+# ================================================================ E95 — Runda 57 Faza 3 (plan §143): R44 7-gram pod b′
+def _e95_sent(i):
+    """Rečenica (globalno, granica '.') koja sadrži runu i → (a, e, tiskane duljine riječi)."""
+    R, ws, se, pst = _e93_stream(); a = i
+    while a > 0 and not se[a - 1]: a -= 1
+    e = i
+    while e < len(R) - 1 and not se[e]: e += 1
+    st = list(np.flatnonzero(ws[a:e + 1])) + [e + 1 - a]
+    if st[0] != 0: st = [0] + st                                   # rečenica počinje usred riječi (prijelom) — prvi ulomak kao riječ
+    return a, e + 1, np.diff(st)
+
+def _e95_prob(site, n7, lens, a, R_=10 ** 6, seed=95):
+    """P(tiskani uzorak granica na runama site … site+n7−1 jednak opaženom | duljine izmiješane unutar rečenice) Monte Carlo + točno brojanje."""
+    R, ws, se, pst = _e93_stream(); obs = ws[site:site + n7].astype(int); rng = np.random.default_rng(seed)
+    hit = 0; B = 20000; pats = {}
+    for _ in range(R_ // B):
+        P = np.argsort(rng.random((B, len(lens))), 1); L = np.asarray(lens)[P]; S = np.cumsum(L, 1) - L     # početci riječi
+        st = np.zeros((B, int(lens.sum()) + 1), bool); np.put_along_axis(st, S, True, 1)
+        w = st[:, site - a: site - a + n7]; ok = (w == obs[None, :]).all(1); hit += int(ok.sum())
+        code = (w.astype(np.int64) << np.arange(n7)[None, :]).sum(1)
+        for k, v in zip(*np.unique(code, return_counts=True)): kk = "".join(str((int(k) >> t) & 1) for t in range(n7)); pats[kk] = pats.get(kk, 0) + int(v)
+    return hit / R_, "".join(map(str, obs)), {k: v / R_ for k, v in pats.items()}
+
+def cmd_e95(a):
+    """E95 — Runda 57 Faza 3 (plan §143): R44 7-gram DJUBEIAE (str. 27:28 i 54:70) — vjerojatnost istog tiskanog uzorka razmaka pod b′."""
+    R, ws, se, pst = _e93_stream(); g = [23, 11, 1, 17, 18, 10, 25]
+    h7 = [i for i in range(len(R) - 6) if list(R[i:i + 7]) == g]; h6 = [i for i in range(len(R) - 5) if list(R[i:i + 6]) == g[:6]]
+    print(f"(0) 7-gram u LP2 (55 str., {len(R)} runa): {h7}; 6-gram: {h6} (drugo mjesto: 7. runa = str. 55 poz. 0, izvan toka)")
+    out = {}
+    for site in h6:
+        a_, e_, lens = _e95_sent(site); n7 = min(7, e_ - site)
+        p, obs, pats = _e95_prob(site, n7, lens, a_)
+        if n7 < 7: pats = {k + "1": v for k, v in pats.items()}                                   # 7. runa = početak nove rečenice (str. 55)
+        out[site] = (p, obs, n7, pats); top = [(k, round(v, 4)) for k, v in sorted(pats.items(), key=lambda kv: -kv[1])[:4]]
+        print(f"    mjesto {site} (str. {int(np.searchsorted(pst, site, side='right')) - 1}): rečenica [{a_}, {e_}) {len(lens)} riječi, duljine {[int(x) for x in lens]}; "
+              f"opaženi uzorak {obs} ({n7} runa{'; zatim kraj rečenice i stranice' if n7 < 7 else ''}); P(isti | b′) = {p:.4g}; najčešći uzorci {top}")
+    pA = out[h6[0]][0]; pB = out[h6[1]][0]; QA = out[h6[0]][3]; QB = out[h6[1]][3]; peq = sum(v * QB.get(k, 0.0) for k, v in QA.items())
+    print(f"(1) P(oba mjesta pokazuju opaženi uzorak | b′, neovisna miješanja) = {pA:.4g} × {pB:.4g} = {pA * pB:.3g}")
+    print(f"(2) P(dva neovisno izmiješana uzorka su jednaka, bilo koji uzorak | b′) = {peq:.4g}; uz čitanje „isti otvoreni tekst, razmaci u redu” jednakost je sigurna "
+          f"→ omjer vjerodostojnosti ≈ {1 / max(peq, 1e-12):.3g} : 1 u korist tiskanih razmaka (jedno opažanje, uvjetovano čitanjem „isti otvoreni tekst”; 1/P(oba = opaženi) = {1 / max(pA * pB, 1e-12):.3g} precjenjuje)")
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90", "e93", "e94"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90", "e93", "e94", "e95"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90", "e93", "e94"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90", "e93", "e94", "e95"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)
