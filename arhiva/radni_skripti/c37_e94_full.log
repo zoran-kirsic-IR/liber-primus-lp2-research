@@ -1,0 +1,62 @@
+===== e94 --full Thu Dec 31 17:56:25 UTC 2026 =====
+
+===== e94 =====
+(0) 36 ćelija, skupine (N po jedinici): {('G3', 'cw-A1'): 16, ('G3', 'cw-A2'): 16, ('G3', 'dw-A1'): 16, ('G3', 'dw-A2'): 16, ('R14', 'W1'): 4, ('R14', 'W2'): 4, ('R14', 'W3'): 4, ('R14', 'W4'): 4}; jedinica G3 14, R14 55; parova 276; VALp provjera: 726
+(1) Faza 0, režim (a): 143 sadnji, oporavak min 1.000 medijan 1.000; ispod 0,90: nijedna [13 s]
+[restart kontejnera Thu Dec 31 20:17:48 UTC 2026]
+===== e94 --full Thu Dec 31 20:17:48 UTC 2026 =====
+
+===== e94 =====
+(0) 36 ćelija, skupine (N po jedinici): {('G3', 'cw-A1'): 16, ('G3', 'cw-A2'): 16, ('G3', 'dw-A1'): 16, ('G3', 'dw-A2'): 16, ('R14', 'W1'): 4, ('R14', 'W2'): 4, ('R14', 'W3'): 4, ('R14', 'W4'): 4}; jedinica G3 14, R14 55; parova 276; VALp provjera: 726
+(1) Faza 0, režim (a): 143 sadnji, oporavak min 1.000 medijan 1.000; ispod 0,90: nijedna [1 s]
+(2) nula na LP2: G3 4000 / R14 2000 slučajnih funkcija g po (skupina, jedinica); Gumbel iz blok-maksimuma; prag = p × 276 < 0,01 [2470 s]
+(3) kontrole b′ (20 sadnji po ćeliji; prepoznata = oporavak ≥ 0,80 i skor > prag; G3 najstroža jedinica, R14 prag stranice 3k mod 55):
+    G3-cw-prime-M29-self-A1      prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.998 min 0.917  skor med -2.093 → pokreće se
+    G3-cw-prime-M29-self-A2      prag -3.648  prepoznato 20/20 = 1.00  oporavak med 0.967 min 0.887  skor med -2.041 → pokreće se
+    G3-cw-prime-M29-cb-A1        prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.985 min 0.900  skor med -2.096 → pokreće se
+    G3-cw-prime-M29-cb-A2        prag -3.648  prepoznato 20/20 = 1.00  oporavak med 1.000 min 0.842  skor med -2.049 → pokreće se
+    G3-cw-prime-M28-self-A1      prag -3.708  prepoznato 19/20 = 0.95  oporavak med 0.960 min 0.722  skor med -2.098 → pokreće se
+    G3-cw-prime-M28-self-A2      prag -3.648  prepoznato 20/20 = 1.00  oporavak med 0.977 min 0.892  skor med -2.087 → pokreće se
+    G3-cw-prime-M28-cb-A1        prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.998 min 0.863  skor med -2.290 → pokreće se
+    G3-cw-prime-M28-cb-A2        prag -3.648  prepoznato 19/20 = 0.95  oporavak med 1.000 min 0.850  skor med -2.080 → pokreće se
+    G3-cw-index-M29-self-A1      prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.998 min 0.917  skor med -2.159 → pokreće se
+    G3-cw-index-M29-self-A2      prag -3.648  prepoznato 20/20 = 1.00  oporavak med 0.965 min 0.879  skor med -2.006 → pokreće se
+    G3-cw-index-M29-cb-A1        prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.988 min 0.917  skor med -2.104 → pokreće se
+    G3-cw-index-M29-cb-A2        prag -3.648  prepoznato 20/20 = 1.00  oporavak med 0.994 min 0.879  skor med -2.087 → pokreće se
+    G3-cw-index-M28-self-A1      prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.996 min 0.933  skor med -2.051 → pokreće se
+    G3-cw-index-M28-self-A2      prag -3.648  prepoznato 20/20 = 1.00  oporavak med 0.981 min 0.901  skor med -2.069 → pokreće se
+    G3-cw-index-M28-cb-A1        prag -3.708  prepoznato 20/20 = 1.00  oporavak med 0.983 min 0.879  skor med -2.101 → pokreće se
+    G3-cw-index-M28-cb-A2        prag -3.648  prepoznato 20/20 = 1.00  oporavak med 0.996 min 0.879  skor med -2.037 → pokreće se
+    G3-dw-prime-M29-self-A1      prag -3.685  prepoznato 20/20 = 1.00  oporavak med 0.994 min 0.912  skor med -2.103 → pokreće se
+    G3-dw-prime-M29-self-A2      prag -3.686  prepoznato 20/20 = 1.00  oporavak med 1.000 min 0.938  skor med -2.102 → pokreće se
+    G3-dw-prime-M29-cb-A1        prag -3.685  prepoznato 19/20 = 0.95  oporavak med 0.996 min 0.925  skor med -2.101 → pokreće se
+    G3-dw-prime-M29-cb-A2        prag -3.686  prepoznato 20/20 = 1.00  oporavak med 0.996 min 0.879  skor med -2.176 → pokreće se
+    G3-dw-prime-M28-self-A1      prag -3.685  prepoznato 20/20 = 1.00  oporavak med 1.000 min 0.941  skor med -2.019 → pokreće se
+    G3-dw-prime-M28-self-A2      prag -3.686  prepoznato 19/20 = 0.95  oporavak med 0.996 min 0.912  skor med -2.113 → pokreće se
+    G3-dw-prime-M28-cb-A1        prag -3.685  prepoznato 20/20 = 1.00  oporavak med 0.992 min 0.892  skor med -2.198 → pokreće se
+    G3-dw-prime-M28-cb-A2        prag -3.686  prepoznato 19/20 = 0.95  oporavak med 1.000 min 0.942  skor med -2.090 → pokreće se
+    G3-dw-index-M29-self-A1      prag -3.685  prepoznato 20/20 = 1.00  oporavak med 1.000 min 0.887  skor med -2.035 → pokreće se
+    G3-dw-index-M29-self-A2      prag -3.686  prepoznato 19/20 = 0.95  oporavak med 0.983 min 0.963  skor med -2.089 → pokreće se
+    G3-dw-index-M29-cb-A1        prag -3.685  prepoznato 20/20 = 1.00  oporavak med 0.998 min 0.912  skor med -2.084 → pokreće se
+    G3-dw-index-M29-cb-A2        prag -3.686  prepoznato 20/20 = 1.00  oporavak med 1.000 min 0.871  skor med -2.048 → pokreće se
+    G3-dw-index-M28-self-A1      prag -3.685  prepoznato 20/20 = 1.00  oporavak med 0.998 min 0.921  skor med -2.186 → pokreće se
+    G3-dw-index-M28-self-A2      prag -3.686  prepoznato 20/20 = 1.00  oporavak med 0.996 min 0.887  skor med -2.054 → pokreće se
+    G3-dw-index-M28-cb-A1        prag -3.685  prepoznato 20/20 = 1.00  oporavak med 0.996 min 0.892  skor med -2.273 → pokreće se
+    G3-dw-index-M28-cb-A2        prag -3.686  prepoznato 20/20 = 1.00  oporavak med 0.996 min 0.879  skor med -2.247 → pokreće se
+    R14-W1                       prag po str.  prepoznato 20/20 = 1.00  oporavak med 1.000 min 0.905  skor med -2.180 → pokreće se
+    R14-W2                       prag po str.  prepoznato 19/20 = 0.95  oporavak med 0.998 min 0.667  skor med -2.060 → pokreće se
+    R14-W3                       prag po str.  prepoznato 20/20 = 1.00  oporavak med 0.974 min 0.878  skor med -2.169 → pokreće se
+    R14-W4                       prag po str.  prepoznato 20/20 = 1.00  oporavak med 0.991 min 0.879  skor med -2.065 → pokreće se
+    ćelija za LP2: 36/36 [2484 s]
+(4) LP2 b′: 668 poslova, 276 parova od 276; p × 276:
+    R14  W2         jedinica (30, 'C0')  max -4.084  (ćelija R14-W2, postavka (1, 1))  p × 276 = 1
+    R14  W1         jedinica (33, 'C0')  max -4.121  (ćelija R14-W1, postavka (1, 1))  p × 276 = 1
+    R14  W2         jedinica (44, 'C0')  max -4.239  (ćelija R14-W2, postavka (-1, 0))  p × 276 = 1
+    R14  W1         jedinica (52, 'C0')  max -4.169  (ćelija R14-W1, postavka (-1, 1))  p × 276 = 1
+    R14  W2         jedinica (52, 'C0')  max -4.093  (ćelija R14-W2, postavka (-1, 1))  p × 276 = 1
+    G3   cw-A1      jedinica (0, 'C0')  max -4.125  (ćelija G3-cw-index-M29-cb-A1, postavka (1,))  p × 276 = 1
+    R14  W2         jedinica (45, 'C0')  max -4.045  (ćelija R14-W2, postavka (1, 1))  p × 276 = 1
+    R14  W1         jedinica (40, 'C0')  max -4.388  (ćelija R14-W1, postavka (-1, 0))  p × 276 = 1
+    put najboljeg (LM -4.084): CRSINGANTAITHALPERTELEADIFERTHACITYMCHJOPNGROUPEACOWYHORYLOBMDIDNOAFLNGMESBRGPOBBNOSWCWEPLYOFOBSTARIPOMOWILYOUNGWHITETET
+    odluka: nema kandidata (p × N ≥ 0,01) [2508 s]
+EXIT (e94_full) 0 Thu Dec 31 20:59:43 UTC 2026
