@@ -1,0 +1,24 @@
+
+===== e90 =====
+(0) 20 knjiga s ponavljanjem: 35 sadnji, isto toliko nula (iste geometrije u knjizi bez ponavljanja); redovi (1, 2, 3) + hod (bigram) [2 s]
+   … 40/70 [23 s]
+
+(1) LLR po runi (sredina ± sd po runi = sd/√n) — sadnje naspram nula [47 s]
+   red 1 (razlika unigrama) — pravi hod: sadnja +0.0234 (sd 0.234), nula -0.0222 (sd 0.239), razlika 0.0456 nat/runa
+      strop (1 test)              : recall 150–300 0.87 | 300–600 1.00 | 600–1000 1.00 | L ≥ 300 1.00; potrebno za 0,8 ≈ 167 parova
+      pretraga 8,4·10⁷            : recall 150–300 0.00 | 300–600 0.00 | 600–1000 0.20 | L ≥ 300 0.10; potrebno za 0,8 ≈ 1,309 parova
+      pretraga 8,4·10⁷ × 8 duljina: recall 150–300 0.00 | 300–600 0.00 | 600–1000 0.20 | L ≥ 300 0.10; potrebno za 0,8 ≈ 1,435 parova
+   red 2 — pravi hod: sadnja +0.0300 (sd 0.228), nula -0.0264 (sd 0.237), razlika 0.0564 nat/runa
+      strop (1 test)              : recall 150–300 0.93 | 300–600 1.00 | 600–1000 1.00 | L ≥ 300 1.00; potrebno za 0,8 ≈ 107 parova
+      pretraga 8,4·10⁷            : recall 150–300 0.00 | 300–600 0.10 | 600–1000 0.60 | L ≥ 300 0.35; potrebno za 0,8 ≈ 840 parova
+      pretraga 8,4·10⁷ × 8 duljina: recall 150–300 0.00 | 300–600 0.00 | 600–1000 0.40 | L ≥ 300 0.20; potrebno za 0,8 ≈ 921 parova
+   red 3 — pravi hod: sadnja +0.0334 (sd 0.268), nula -0.0314 (sd 0.261), razlika 0.0648 nat/runa
+      strop (1 test)              : recall 150–300 0.87 | 300–600 1.00 | 600–1000 1.00 | L ≥ 300 1.00; potrebno za 0,8 ≈ 102 parova
+      pretraga 8,4·10⁷            : recall 150–300 0.00 | 300–600 0.30 | 600–1000 0.70 | L ≥ 300 0.50; potrebno za 0,8 ≈ 783 parova
+      pretraga 8,4·10⁷ × 8 duljina: recall 150–300 0.00 | 300–600 0.30 | 600–1000 0.40 | L ≥ 300 0.35; potrebno za 0,8 ≈ 857 parova
+   red 2 — nepoznat hod: sadnja +0.0071 (sd 0.110), nula -0.0038 (sd 0.078), razlika 0.0109 nat/runa
+      strop (1 test)              : recall 150–300 0.60 | 300–600 0.90 | 600–1000 1.00 | L ≥ 300 0.95; potrebno za 0,8 ≈ 409 parova
+      pretraga 8,4·10⁷            : recall 150–300 0.00 | 300–600 0.10 | 600–1000 0.00 | L ≥ 300 0.05; potrebno za 0,8 ≈ 2,700 parova
+      pretraga 8,4·10⁷ × 8 duljina: recall 150–300 0.00 | 300–600 0.00 | 600–1000 0.00 | L ≥ 300 0.00; potrebno za 0,8 ≈ 2,947 parova
+
+   Dukotahova kalibracija (red 1, pravi hod): strop 0,93 / 1,00 / 1,00 (L ≥ 300: 1,00); pravi hod + pretraga 0,00 / 0,21 / 0,58 (L ≥ 300: 0,42)

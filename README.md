@@ -56,6 +56,8 @@ Same test for the other instruments (cycle 34, §112–§113): the **V-BACK** sc
 
 **AN END hash (E89).** SHA-512, SHA3-512 and BLAKE2b-512 of 902 local corpus files (607 MB, incl. `560.13`) and 311 text forms of the Liber Primus: 5,949 tests, no match (§140).
 
+**C26 — keystream reuse ("depth") under KEYSKIP, Phase 1 (cycle 37, E90, plan §141 preregistered).** Our reimplementation of Dukotah's book generator (120 books, 238 plants, 238 matched nulls). Calibration: the ceiling (true walk and location, one test) is reproduced (L ≥ 300: 0.99 vs his 1.00); "true walk + search over 8.4·10⁷ pairs" gives 0.30 [0.23–0.37] vs his 0.42 [0.32–0.53] (overlapping, not within CI; our threshold is a normal-tail approximation). Information per rune (plant − null): unigram difference 0.046 nats (his 0.026–0.046), joint bigram 0.055, trigram 0.064, quadgram 0.090 with the **true** walk; joint bigram with an **unknown** walk 0.010. Predicted recall at L ≥ 300 with search: at best 0.62 (quadgram, true walk; ≈ 675 aligned pairs needed for 0.8); unknown walk ≈ 0.04 (≈ 3,500 pairs needed). The Phase 1 criterion is not met, so no finder is built: the C26 result is a **measured bound** — with n-gram models up to order 4, reused keystream shorter than ≈ 3,000 runes is not detectable at false-win ≤ 0.05 when all offset pairs are searched (§142).
+
 The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
 
 ## Methodological notes that may help others

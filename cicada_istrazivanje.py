@@ -98,6 +98,7 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   pregled: dokument LIBER_PRIMUS_PREGLED.md — sve riješene stranice (rune, metoda, ključ, otvoreni tekst izračunat ovdje) i 55 neriješenih (rune, izravna latinica)
   e88   : Runda 55 (Dukotah C31): mreža dvostupanjskih postupaka bez parametra — D, unigram χ², profil razlika naspram LP2; kontrola lažni LP2 (§139; --full R = 200)
   e89   : hash s AN END: SHA-512 / SHA3-512 / BLAKE2b lokalnog korpusa i tekstnih prikaza LP-a; BTC/ETH adrese polovica hasha (bez provjere na lancu) (§139)
+  e90   : C26 (Dukotah) Faza 1: generator knjiga s ponovljenim ključem, kalibracija, LLR po runi (zajednički n-gram, pravi/nepoznat hod), potrebni L (§141; --full 120 knjiga, red 4)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -5097,9 +5098,173 @@ def _pregled_svi():
     add("LP2 57", seg(56))
     return D
 
+# ---------------------------------------------------------------- E90: C26 (depth) — generator, kalibracija, informacija po runi (§141)
+E90_Q = 1.0 - 0.664 / 3.448                     # Dukotahov EXACT_SUPP (≈ 0,8074)
+E90_N = 12956; E90_BANDS = ((150, 300), (300, 600), (600, 1000)); E90_GAP = 50
+E90_KNJIGE = ("stoker_dracula", "mill_on_liberty", "grimm_fairy_tales", "bunyan_pilgrims_progress", "carroll_sylvie_and_bruno",
+              "schopenhauer_world_will", "thucydides_peloponnesian_war", "nietzsche_twilight_idols")
+_E90T = {}
+def _e90_text():
+    """Engleski tok runa za knjige: Gutenbergovi tekstovi iz Dukotahove mape podataka (samo podaci), bez zaglavlja licence; pretvorba E68."""
+    if "t" not in _E90T:
+        parts = []
+        for nm in E90_KNJIGE:
+            t = open(P("Dukotah_cicada3301", "liber-primus", "data", "keys", "armada19", nm + ".txt"), encoding="utf-8", errors="ignore").read()
+            a = t.find("*** START"); b = t.find("*** END"); t = t[t.find("\n", a) + 1 if a >= 0 else 0: b if b > 0 else len(t)]
+            parts.append(_e68_runes(t))
+        _E90T["t"] = np.concatenate(parts)
+    return _E90T["t"]
+
+def _e90_geom(rng, key_limit):
+    """1–3 sadnje (a, b, L): pojas uniformno, L uniformno u pojasu, rasponi disjunktni i ≥ 50 razmaka, |a − b| ≥ L + 50 (prema opisu C26)."""
+    n = int(rng.integers(1, 4))
+    for _ in range(1000):
+        pl, rg, ok = [], [], True
+        for _p in range(n):
+            lo, hi = E90_BANDS[int(rng.integers(0, 3))]; L = int(rng.integers(lo, hi + (1 if hi == 1000 else 0)))
+            for _t in range(200):
+                a, b = int(rng.integers(0, key_limit - L)), int(rng.integers(0, key_limit - L)); cand = [(a, a + L), (b, b + L)]
+                if abs(a - b) < L + E90_GAP: continue
+                if all(x[1] + E90_GAP <= y[0] or y[1] + E90_GAP <= x[0] for x in cand for y in rg): pl.append((a, b, L)); rg += cand; break
+            else: ok = False; break
+        if ok: return pl
+    raise RuntimeError("sadnje")
+
+def _e90_book(seed, reuse):
+    """Knjiga C26 (naša reimplementacija): 12.956 runa engleskog, ključ uniforman mod 29, KEYSKIP (c = p + k; na dvojci s vjer. q novi ključ).
+    Vraća (C, P, used, sadnje [(a, b, L, i0, i1, j0, j1, parovi)])."""
+    import bisect
+    rng = np.random.default_rng(seed); T = _e90_text(); off = int(rng.integers(0, len(T))); P_ = T[(off + np.arange(E90_N)) % len(T)]
+    K = rng.integers(0, 29, int(E90_N * 1.6) + 1000); geo = _e90_geom(rng, int(0.93 * E90_N))
+    if reuse:
+        for a, b, L in geo: K[b:b + L] = K[a:a + L]
+    C, used, j, cp = [], [], 0, -1; u = rng.random(len(K))
+    for p in P_:
+        while True:
+            c = (p + K[j]) % 29
+            if c == cp and u[j] < E90_Q: j += 1; continue
+            break
+        C.append(int(c)); used.append(j); j += 1; cp = c
+    pos = {k: t for t, k in enumerate(used)}; pl = []
+    for a, b, L in geo:
+        i0, i1 = bisect.bisect_left(used, a), bisect.bisect_left(used, a + L); j0, j1 = bisect.bisect_left(used, b), bisect.bisect_left(used, b + L)
+        pr = sorted((pos[k], pos[k + b - a]) for k in range(a, a + L) if k in pos and k + b - a in pos)
+        if i0 > j0: i0, i1, j0, j1 = j0, j1, i0, i1; pr = sorted((s, t) for t, s in pr)
+        pl.append((a, b, L, i0, i1, j0, j1, pr))
+    return np.array(C), P_, np.array(used), pl
+
+def _lse(x, axis):
+    m = np.max(x, axis=axis, keepdims=True); m = np.where(np.isfinite(m), m, 0)
+    return np.squeeze(m, axis) + np.log(np.sum(np.exp(x - m), axis=axis))
+
+def _e90_true(C, pairs, LM, order):
+    """LLR „isti ključ” (pravi hod = parovi (t, s)) naspram neovisnih ključeva, zajednički n-gram reda order dvaju otvorenih tekstova
+    (forward po p₁, p₂ = p₁ − d); kontekst strane prekinut gdje ta strana ima neupareni znak (simbol 29 = nepoznato)."""
+    o = order; S = 29 ** (o - 1); N = len(pairs)
+    t = np.array([a for a, _ in pairs]); s = np.array([b for _, b in pairs]); d = (C[t] - C[s]) % 29
+    c1 = np.r_[False, t[1:] == t[:-1] + 1]; c2 = np.r_[False, s[1:] == s[:-1] + 1]
+    if o == 1: return float(sum(_lse(LM[0][None, :] + LM[0][(np.arange(29) - dd) % 29][None, :], 1)[0] for dd in d) + N * np.log(29))
+    dig = np.array([[(h // 29 ** (o - 2 - k)) % 29 for k in range(o - 1)] for h in range(S)])   # stupac o−2 = najnoviji
+    al = np.full(S, -np.inf); run1 = run2 = 0; dh = []
+    for n in range(N):
+        run1 = run1 + 1 if (n > 0 and c1[n]) else 0; run2 = run2 + 1 if (n > 0 and c2[n]) else 0
+        k1 = min(run1, o - 1, n); k2 = min(run2, o - 1, n)
+        ctx1 = np.zeros(S, np.int64); ctx2 = np.zeros(S, np.int64)
+        for q in range(o - 1):                                    # q = 0 najstariji … o−2 najnoviji
+            back = o - 1 - q                                       # koliko koraka unatrag
+            v1 = dig[:, q] if back <= k1 else np.full(S, 29)
+            v2 = ((dig[:, q] - dh[-back]) % 29) if back <= k2 else np.full(S, 29)
+            ctx1 = ctx1 * 30 + v1; ctx2 = ctx2 * 30 + v2
+        M = LM[ctx1] + LM[ctx2][:, (np.arange(29) - d[n]) % 29]    # S × 29
+        prev = np.zeros(S) if n == 0 else al
+        X = (prev[:, None] + M).reshape(29, S // 29, 29) if o > 1 else None
+        al = _lse(X, 0).reshape(S) if n > 0 else _lse((np.where(np.arange(S) == 0, 0, -np.inf)[:, None] + M).reshape(29, S // 29, 29), 0).reshape(S)
+        dh.append(d[n])
+    return float(_lse(al, 0) + N * np.log(29))
+
+def _e90_walk(C, i0, j0, n1, LM2, W=40, r=0.0278):
+    """LLR uz NEPOZNAT hod (bigram): HMM po t = i0 … i0+n1−1, stanje (δ, p₁ zadnjeg para ili 29). Prijelazi: normalno (δ), neupareni znak strane 2
+    (δ+1, kontekst strane 2 nepoznat), neupareni t (δ−1, bez emisije). Početak δ = 0; s = j0 + (t − i0) + δ."""
+    D = 2 * W + 1; NEG = -np.inf; al = np.full((D, 30), NEG); al[W, 29] = 0.0
+    ln, ls = np.log(1 - 2 * r), np.log(r); x = np.arange(29); LN29 = np.log(29); Lc = len(C)
+    dprev = np.zeros(D, np.int64)
+    for t in range(i0, i0 + n1):
+        sv = j0 + (t - i0) + np.arange(-W, W + 1); ok = (sv >= 0) & (sv < Lc) & (sv != t)
+        dcur = np.where(ok, (C[t] - C[np.clip(sv, 0, Lc - 1)]) % 29, 0)
+        new = np.full((D, 30), NEG)
+        # normalno: iz (δ, h) u (δ, x); kontekst strane 2 = h − d_prev(δ)
+        h = np.arange(30); h2 = np.where(h[None, :] < 29, (h[None, :] - dprev[:, None]) % 29, 29)          # D × 30
+        e1 = LM2[h][None, :, :]                                                                             # 1 × 30 × 29
+        e2 = LM2[h2][:, :, :]                                                                               # D × 30 × 29 (po kontekstu)
+        e2 = np.take_along_axis(e2, np.broadcast_to(((x[None, None, :] - dcur[:, None, None]) % 29), e2.shape), 2)
+        sc = al[:, :, None] + ln + e1 + e2 + LN29; nm = _lse(sc, 1)                                         # D × 29
+        nm = np.where(ok[:, None], nm, NEG)
+        # neupareni znak strane 2: iz (δ, h) u (δ+1, x), kontekst 2 nepoznat
+        e2u = LM2[29][(x[None, :] - dcur[:, None]) % 29]                                                     # D × 29
+        sc2 = _lse(al[:, :, None] + ls + e1, 1)                                                              # D × 29 (bez e2)
+        sh = np.full((D, 29), NEG); sh[1:] = sc2[:-1]; sh = sh + e2u + LN29; sh = np.where(ok[:, None], sh, NEG)
+        new[:, :29] = np.logaddexp(nm, sh)
+        # neupareni t: iz (δ, h) u (δ−1, 29)
+        st = _lse(al, 1) + ls; new[:-1, 29] = np.logaddexp(new[:-1, 29], st[1:])
+        al = new; dprev = dcur
+    return float(_lse(al.reshape(-1), 0))
+
+_E90B = {}
+def _e90_job(job):
+    """(vrsta, sjeme knjige s ponavljanjem, indeks sadnje, sjeme nule, redovi) → [L, br. parova, n1, LLR red 1.., LLR hod bigram]."""
+    kind, bs, pi, ns, orders = job
+    if "LM" not in _E90B:
+        eng = np.array([x for w in corpus_words(572154) for x in w], np.int64); _E90B["LM"] = {o: _lm_from(eng, o) for o in (1, 2, 3, 4)}
+    LMs = _E90B["LM"]
+    if bs not in _E90B: _E90B.clear() if len(_E90B) > 8 else None; _E90B.setdefault("LM", LMs); _E90B[bs] = _e90_book(bs, True)
+    C, P_, used, pl = _E90B[bs]; a, b, L, i0, i1, j0, j1, pr = pl[pi]; n1 = i1 - i0
+    if kind == "nula":
+        C0 = _e90_book(ns, False)[0]; rng = np.random.default_rng(ns + 7)
+        li, lj = i1 - i0, j1 - j0; ext = max(li, lj) + 60                      # nula: isti uzorak parova na nepreklapajućim mjestima knjige bez ponavljanja
+        while True:
+            i0n = int(rng.integers(0, E90_N - ext)); j0n = int(rng.integers(0, E90_N - ext))
+            if abs(j0n - i0n) > ext: break
+        pr = [(t - i0 + i0n, s - j0 + j0n) for t, s in pr]; C, i0, j0 = C0, i0n, j0n
+    out = [L, len(pr), n1] + [_e90_true(C, pr, LMs[o], o) for o in orders] + [_e90_walk(C, i0, j0, n1, LMs[2])]
+    return job, np.array(out, float)
+
+def cmd_e90(a):
+    """E90 (§141, C26 Faza 1): generator knjiga (reimplementacija opisa C26), reprodukcija kalibracije (strop i „pravi hod + pretraga 8,4·10⁷”),
+    LLR po runi za zajednički n-gram dvaju tekstova (redovi 1–3, --full i 4) uz pravi hod i bigram uz nepoznat hod; predviđeni recall i potrebni L."""
+    import time
+    from scipy.stats import norm
+    t0 = time.time(); nb = 120 if a.full else 20; orders = (1, 2, 3, 4) if a.full else (1, 2, 3)
+    jobs = []
+    for k in range(nb):
+        pl = _e90_book(9000000 + k, True)[3]
+        for pi in range(len(pl)):
+            jobs.append(("sadnja", 9000000 + k, pi, 0, orders)); jobs.append(("nula", 9000000 + k, pi, 9500000 + 10 * k + pi, orders))
+    print(f"(0) {nb} knjiga s ponavljanjem: {len(jobs) // 2} sadnji, isto toliko nula (iste geometrije u knjizi bez ponavljanja); redovi {orders} + hod (bigram) [{time.time() - t0:.0f} s]", flush=True)
+    R = {}
+    with _e51_pool(a.img) as pool:
+        for j, r in _ck_imap(pool, jobs, "e90_full" if a.full else "e90", fn=_e90_job):
+            R[j[:4]] = r
+            if len(R) % 40 == 0: print(f"   … {len(R)}/{len(jobs)} [{time.time() - t0:.0f} s]", flush=True)
+    S = np.array([R[j[:4]] for j in jobs if j[0] == "sadnja"]); Z = np.array([R[j[:4]] for j in jobs if j[0] == "nula"])
+    names = [f"red {o}" + (" (razlika unigrama)" if o == 1 else "") + " — pravi hod" for o in orders] + ["red 2 — nepoznat hod"]
+    band = lambda L: 0 if L < 300 else (1 if L < 600 else 2)
+    zs = {"strop (1 test)": norm.isf(0.05), "pretraga 8,4·10⁷": norm.isf(0.05 / 8.4e7), "pretraga 8,4·10⁷ × 8 duljina": norm.isf(0.05 / (8.4e7 * 8))}
+    print(f"\n(1) LLR po runi (sredina ± sd po runi = sd/√n) — sadnje naspram nula [{time.time() - t0:.0f} s]")
+    for m, nm in enumerate(names):
+        col = 3 + m; nn = S[:, 2] if m == len(names) - 1 else S[:, 1]; nz = Z[:, 2] if m == len(names) - 1 else Z[:, 1]
+        m1, m0 = S[:, col].sum() / nn.sum(), Z[:, col].sum() / nz.sum()
+        s1 = np.sqrt(((S[:, col] - m1 * nn) ** 2).sum() / nn.sum()); s0 = np.sqrt(((Z[:, col] - m0 * nz) ** 2).sum() / nz.sum())
+        print(f"   {nm}: sadnja {m1:+.4f} (sd {s1:.3f}), nula {m0:+.4f} (sd {s0:.3f}), razlika {m1 - m0:.4f} nat/runa")
+        for lab, z in zs.items():
+            hit = S[:, col] > m0 * nn + z * s0 * np.sqrt(nn); rec = [hit[np.array([band(L) == b for L in S[:, 0]])].mean() for b in range(3)]
+            big = hit[S[:, 0] >= 300].mean()
+            nreq = ((z * s0 + norm.isf(0.2) * s1) / max(m1 - m0, 1e-9)) ** 2
+            print(f"      {lab:28s}: recall 150–300 {rec[0]:.2f} | 300–600 {rec[1]:.2f} | 600–1000 {rec[2]:.2f} | L ≥ 300 {big:.2f}; potrebno za 0,8 ≈ {nreq:,.0f} parova")
+    print("\n   Dukotahova kalibracija (red 1, pravi hod): strop 0,93 / 1,00 / 1,00 (L ≥ 300: 1,00); pravi hod + pretraga 0,00 / 0,21 / 0,58 (L ≥ 300: 0,42)")
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)
