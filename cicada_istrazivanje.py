@@ -94,6 +94,8 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e84   : snaga V-TWOLAYER (E78) za 29 jezika (UDHR), 120 / 262 rune, engleski i višejezični LM (≈ 1,5 h)
   e85   : V-TWOLAYER × lokalno ravni tokovi E50(3) bez LP slika mod/rej (kontrole; --full: sken + nula istog ključa za 5 najboljih, ≈ 2–3 dana)
   e86   : dodatna provjera kandidata E82 560 (str. 44 rej −1): put V-TWOLAYER (_e78_path; --full: nule 2·10⁶/2·10⁷, položaj i tekst, ≈ 3 h)
+  e87   : kontrole UDHR na 29 jezika u punom 560.13 (KEYSKIP, V-BACK, V-SILENT; p preko L × N iz 24 nule; --full: 29 jezika × n 120/160/200/262, §136)
+  pregled: dokument LIBER_PRIMUS_PREGLED.md — sve riješene stranice (rune, metoda, ključ, otvoreni tekst izračunat ovdje) i 55 neriješenih (rune, izravna latinica)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -4631,9 +4633,211 @@ def cmd_e86(a):
               f"skokova pomaka {int(np.sum(np.diff(S) != 0))}, LM/runa {vp / n:.2f} (n = {n}) [{time.time() - t0:.0f} s]", flush=True)
         txt = "".join(LAT[x] for x in Pd); print("    otvoreni tekst: " + txt, flush=True)
 
+# ---------------------------------------------------------------- E87 (ciklus 37): kontrole na 29 jezika u punom 560.13 (§136; Dukotahov prijedlog, issue #62)
+E87_NS = tuple(int(x) for x in os.environ.get("E87_NS", "120,160,200,262").split(","))
+
+def _e87_job(job):
+    """(instrument, jezik, n, c, sjemenka) → [v, 24 nule]: UDHR tekst šifriran ključem 560.13 (c = 0 slučajni pomak, c = 1 kraj ključa), sken prozora ±3000 oko
+    posađenog mjesta (≤ max cijelog ključa → konzervativno), 24 nule na istom šifratu (slučajni ključ L0: 2·10⁶ KEYSKIP/V-BACK, 2·10⁵ V-SILENT, kao u skenovima)."""
+    ins, lang, n, c, seed = job; rng = np.random.default_rng(seed); T = _udhr_texts(); sg = -1; W = 3000
+    fam = lambda x: x.split("_")[0]
+    def kp(o, m):                                             # komad ključa od o; iza kraja ključa slučajna dopuna (troši se samo nakon zadnje ispisane rune → provjera o + used ≤ L)
+        x = np.asarray(K[o:o + m], np.int64); return np.concatenate([x, np.random.default_rng(seed + 2).integers(0, A, m - len(x))]) if len(x) < m else x
+    if ins == "V-SILENT":
+        key = ("LM62o", fam(lang))
+        if key not in _E51: _E51[key] = _lm62_from(np.concatenate([_e68_runes(T[k], space=True) for k in T if fam(k) != fam(lang)]), 4)   # leave-one-out (E72)
+        LM = _E51[key]; K = _e63_key("m36", 1); P0 = _e68_runes(T[lang], space=True); A = 36; L0 = 200000
+        def enc(o):
+            Pt = P0[o0:o0 + 2 * n]; Cc, idx, jj = _e62_enc(Pt, kp(o, 6 * n)); assert len(Cc) >= n; return Cc[:n], int(jj[n - 1]) + 1
+        sc = lambda Cc, k: _e62_scan(Cc, k, LM, G=E62_G)[0]
+    else:
+        if "E" not in _E51: _E51["E"] = _e51_lm(4)
+        LM = _E51["E"]; K = _e58_key(_e58_path(), "mod"); P0 = _e68_runes(T[lang]); A = 29; L0 = 2000000
+        if ins == "KEYSKIP":
+            enc = lambda o: _e70_enc(P0[o0:o0 + n], kp(o, 3 * n), sg, np.random.default_rng(seed + 1))
+            sc = lambda Cc, k: _e51_scan(Cc, k, sg, LM)[0]
+        else:
+            enc = lambda o: _e71_back(P0[o0:o0 + n], kp(o, 3 * n), sg, rng=np.random.default_rng(seed + 1))
+            sc = lambda Cc, k: _e65_scan(Cc, k, sg, LM, "back")[0]
+    o0 = int(rng.integers(0, len(P0) - 3 * n)); L = len(K)
+    if c == 0:
+        o = int(rng.integers(10 ** 6, L - 10 ** 6)); Cc, used = enc(o)
+    else:                                                     # kontrola na samom kraju ključa: najveći pomak za koji tekst stane u ključ
+        o = L - 6 * n
+        while o + 1 + enc(o + 1)[1] <= L: o += 1
+        Cc, used = enc(o)
+    assert o + used <= L; a0 = max(0, o - W); v = sc(Cc, np.asarray(K[a0:min(L, o + used + W)], np.uint8))
+    nl = [sc(Cc, np.random.default_rng(seed * 100 + t).integers(0, A, L0, dtype=np.uint8)) for t in range(24)]
+    return job, np.array([v, o, L - o - used] + nl, float)
+
+def cmd_e87(a):
+    """E87 (§136): pokrivenost jezika u stvarnoj skali skena 560.13 (Dukotahov prijedlog, issue #62). UDHR tekst na 29 jezika (n = 120/160/200/262 runa) šifriran
+    ključem 560.13 (mod; V-SILENT m36) pod KEYSKIP (E51, engleski LM), V-BACK (E65, engleski LM) i V-SILENT (E62, višejezični LM bez tog jezika, n = 120);
+    2 kontrole po ćeliji (slučajni pomak, kraj ključa); p maksimuma šuma preko L × N (N = 330 / 330 / 220 testova skena) iz 24 nule + max-stabilnost.
+    Pokriven: obje kontrole p × N < 0,05. --full: svi jezici; zadano: 3 jezika (eng, lat, deu) na 120 i 262 runa."""
+    import time
+    from scipy.stats import gumbel_r
+    t0 = time.time(); _e58_path(); Lk = len(_e58_key(_e58_path(), "mod")); Ls = len(_e63_key("m36", 1))
+    langs = E70_JEZICI if a.full else ("eng", "lat", "deu"); NS = E87_NS if a.full else (120, 262)
+    INS = [x for x in ("KEYSKIP", "V-BACK", "V-SILENT") if not os.environ.get("E87_SAMO") or x in os.environ["E87_SAMO"].split(",")]
+    NT = {"KEYSKIP": 330, "V-BACK": 330, "V-SILENT": 220}
+    jobs = [(ins, l, n, c, 8700000 + 100000 * k + 1000 * i + 10 * n + c) for k, ins in enumerate(INS) for i, l in enumerate(langs)
+            for n in ((120,) if ins == "V-SILENT" else NS) for c in (0, 1)]
+    print(f"(0) 560.13: mod L = {Lk}, m36 L = {Ls}; {len(INS)} instrumenta × {len(langs)} jezika; {len(jobs)} kontrola × 24 nule", flush=True)
+    R = {}
+    with _e51_pool(a.img) as pool:
+        for j, r in _ck_imap(pool, jobs, "e87" if a.full else "e87_mali", fn=_e87_job):
+            ins = j[0]; L = (Ls if ins == "V-SILENT" else Lk) * NT[ins]; L0 = 200000 if ins == "V-SILENT" else 2000000
+            pp, zz = _e58_p(np.array([r[0]]), L, L0, np.array([gumbel_r.fit(r[3:])])); R[j[:4]] = (float(pp[0]), float(zz[0]), int(r[1]), int(r[2]))
+            if len(R) % 40 == 0: print(f"   … {len(R)}/{len(jobs)} [{time.time() - t0:.0f} s]", flush=True)
+    print(f"(1) {len(R)} kontrola [{time.time() - t0:.0f} s]; z = (v − sredina Gumbela za L × N) / sd; pokriven = obje kontrole p × N < 0,05", flush=True)
+    for ins in INS:
+        ns = (120,) if ins == "V-SILENT" else NS; ok = {n: [] for n in ns}
+        print(f"\n— {ins} (N = {NT[ins]}): po duljini n: min z (slučajni pomak / kraj ključa), najveći p × N")
+        for l in langs:
+            row = []
+            for n in ns:
+                x = [R[(ins, l, n, c)] for c in (0, 1)]; good = all(p < 0.05 for p, _, _, _ in x); ok[n].append((l, good))
+                row.append(f"{x[0][1]:5.1f}/{x[1][1]:5.1f} {max(p for p, _, _, _ in x):7.1g}{'' if good else ' —'}")
+            print(f"   {l:7s} " + " | ".join(row))
+        for n in ns: print(f"   n = {n}: pokriveno {sum(g for _, g in ok[n])}/{len(ok[n])}; nepokriveni: {', '.join(l for l, g in ok[n] if not g) or 'nijedan'}")
+        if R: print(f"   razmak kontrole na kraju do kraja ključa: {max(R[(ins, l, n, 1)][3] for l in langs for n in ns)} simbola (najviše)")
+
+# ---------------------------------------------------------------- pregled svih stranica (dokument)
+def _pregled_lp1():
+    """LP1 odjeljci iz scream314 liber_primus.md: (naslov odjeljka, retci s runama kako su zapisani). Uzima uvučene retke koji sadrže runu."""
+    out, name, cur = [], None, []
+    for line in open(P("scream314_cicada3301", "liber_primus.md"), encoding="utf-8"):
+        if line.startswith("# LP2"): break
+        if line.startswith("## "):
+            if name and cur: out.append((name, cur))
+            name, cur = line[3:].strip(), []
+        elif line.startswith("    ") and any(ch in IDX for ch in line): cur.append(line[4:].rstrip("\n").replace("\t", " "))
+    if name and cur: out.append((name, cur))
+    return out
+
+def _pregled_dek(lines, keyfn=None, atb=False, shift=0, F=False, sign=-1):
+    """Dešifrira retke runa (zadržava razmake riječi, interpunkciju i prijelome). keyfn(j) = ključ za j-tu runu koja troši ključ;
+    F = ᚠ može biti nešifriran interrupter (izbor beam searchom, ključ tada ne napreduje). Vraća (retci otvorenog teksta, interrupteri, score)."""
+    c = [IDX[ch] for l in lines for ch in l if ch in IDX]
+    if keyfn is None: p = [((28 - x if atb else x) - shift) % 29 for x in c]; sk = set()
+    else:
+        sk = set(beam_F(c, keyfn, sign)[0]) if F else set(); p, j = [], 0
+        for i, x in enumerate(c):
+            if i in sk: p.append(0)
+            else: p.append((x + sign * keyfn(j)) % 29); j += 1
+    it = iter(p); res = []
+    for l in lines: res.append("".join(LAT[next(it)] if ch in IDX else (" " if ch == "•" else ch) for ch in l))
+    return res, sorted(sk), score("".join(LAT[x] for x in p))
+
+def cmd_pregled(a):
+    """Dokument LIBER_PRIMUS_PREGLED.md: sve stranice na jednom mjestu — riješene (rune, metoda, ključ, otvoreni tekst izračunat ovdje) i 55 neriješenih (rune + izravna latinica)."""
+    S = segments(); L1 = dict(_pregled_lp1()); o = []; w = o.append
+    w("# Liber Primus — sve stranice na jednom mjestu\n")
+    w("*Generirano naredbom `python -X utf8 cicada_istrazivanje.py --ext podaci/ext pregled`. Svaki otvoreni tekst ovdje je **izračunan našim kodom** iz runa (ne prepisan iz wikija); "
+      "rune LP1 iz `scream314/cicada3301` `liber_primus.md`, rune LP2 iz `krisyotam/cicada3301` `runes-text.txt` (SHA-256 neriješenog dijela `023312066df4…`, isti kao Dukotahov `PROBLEM.json`).*\n")
+    w("*English note: an all-in-one view of the Liber Primus — every solved page with its runes, method, key and the plaintext computed by this repository's code, "
+      "and all 55 unsolved LP2 pages as runes and direct transliteration. Explanations are in Croatian.*\n")
+    w("## Sadržaj\n1. [Abeceda (Gematria Primus)](#1-abeceda-gematria-primus)\n2. [Riješene stranice](#2-riješene-stranice)\n3. [Odakle su dolazili ključevi](#3-odakle-su-dolazili-ključevi)\n"
+      "4. [Neriješene stranice LP2 (55)](#4-neriješene-stranice-lp2-55)\n5. [Što je već isključeno](#5-što-je-već-isključeno)\n6. [Kako čitati i kako predložiti ključ](#6-kako-čitati-i-kako-predložiti-ključ)\n")
+    w("## 1. Abeceda (Gematria Primus)\n\n29 runa; svaka ima redni broj (0–28, koristi se za šifriranje mod 29), latinično slovo i prost broj (gematrijska vrijednost, za zbrojeve riječi i rečenica).\n")
+    w("| # | runa | latinica | prost broj | | # | runa | latinica | prost broj |\n|---|---|---|---|---|---|---|---|---|")
+    for i in range(15):
+        r = f"| {i} | {ALPHA[i]} | {LAT[i]} | {PRIMES[i]} |"
+        r += f" | {i + 15} | {ALPHA[i + 15]} | {LAT[i + 15]} | {PRIMES[i + 15]} |" if i + 15 < 29 else " | | | | |"
+        w(r)
+    w("\nAbeceda nema K, Q, V, Z: K se piše C, V kao U, Q kao CW, Z kao S; zato otvoreni tekst izgleda „krivo napisan” (`CNOW` = know, `BELIEUE` = believe). "
+      "Sedam runa daje dva slova (TH, EO, NG, OE, AE, IA, EA). Šifriranje: **P = C − K (mod 29)** po rednim brojevima; Atbash: P = 28 − C.\n")
+    # --- riješene
+    w("## 2. Riješene stranice\n")
+    w("| stranica | naslov | metoda | ključ | ᚠ-interrupteri | kvadrigram* |\n|---|---|---|---|---|---|")
+    D = []
+    def add(lbl, tit, met, kl, lines, **kw):
+        t, sk, sc = _pregled_dek(lines, **kw); D.append((lbl, tit, met, kl, lines, t, sk, sc))
+        w(f"| {lbl} | {tit} | {met} | {kl} | {len(sk) if kw.get('F') else '—'} | {sc:.2f} |")
+    sh = lambda lines: max(range(29), key=lambda s: _pregled_dek(lines, atb=True, shift=s)[2])
+    k1 = word_to_key("DIVINITY"); k2 = word_to_key("FIRFUMFERENFE")
+    add("01", "A WARNING", "Atbash (abeceda naopako)", "—", L1["Runes - 01.jpg"], atb=True)
+    add("03–04", "WELCOME", "Vigenère, P = C − K", "DIVINITY", L1["03.jpg"] + L1["04.jpg"], keyfn=lambda j: k1[j % 8], F=True)
+    add("05", "SOME WISDOM", "bez šifre (izravno)", "—", L1["05.jpg"])
+    s6 = sh(L1["06.jpg"] + L1["09.jpg"]); add("06–09", "A KOAN / AN INSTRUCTION", f"Atbash, pa pomak +{(-s6) % 29} (P = 28 − C + {(-s6) % 29})", "—", L1["06.jpg"] + L1["09.jpg"], atb=True, shift=s6)
+    add("10–13", "THE LOSS OF DIVINITY", "bez šifre (izravno)", "—", L1["10.jpg - index.1.jpg"] + L1["13.jpg - index.4.jpg"])
+    add("14–15", "A KOAN (circumference)", "Vigenère, P = C − K", "FIRFUMFERENFE (= CIRCUMFERENCE, C→F)", L1["14.jpg - 107.jpg"], keyfn=lambda j: k2[j % 13], F=True)
+    add("16", "AN INSTRUCTION", "bez šifre (izravno)", "—", L1["16.jpg - 229.jpg"])
+    pr, q = [], 2
+    while len(pr) < 400:
+        if all(q % d for d in range(2, int(q ** .5) + 1)): pr.append(q)
+        q += 1
+    seg = lambda s: [l for l in "".join(ALPHA[x] if isinstance(x, int) else ("•" if x == "-" else ("\n" if x == "/" else (x if x in ".0123456789&$§" else "")))
+                                            for x in S[s]).split("\n") if l]
+    add("LP2 56", "AN END", "P = C − φ(pₙ), φ(p) = p − 1 za proste 2, 3, 5, …", "totient prostih brojeva", seg(55), keyfn=lambda j: (pr[j] - 1) % 29, F=True)
+    add("LP2 57", "PARABLE", "bez šifre (izravno)", "—", seg(56))
+    w("\n\\* prosječni log₁₀ kvadrigrama po slovu: engleski tekst ≈ −4,2 do −5, slučajan niz ≈ −8 do −9. LP1 str. 00 („Liber Primus”) i 02 („Chapter I: Intus”) "
+      "napisane su latinicom (nisu runske). ᚠ-interrupter = runa ᚠ koja stoji nešifrirana, a ključ na njoj ne napreduje (beam ih bira po jezičnom modelu).\n")
+    for lbl, tit, met, kl, lines, t, sk, sc in D:
+        w(f"### {lbl} — {tit}\n\n**Metoda:** {met}. **Ključ:** {kl}." + (f" **Interrupteri (redni broj rune):** {', '.join(map(str, sk))}." if sk else "") + "\n")
+        w("<details><summary>Rune</summary>\n\n```\n" + "\n".join(lines) + "\n```\n</details>\n")
+        w("**Otvoreni tekst** (izračunan):\n\n```\n" + "\n".join(t) + "\n```\n")
+    # --- ključevi
+    tr = sum(len(runes(S[k])) - 1 for k in range(55)); db = sum(x == y for k in range(55) for x, y in zip(runes(S[k]), runes(S[k])[1:]))
+    w("""## 3. Odakle su dolazili ključevi
+
+Cicadini ključevi u LP1 i ranijim zagonetkama **nisu bili slučajni** — uvijek su bili skriveni u već objavljenom materijalu (detalji i izvori: `arhiva/agenti_c23/agent4_izvjestaj.md`):
+
+| ključ | gdje se skrivao |
+|---|---|
+| Atbash (str. 01) | rješavači su probali obrnutu Gematria Primus (objavljena 2013.) |
+| **DIVINITY** (str. 03–04) | riječ iz Cicadine pjesme 2013. („Find the *divinity* within and emerge”) |
+| **CIRCUMFERENCE** (str. 14–15) | riječ iz iste pjesme („shed our own *circumferences*”) |
+| φ(p) = p − 1 (LP2 str. 56) | otvoreni tekst LP1 „SOME WISDOM”: „THE PRIMES ARE SACRED / THE TOTIENT FUNCTION IS SACRED” |
+| mala OutGuess slika 2014. | ključ = **otvoreni tekst prethodne stranice** („WELCOME PILGRIM TO THE”) |
+| 2013.: `560.13` (Cicada OS) | Cicada je sama dala datoteku i pomak („Dataset:13 Offset:12821”) |
+| 2013.: 761.mp3 | ranije objavljena datoteka upotrijebljena kao XOR-ključ |
+
+**Razlika LP2:** 55 neriješenih stranica statistički se ponašaju kao šifrat s **jakim, nasumičnim ključem** (učestalosti runa ravne: χ² unigrama 26,4, Δ χ² 41,4 uz prag 45, E23b/E33) i s pravilom koje izbjegava dvije iste rune zaredom (""" + f"{db} dvojki na {tr} susjednih parova unutar stranica = {db / tr:.2%}, uz slučajan ključ očekivano 3,45 %" + """, „collision-retry”). Kratka ključna riječ ponovljena u krug (kao DIVINITY) ostavila bi periodičnost — nje nema. Ako je ključ i dalje „u nečemu što je Cicada dala”, to je nešto dugo (datoteka, slika, tekst) ili izvedeno (prosti brojevi, funkcija) — upravo to tražimo u skenovima.
+""")
+    # --- neriješene
+    w("## 4. Neriješene stranice LP2 (55)\n")
+    w("Rune su prepisane redak po redak kako stoje na stranici; `•` = razmak između riječi, `.` = točka (u transkripciji), ostale oznake (`&`, `$`, `§`, brojke) prenesene su iz transkripcije kakve jesu. "
+      "**Izravna latinica** je samo zamjena runa slovima (bez dešifriranja) — za lakše uspoređivanje duljina i oblika riječi, nije smislen tekst.\n")
+    w("„Naša str.” = redni broj u našim skenovima (segment transkripcije); izvorna LP2 stranica je ista za 0–49, a za 50–54 je +1 (izvorna str. 50 je tablica brojeva u bazi 60, vidi dolje).\n")
+    w("| naša str. | izvorna str. | slika | runa | riječi | duljina prve riječi |\n|---|---|---|---|---|---|")
+    for s in range(55):
+        os_ = s if s < 50 else s + 1; ws = words(S[s])
+        w(f"| {s} | {os_} | {17 + os_}.jpg | {len(runes(S[s]))} | {len(ws)} | {len(ws[0])} |")
+    w(f"\nUkupno {sum(len(runes(S[s])) for s in range(55))} runa.\n")
+    for s in range(55):
+        os_ = s if s < 50 else s + 1; ll = seg(s)
+        w(f"### Naša str. {s} (izvorna LP2 str. {os_}, slika {17 + os_}.jpg) — {len(runes(S[s]))} runa\n")
+        w("```\n" + "\n".join(ll) + "\n```\n")
+        w("<details><summary>Izravna latinica (bez dešifriranja)</summary>\n\n```\n" + "\n".join(_pregled_dek(ll)[0]) + "\n```\n</details>\n")
+    w("### Izvorna LP2 str. 50 (slika 67.jpg) — brojevi\n\nStranica nema runa nego 13 × 8 brojeva; u izvoru (`scream314`) zapisani su znamenkama baze 60 i preračunati u dekadske (0–255, dakle bajtovi). "
+      "Prema izvoru OutGuess na njoj ne daje ništa.\n")
+    # --- isključeno
+    w("""## 5. Što je već isključeno
+
+Sažetak (detalji: `ZAKLJUCNI_SAZETAK.md`, `REPORT.md`, `research_ledger.md`). Svaki negativ vrijedi **samo za testirani mehanizam** i jezike za koje je instrument pokazao snagu.
+
+- Jednostavne obitelji ključa (pomaci, afine, periodički ključevi), prirodni jezik kao tekući ključ (engleski, LP1, 307 jezika), PRNG-ovi i hashevi.
+- **Svi javno arhivirani Cicadini artefakti** kao ključ — bajtovi datoteka, pikseli slika, payloadi, Cicada OS `560.13` (119 M simbola) — pod KEYSKIP (collision-retry), V-BACK, V-NULL, V-SILENT, V-DELETE i V-TWOLAYER, svaki s pozitivnom kontrolom (i na kraju ključa) i nulom.
+- Kompozicije (Atbash, Beaufort, Atbash + 3, ključ unatrag, NOT) s tim izvorima.
+- Ograničenja: V-TWOLAYER samo engleski; V-DELETE engleski i francuski; ključ na nekom potpuno novom, neobjavljenom izvoru (OTP) nije moguće isključiti nikakvim skenom.
+""")
+    w("""## 6. Kako čitati i kako predložiti ključ
+
+- Usporedi oblik: duljine riječi, ponovljene riječi, interpunkciju — kod LP1 su ključne riječi stajale u **već objavljenim** pjesmama i tekstovima.
+- Prijedlog ključa (riječ, rečenica, broj, datoteka, pravilo) možemo testirati odmah: šifriramo poznati tekst tim istim ključem (pozitivna kontrola), skeniramo svih 55 stranica i usporedimo s nulom; tek kad je kontrola nađena, a stranica jasno iznad nule, gledamo otvoreni tekst.
+- Nijedan rezultat ovdje nije „rješenje” LP2 — sve stranice od 0 do 54 i dalje su neriješene.
+""")
+    fn = "LIBER_PRIMUS_PREGLED.md"
+    with open(fn, "w", encoding="utf-8") as f: f.write("\n".join(o) + "\n")
+    for lbl, tit, met, kl, lines, t, sk, sc in D: print(f"  {lbl:7s} {tit:26s} score {sc:6.2f}  int {len(sk):2d}  {' '.join(t)[:70]}")
+    print(f"zapisano {fn}: {len(o)} blokova, {sum(len(x) for x in o)} znakova")
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)

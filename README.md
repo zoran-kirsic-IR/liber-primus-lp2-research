@@ -2,8 +2,8 @@
 
 **Status: LP2 (the unsolved pages 0–55 of Cicada 3301's Liber Primus, 12,956 runes) is NOT decrypted.**
 This repository is a reproducible record of what was tested, how, and with what power — 37 research cycles (Dec 2026), each with a positive control and a calibrated null.
-**Final report (English): `REPORT.md`** — what was excluded, under which construction, for which plaintext languages, with what power. Preregistration record: `PREREGISTRATION.md`.
-The full log is in Croatian (`research_ledger.md`, §0–§129; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
+**Final report (English): `REPORT.md`** — what was excluded, under which construction, for which plaintext languages, with what power. Preregistration record: `PREREGISTRATION.md`. **All Liber Primus pages in one place** (solved pages with runes, method, key and plaintext computed by this code; all 55 unsolved LP2 pages as runes and direct transliteration; Croatian): `LIBER_PRIMUS_PREGLED.md`.
+The full log is in Croatian (`research_ledger.md`, §0–§138; one-page summary `ZAKLJUCNI_SAZETAK.md`); this README is the English overview.
 
 The analyses were carried out with the help of an AI assistant (Claude, Anthropic) and directed and reviewed by the repository owner. Every number in the ledger comes from a command in `cicada_istrazivanje.py`.
 
@@ -43,11 +43,14 @@ A rejection always holds only for the modelled mechanism.
 | **V-SILENT × sources of the locally flat streams** (41 sources, 14.6 MB, multilingual LM, 120 runes; 9,020 tests) | E77; controls z 38.1 and 64.2 at the end of the stream | max z 6.19 < noise 6.65; candidates with a key-specific null p × N = 1 | §125 |
 | **V-TWOLAYER** (strict skip + a shift that jumps with p 0.186 per rune): payloads (990), page ↔ own LP image (330), 21 pixel streams (2,310), full pages | E78 own Viterbi over shift × alignment (power test: weakest control z 26.9 at 262 runes; reproduced to the digit on a second computer) + C kernel; controls at the end of the key z 24 | max z 5.10 / 4.31 / 6.94, best p × N ≥ 0.84; English LM only | §126–§129 |
 | **V-TWOLAYER** × 87 flat sources (17,380), bytes of 75 LP images (16,500), **`560.13`** mod/rej (220), full pages | E82 (C kernel); controls at the end of the longest key z 10.1 / 12.0, `560.13` z 18.7 (end) and 34.2 | max z 7.15 (noise mode 7.16) / 10.63 / 7.31; LP images: key-specific null p × N = 1; `560.13` page 44: 2·10⁷ null p × N = 1, decoded path (new `_e78_path`) unreadable like the nulls. **English plaintext only** (E84) | §131–§133 |
+| **V-TWOLAYER × 183 locally flat streams** (pixels 21, artefact bytes b5 71, files 91; 20,130 tests), full pages | E85; controls on a real non-stationary stream z 51.6 and 37.5 (5 symbols from its end) | max z 6.94 < noise mode 7.28; key-specific null for the top 5: p × N = 1. **English plaintext only** | §137 |
 
 **Correction (cycle 32, §107).** A code review found that the V-SILENT scan skipped the last ≈ 256 offsets of every key (≈ 26 % of the offsets for the ~1,000-byte payloads, median 0.33 % for the 87 sources, ≤ 0.15 % for the LP images). It is fixed; E62, E64 and E67 were re-run with full coverage and remain negative. `560.13` (E63) was not re-run, the gap there is ≈ 2·10⁻⁶ of the offsets.
 
 **Plaintext language (cycle 33, §109–§110; plan committed before the measurement).** The English rune quadgram used by the per-page scan also detects KEYSKIP-enciphered plaintext in other languages: with the Universal Declaration of Human Rights in 29 Latin-script languages as controls (3 per cell, z from 8 nulls), the weakest control reaches z ≥ 8 with mean ≥ 12 for 28/29 languages at 120 runes (all but Tagalog) and 29/29 at 262 runes (weakest z 19.4); 20/29 at 66 runes. LP2 pages have median 263 runes; only 3 of 55 are shorter than 120. So the full-page KEYSKIP negatives above (E51, E52, E57, E61) also hold for those languages. A multilingual quadgram trained leave-one-language-out covers 28/29 as well and adds almost nothing.
 Same test for the other instruments (cycle 34, §112–§113): the **V-BACK** scan (full pages) covers 27/29 languages at 120 runes and 29/29 at 262, so its negatives extend too. The **V-DELETE** (E56) and **V-SILENT** (E62, run on 64-rune page prefixes) scans cover only English and French; their negatives hold only for English and French plaintext. The test also found a small edge gap in the V-BACK scan: the last ≈ (back-steps + 4) offsets of each key (≈ 15 at 262 runes) are not examined (≈ 0.5–1.7 % of the offsets for the ~1,000-byte payloads, ≤ 0.15 % for streams of ≥ 10⁴ symbols; §113, G5).
+
+**Plaintext language at the real scale of the `560.13` scans (cycle 37, E87, plan §136 preregistered).** UDHR text in 29 languages planted in the real 1.19·10⁸-symbol key (random offset and the very end of the key), family-wise p over L × N: KEYSKIP and V-BACK cover **29/29 languages on pages ≥ 200 runes** (46 of 55 pages; Latin included; weakest control z 11.6 / 17.1 at 262 runes); at 120 runes Welsh is missing (and for V-BACK Hungarian at 160, an isolated miss at the last offset). V-SILENT (120-rune prefixes, multilingual LM) covers 26/29 (not Hungarian, Polish, Welsh). So the `560.13` negatives §87, §120 and §117 hold at their real scale for those languages (§138).
 
 The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2·c[i]) do not co-occur: a shared mechanism at word level is rejected (power 0.84), at page level the test is underpowered (§92).
 
@@ -60,7 +63,7 @@ The three within-word weak signals (lag-3, lag-5, lag-6 rule c[i+6] ≡ 24 − 2
 6. **Plant controls at the end of the key too**, not only in the middle: ours did not, and missed an off-by-range error (§107).
 
 ## Not tested (deliberately)
-V-TWOLAYER for **any plaintext language other than English** (E84, §135: with the English quadgram the V-TWOLAYER decoder covers 1/29 UDHR languages, z ≈ 0 for the other 28 at 262 runes; a multilingual quadgram covers 9/29, not Latin), for pages under 262 runes and with the b5 mapping; V-TWOLAYER × 183 locally flat streams and × `560.13` b5 are running (cycle 37, plan §134); V-DELETE/F-interrupters with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
+V-TWOLAYER for **any plaintext language other than English** (E84, §135: with the English quadgram the V-TWOLAYER decoder covers 1/29 UDHR languages, z ≈ 0 for the other 28 at 262 runes; a multilingual quadgram covers 9/29, not Latin), for pages under 262 runes and with the b5 mapping; V-TWOLAYER × `560.13` b5 is running (cycle 37, plan §134); V-DELETE/F-interrupters with the 328 local streams; other byte mappings of `560.13`; non-Latin scripts; V-DELETE for non-English plaintext only with reduced power (§119); running keys with other letter values (e.g. Gematria primes) or in non-Latin scripts; transformed sources (PCM audio, XOR of files, video). See `ZAKLJUCNI_SAZETAK.md` §7.
 
 ## Reproduce
 ```
@@ -76,7 +79,8 @@ python -X utf8 cicada_istrazivanje.py --ext podaci/ext e51       # any analysis 
 |---|---|
 | `cicada_istrazivanje.py` | the only executable; each analysis is a command |
 | `priprema_podataka.py` | downloads public sources (sparse, pinned commits) and verifies the transcription |
-| `research_ledger.md` | cumulative research log (Croatian), §0–§121 |
+| `research_ledger.md` | cumulative research log (Croatian), §0–§138 |
+| `LIBER_PRIMUS_PREGLED.md` | all pages in one place: solved pages (runes, method, key, computed plaintext) and the 55 unsolved pages (Croatian; generated by the `pregled` command) |
 | `ZAKLJUCNI_SAZETAK.md` | one-page summary (Croatian) |
 | `arhiva/agenti_c23/` | reports of five review agents (code audit, generators, philosophy, known solutions, public state) |
 | `arhiva/radni_skripti/` | historical scripts, run logs and JSON results |

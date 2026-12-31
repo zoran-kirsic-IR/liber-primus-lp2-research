@@ -1,6 +1,6 @@
-# Liber Primus LP2: what 36 research cycles excluded, and how strongly
+# Liber Primus LP2: what 37 research cycles excluded, and how strongly
 
-*Final report, December 2026. Full log (Croatian): `research_ledger.md` §0–§129. One-page summary: `ZAKLJUCNI_SAZETAK.md`. Every number below comes from a command in `cicada_istrazivanje.py` and is cited by ledger section.*
+*Final report, December 2026. Full log (Croatian): `research_ledger.md` §0–§138. One-page summary: `ZAKLJUCNI_SAZETAK.md`. All pages in one place (solved pages with computed plaintext, all 55 unsolved pages as runes): `LIBER_PRIMUS_PREGLED.md`. Every number below comes from a command in `cicada_istrazivanje.py` and is cited by ledger section.*
 
 ## 1. Bottom line
 LP2 (pages 0–54 of Cicada 3301's Liber Primus, 12,956 runes) is **not decrypted**. Its statistics fit an additive cipher, P = C ∓ K (mod 29), with a high-entropy key and a rule against repeated letters. Every key source we could obtain gave a negative result under every encryption construction we modelled. Every candidate decrypt we found stayed inside the noise of a matched null.
@@ -35,6 +35,7 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 "Per page" means the key restarts on every page at any offset. "Languages" is the instrument's measured plaintext coverage (§110, §113, §116–§119):
 - **28/29** = all 29 UDHR test languages except Tagalog at 120 runes; 29/29 at 262 runes;
 - **28** for V-SILENT = all except Welsh.
+- For the `560.13` rows the coverage was re-measured **at the real scan scale** (controls planted in the real 1.19·10⁸-symbol key, family-wise p over L × N, §138): KEYSKIP and V-BACK 29/29 on pages ≥ 200 runes (Welsh missing at 120 runes), V-SILENT 26/29 (not Hungarian, Polish, Welsh).
 
 | key source | construction | tests | result | languages | § |
 |---|---|---|---|---|---|
@@ -44,11 +45,11 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 | 328 locally flat streams (incl. LP-image pixels), per page | KEYSKIP | 36,080 | max z 8.03, p × N = 1 | 28/29 | §84 |
 | payloads + 478 streams × compositions | KEYSKIP + compositions | 113,740 | max z 10.44, p × N = 1 | 28/29 | §88 |
 | 328 local streams × compositions | KEYSKIP + compositions | 155,760 | max z 9.70, p × N = 1 | 28/29 | §94 |
-| **`560.13`** (Cicada OS XOR pad, 118.8 MB): one key through pages 0–2, and per page | KEYSKIP | 6 + 330 | min p × 6 = 0.754; p × 330 = 1 | 28/29 | §87 |
+| **`560.13`** (Cicada OS XOR pad, 118.8 MB): one key through pages 0–2, and per page | KEYSKIP | 6 + 330 | min p × 6 = 0.754; p × 330 = 1 | 29/29 on ≥ 200 runes (real scale) | §87, §138 |
 | `560.13` × compositions, 64-rune prefixes | KEYSKIP + compositions | 1,430 | max z 4.52, p × N = 1 | 20/29 | §90 |
 | all E51 sources above | V-NULL | — | covered by E51's full power | 28/29 | §102 |
 | payloads + 478 streams, per page | V-BACK | 27,280 | max z 7.09 < noise 7.51 | 27/29 → 29/29 | §102, §107, §116 |
-| **`560.13`**, per page, full pages | V-BACK | 330 | max z 3.49, min p × 330 = 1; controls z 80–92 incl. end of key | 27/29 → 29/29 | §120 |
+| **`560.13`**, per page, full pages | V-BACK | 330 | max z 3.49, min p × 330 = 1; controls z 80–92 incl. end of key | 29/29 on ≥ 200 runes (real scale) | §120, §138 |
 | 328 locally flat streams, per page | V-BACK | 36,080 | max z 6.85 < noise 7.73; controls z 69 and 46 at the end of the stream | 27/29 → 29/29 | §125 |
 | payloads + 478 streams, per page | V-DELETE + F-int. | 26,290 | max z 6.61, p × N = 1 | English, French at 120 runes; 7/29 at 262 (eng, deu, fra, spa, ita, ron, swe) | §85, §113 |
 | same, multilingual quadgram, full pages | V-DELETE + F-int. | 26,290 + 990 | max z 7.03 < noise 7.49 | 26/29 at 262 runes, **reduced power** (see below) | §119 |
@@ -57,10 +58,11 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 | same, multilingual quadgram, 120-rune prefixes | V-SILENT | 19,800 | max z 6.80 < noise 7.26 | 28 | §117 |
 | bytes of all 75 LP images (64-rune / 120-rune multilingual) | V-SILENT | 16,500 × 2 | max z 7.75 / 6.24, p × N = 1 | Eng/Fr / 28 | §100, §117 |
 | 21 LP-image pixel streams (64 / 120 multilingual) | V-SILENT | 4,620 × 2 | key-specific null needed; best candidates unremarkable | Eng/Fr / 28 | §104, §117 |
-| **`560.13`**, any offset in 1.19·10⁸ (64 / 120 multilingual) | V-SILENT | 220 × 2 | min p × 220 = 0.43 / 1 | Eng/Fr / 28 | §98, §117 |
+| **`560.13`**, any offset in 1.19·10⁸ (64 / 120 multilingual) | V-SILENT | 220 × 2 | min p × 220 = 0.43 / 1 | Eng/Fr / 26 (real scale) | §98, §117, §138 |
 | 41 sources of the locally flat streams (120 multilingual) | V-SILENT | 9,020 | max z 6.19 < noise 6.65; key-specific null for candidates | 28 | §125 |
 | payloads; page ↔ bytes of its own LP image; 21 LP-image pixel streams (full pages) | V-TWOLAYER | 990 + 330 + 2,310 | max z 5.10 / 4.31 / 6.94; best p × N ≥ 0.84 | English only (E84: 1/29) | §126–§129 |
 | 87 flat sources; bytes of 75 LP images; **`560.13`** (mod/rej, full pages) | V-TWOLAYER | 17,380 + 16,500 + 220 | max z 7.15 (noise 7.16) / 10.63 / 7.31; key-specific null (LP images) and a 2·10⁷ null (`560.13`, page 44) give p × N = 1; decoded path unreadable, like the nulls | English only (E84: 1/29) | §131–§133, §135 |
+| 183 locally flat streams (pixels, artefact bytes b5, files), full pages | V-TWOLAYER | 20,130 | max z 6.94 < noise 7.28; key-specific null for the top 5: p × N = 1; controls z 51.6 / 37.5 (end of stream) | English only | §137 |
 
 **Reduced power of multilingual V-DELETE.** On English LP1 control text, the weakest control reached only z 3.4 at 262 runes, against 51 for KEYSKIP. The 26/29 coverage figure comes from the leave-one-out UDHR test (§116), not from this run (§119).
 
@@ -85,7 +87,7 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 - The three signals do not co-occur at word level: a shared mechanism is rejected with power 0.84 (§92).
 
 ## 7. Not tested
-- V-TWOLAYER for any plaintext language other than English (§135); b5 mapping for the 87 sources and LP images; pages under 262 runes. Running (cycle 37, §134): V-TWOLAYER × 183 locally flat streams and × `560.13` b5.
+- V-TWOLAYER for any plaintext language other than English (§135); b5 mapping for the 87 sources and LP images; pages under 262 runes. Running (cycle 37, §134): V-TWOLAYER × `560.13` b5.
 - V-DELETE for the 328 locally flat streams and on pages under about 80 runes.
 - Other byte or pixel mappings: only 2 of the 6 six-bit phases of the pixels were used.
 - Non-Latin scripts and our Runeglish transliteration only.

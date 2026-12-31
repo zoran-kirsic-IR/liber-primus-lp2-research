@@ -2311,3 +2311,59 @@ Log `c37.log` (29. 12., 4979 s, 4 radnika). Opća deklaracija (UDHR) na 29 jezik
 - Napomena: probni posao prije plana (§134/1) dao je za latinski s engleskim LM-om 1,6 / 1,6 / 0,6 (120) — drugačije sjemenke položaja nego u punom izvodu (−1,3 / −0,5 / −0,6); zaključak isti.
 
 **Zaključak §135 — POTVRĐENO (snaga instrumenta):** V-TWOLAYER s engleskim LM-om je **slijep za sve testirane jezike osim engleskog** (z ≈ 0 na 262 rune). Za razliku od KEYSKIP/E51 (§110: 29/29 na 262 rune) i V-BACK (§113), gdje engleski kvadrigram pokriva i druge jezike, ovdje sloboda pomaka (≈ 50 skokova na 262 rune) dopušta dekoderu da iz bilo kojeg teksta složi engleske fragmente, pa pravi neengleski otvoreni tekst ne nadvisuje šum. **Posljedica:** negativi V-TWOLAYER (§129 E79/E81, §131, §132, §133, i E85/b5 iz §134) vrijede **samo za engleski otvoreni tekst**; za ostale jezike NIJE TESTIRANO. Višejezični LM pokriva dio jezika, ali ne latinski ni engleski → nije zamjena. Prijedlog (ciklus 38): instrument po jeziku/obitelji (LM tog jezika ili obitelji, vlastita nula) ili LM s modelom pomaka koji kažnjava preklapanje fragmenata; najprije snaga na UDHR, tek onda ponovni skenovi.
+
+## 136. Plan: pokrivenost jezika u stvarnoj skali skena `560.13` (E87; Dukotahov prijedlog u issueu #62, 24. 12.; zapisan i commitan prije mjerenja; objavljen u javnom repozitoriju prije izvoda)
+
+**Pitanje.** Mjere snage E70/E71/E72 (§110, §113, §116) rađene su s ključem od 10⁵ simbola i z iz 8 nula. Pravi skenovi `560.13` idu kroz 1,19·10⁸ pomaka i 220–330 testova, pa je prag za „vidljivo” viši (Dukotah: ≈ 12 za `560.13`). Pokrivaju li negativi §87 (KEYSKIP, model S), §120 (V-BACK) i §117 (V-SILENT, 120 runa, višejezični LM) otvoreni tekst na 29 jezika **u toj skali**, i za kraće stranice (26/55 stranica ima < 262 rune, 3 < 120; duljine 66–277, medijan 263)?
+
+**Instrument (`e87 --full`).** UDHR tekst na 29 jezika (latinica, pretvorba E68), slučajan odsječak, šifriran **pravim ključem `560.13`** (mod; za V-SILENT m36) istim mehanizmom kao sken:
+- KEYSKIP (E51, engleski LM; n = 120 / 160 / 200 / 262), V-BACK (E65, engleski LM; isti n), V-SILENT (E62, višejezični LM **bez testiranog jezika** (obitelj), kao E72; n = 120).
+- 2 kontrole po ćeliji: slučajan pomak u [10⁶, L − 10⁶] i **na samom kraju ključa**.
+- Ocjena: sken prozora ±3000 oko posađenog mjesta (≤ maksimum cijelog ključa → konzervativno). Nula: 24 slučajna ključa na istom šifratu (L0 = 2·10⁶ KEYSKIP/V-BACK, 2·10⁵ V-SILENT, kao u skenovima), Gumbel + max-stabilnost do **L × N** (N = 330 / 330 / 220 testova skena) → p kontrole uz family-wise korekciju.
+- Ukupno 29 × (4 + 4) × 2 + 29 × 2 = 522 kontrole.
+
+**Kriterij.** Jezik je pokriven na duljini n ako **obje** kontrole imaju p × N < 0,05 (pravi ključ bi u stvarnom skenu bio značajan). Rezultat je tablica pokrivenosti (POTVRĐENO za pokrivene ćelije); za nepokrivene ćelije negativ §87/§120/§117 se sužava (NIJE TESTIRANO za taj jezik i duljinu). Ovo nije novi sken LP2.
+
+**Granice.** Samo `560.13` (najveći ključ; za obitelji tokova L × N je istog reda, 10¹⁰, ali nije posebno mjereno); 2 kontrole po ćeliji; max-stabilnost validirana za KEYSKIP (§87), V-BACK (§120) i V-SILENT od 2·10⁵ (§96/§117); V-DELETE i V-TWOLAYER nisu uključeni (njihov opseg je već sužen: engleski/francuski, odnosno samo engleski, §113/§135).
+
+**Izvođenje.** Uz E85 (niži prioritet), kontrolna točka `e87`; mala zadana varijanta (`e87`: eng, lat, deu × n 120/262) kao provjera koda.
+
+## 137. E85 — V-TWOLAYER × 183 lokalno ravna toka (plan §134/2) — rezultat
+
+Log `c37.log` (29. 12. 02:51 → 30. 12. 20:35 UTC, 150.292 s, C jezgra, 4 radnika, kontrolna točka `e85`, 4026/4026 poslova). 183 toka (pikseli 21, bajtovi artefakata b5 71, datoteke 91; 115,6 M simbola) × ± × 55 cijelih stranica = **20.130 testova**, engleski LM.
+- **Kontrole** (LP1, 262 rune, šifriran stvarnim tokom „slika 06 R LSB b5”, 499.581 simb.): lokalno ravni prozor (pomak 436.514) z **51,6**; kraj toka (pomak 499.310, razmak do kraja 5) z **37,5** — kriterij z ≥ 10 ispunjen.
+- **Sken:** z sredina −0,07, sd 1,12, **max 6,94**; z > 4: 0,482 %; Gumbelov mod šuma ≈ **7,28** → max ispod moda.
+- **Pet najboljih → nula istog ključa** (200 slučajnih šifrata duljine stranice s pravilom protiv dvojki; svi L ≤ 2·10⁶):
+
+| kandidat | z skena | z pod nulom istog ključa | empirijski | Gumbel p × 20.130 | isti ključ na 55 str. (sredina / sd, rang) |
+|---|---|---|---|---|---|
+| str. 38 slika 15 R LSB b5 −1 | 6,94 | 3,58 | 1/200 | 1 | −0,04 / 1,44, 1/55 |
+| str. 1 LP slika 16.jpg b5 +1 | 6,76 | 4,33 | 0/200 | 1 | −0,01 / 1,50, 1/55 |
+| str. 46 Onion-0.jpg mod +1 | 6,75 | 5,87 | 0/200 | 1 | −0,16 / 1,38, 1/55 |
+| str. 38 slika 16 R LSB b5 −1 | 6,72 | 3,96 | 0/200 | 1 | +0,09 / 1,42, 1/55 |
+| str. 46 LP slika 54.jpg b5 −1 | 6,64 | 7,01 | 0/200 | 1 (p 1,1·10⁻⁴) | +0,10 / 1,42, 1/55 |
+
+(Rang 1/55 je očekivan: kandidat je po definiciji najbolja stranica toga ključa; sd ≈ 1,4 ključa na 55 stranica pokazuje da je raspodjela za te neravnomjerne ključeve šira od uniformne nule — zato odluka po nuli istog ključa, pouka §132.)
+
+**Zaključak §137 — ODBAČENO U TESTIRANOM MODELU:** V-TWOLAYER (A = strict(P, K, 29), C = A + s, skok pomaka p ≈ 0,186 na uniformnu vrijednost; ključ ispočetka na svakoj cijeloj stranici, bilo koji pomak u toku) s ključem iz bilo kojeg od 183 lokalno ravna toka (pikseli, bajtovi artefakata b5, datoteke) — **samo za engleski otvoreni tekst** (§135). Oba kriterija odluke (§134/2) daju negativ: max 6,94 < mod 7,28, i nijedan od pet kandidata nema p × N < 0,05. Granice: kao §134 (engleski LM, aproksimacija preskoka ključa, nema funkcije puta u skenu); kratke stranice (< 262 rune) nisu posebno kalibrirane za ovaj instrument (§126: na 120 runa jedna kontrola z 1,7).
+
+## 138. E87 — pokrivenost jezika u stvarnoj skali skena `560.13` (plan §136) — rezultat
+
+Log `c37_e87.log` (30. 12. 20:36 → 23:58 UTC, 12.091 s, 4 radnika, uz E82 b5; kontrolna točka `e87`, 522/522). **Napomena o redoslijedu:** mala zadana varijanta (`e87`, eng/lat/deu, 30 kontrola, kontrolna točka `e87_mali`) pokrenuta je ≈ 2 min prije commita plana (privatni a14464c 18:06:16, javni a93e71d 18:07:02); njezin izlaz nije viđen prije commita i služila je kao provjera koda — mjerenje je puni izvod (`e87 --full`), pokrenut automatski nakon E85.
+
+Kriterij (§136): jezik pokriven na duljini n ako **obje** kontrole (slučajni pomak, kraj ključa) imaju p × N < 0,05 (N = 330 / 330 / 220; p iz 24 nule + max-stabilnost do L × N). z = (v − sredina Gumbela za L × N) / sd.
+
+| instrument | n = 120 | n = 160 | n = 200 | n = 262 |
+|---|---|---|---|---|
+| KEYSKIP (E51, engleski LM) | **28/29** (nije: cym) | **29/29** | **29/29** | **29/29** |
+| V-BACK (E65, engleski LM) | **28/29** (nije: cym) | **28/29** (nije: hun*) | **29/29** | **29/29** |
+| V-SILENT (E62, višejezični LM bez obitelji) | **26/29** (nisu: hun, pol, cym) | — | — | — |
+
+Najslabija kontrola (min z svih 58 po ćeliji; medijan): KEYSKIP 1,6 / 15,7 (120), 2,6 / 21,1 (160), 5,3 / 27,8 (200), **11,6 / 36,4 (262)**; V-BACK −5,5 / 14,6 (120), −0,8 / 22,4 (160), 3,4 / 30,8 (200), **17,1 / 36,8 (262)**; V-SILENT −6,6 / 12,9 (120). Najslabiji jezik posvuda je velški (cym; KEYSKIP 262: z 12,4 / 11,6, p × N 2·10⁻⁷). Latinski: KEYSKIP 120 z 17,7 / 20,3, 262 z 60,5 / 32,6; V-BACK 120 16,3 / 26,8, 262 31,9 / 37,4; V-SILENT 17,0 / 6,9 (p × N 8·10⁻⁵). Razmak kontrole na kraju do kraja ključa: ≤ 7 simbola (KEYSKIP, V-BACK), ≤ 19 (V-SILENT).
+
+**Dodatna provjera (post hoc, nije dio plana; skripta `arhiva/radni_skripti/diag87.py` (+ `diag87_fn.py`; u privatnoj kopiji `arhiva/agenti_c37/`), ista sjemenka = isti odsječak teksta, kontrola pomaknuta D simbola od kraja ključa):**
+- \* V-BACK hun 160, kraj ključa: D = 0 z −0,8 (izvod), D = 1, 3, 6, 12, 25, 50, 500: z 36,6 / 34,7 / 22,9 / 16,2 / 33,3 / 16,2 / 26,4 → **izoliran promašaj** točno na zadnjem mogućem pomaku (s D = 3 razmak do kraja je također 1, pa nije čisto rubno pravilo; uzrok nije utvrđen). Ostaje nepokriveno po planu.
+- V-SILENT hun / pol 120, kraj ključa: D = 0 z 0,7 / −0,2; D = 1–50 z između −3,3 i 6,3; D = 500 z 8,6 / 7,8; kontrola na slučajnom pomaku 14,9 / 5,4 → snaga za ta dva jezika je **granična i jako ovisi o odsječku/šifratu**, nije rubni efekt.
+- KEYSKIP pol 120, kraj ključa (prošao, p × N 0,015): D = 500 z 7,3 (izvod z 2,8).
+
+**Zaključak §138 — POTVRĐENO (snaga instrumenata u stvarnoj skali skena):** negativi KEYSKIP × `560.13` (§87, model S po stranicama) i V-BACK × `560.13` (§120) vrijede za otvoreni tekst na **svih 29 testiranih jezika** (uključujući latinski) za stranice od ≥ 200 runa (46/55 stranica: 29 s ≥ 262, 17 s 200–261), a na 120–199 runa (6 stranica: 121, 131, 137, 159, 179, 196) za sve osim velškog (i za V-BACK na 160 runa mađarskog). V-SILENT × `560.13` (§117, 120 runa, višejezični LM) vrijedi za 26/29 jezika; za mađarski, poljski i velški **NIJE TESTIRANO** (snaga nedovoljna). Tri stranice kraće od 120 runa (66, 76, 92) nisu obuhvaćene ovim mjerenjem (za KEYSKIP vrijedi §70: kontrola z ≥ 17 na 66 runa, engleski, ključ 10⁵). Granice: kao §136 (samo `560.13`; 2 kontrole po ćeliji, pa pojedina ćelija ima nesigurnost — vidi raspon z u dodatnoj provjeri; UDHR kao uzorak jezika; pretvorba latinice u rune E68; V-DELETE i V-TWOLAYER nisu uključeni — njihov opseg ostaje engleski/francuski odnosno engleski, §113/§135).
