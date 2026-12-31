@@ -114,3 +114,17 @@ Task as stated in Dukotah/cicada3301 `docs/ARMADA-ROADMAP.md` "Round 57" (issue 
 4. Variant M (length multiset) not built (Markov DP has no durations); S (free lengths, superset) is used. A unit starting mid-sentence gets the printed word count for its first block (approximation, measured by 1/3 of plants starting mid-sentence).
 5. Scope: U3 ρ2/ρ3 NOT TESTED in this framework; R14 and G3 (phase 2) and R44 (phase 3) after phase 1. Units: page 0 (C0), pages 1 and 2 (C0/CS/CE = R47-L2 conventions); window 240 runes or to the page end.
 6. Disclosure: the small pipeline check (`e93` without `--full`) already decoded LP2 for 6 cells on unit 0 (null 400, no candidate, p × 105 = 1) before this addendum; the full run starts after it.
+
+## Plan §145 — Round 57 Phase 2: rows keyed by the previous word's content (G3, R14) under b′ (E94) (pushed here before the run, 31 Dec 2026)
+
+**Rows** (definitions read from Dukotah's `round38/C2-never-cells/gaps/run_gaps.py` and `round41/C1-r14-r15/camp7.py`; his code is not run):
+- **R38-C2-G3** (lag 1): word k's shift comes from the previous word's value v_{k−1} (v_{−1} = 0), source **cw** (previous cipher word) or **dw** (previous decoded word); channel prime/index; d_k = v mod M ("self") or VAL_prime[v mod 726] mod M ("cb"); M ∈ {29, 28}; A1 shift d_k, A2 cumulative D_k = Σ_{j≤k} d_j; P = C − σ·shift. 32 cells. Units: pages 0–5 C0 plus CS/CE on pages 1, 2, 4, 5 (R47-L2) = 14 units, 240-rune window or to page end; v = 0 and D = 0 at unit start.
+- **R41-C1-R14** (wordsum_selfkey): word j's shift = W1 primesum(previous cipher word) mod 29; W2 primesum(previous decoded word) mod 29; W3 cumulative primesum of cipher words mod 29; W4 φ(primesum) mod 29; first word of a page shift 0; P = tf(C) + sign·shift, tf = Atbash yes/no. 16 streams per page, **all 55 pages**, whole page. W5 (per-rune autokey) does not depend on word boundaries and is unchanged.
+- **G3 A3 (cw, keyskip) — NOT TESTED:** with skips its key is non-causal (Dukotah's own plant is skip-free); the skip-free variant needs a pointer state of ≈ 1,300 values.
+
+**Instrument E94 (new):** per-rune Markov DP with state (word index k, position in the current word b ≤ 15, current shift s mod 29); at a word end the next shift = g(v) (A1, W1, W2, W4) or s + g(v) mod 29 (A2, W3), where v is the channel sum of the finished word from the ciphertext (cw) or from the plaintext under s (dw/W2). Sentence constraint as E93 (word count per sentence known, lengths unknown). Statistic = max of the two LMs per rune (as E93). C kernel checked against a numpy reference.
+
+**Phase 0:** regime (a) (true boundaries), recovery ≥ 0.90 per cell/stream, else not run.
+**Null:** a random function g (T[v mod 726], T uniform in 0…M − 1; same source, channel, mode, σ, Atbash) on the real LP2 window. G3: 4,000 per (group = source × mode, unit) → 56 pairs. R14: 2,000 per (W, page) → 220 pairs (if the cost exceeds ≈ 8 h: 1,000 with m = 10, reported). Gumbel on block maxima, max-stability to the group's N (as E93). **Decision: p × 276 < 0.01.**
+**Controls (Q1) under b′:** G3 20 plants per cell (240 runes, half letter-wise, a third from mid-sentence); R14 20 plants per stream, length and threshold of a real page (3i mod 55). Recognised = recovery ≥ 0.80 and score above the group's threshold. Share ≥ 0.80 → run; < 0.60 → not decidable; otherwise below Q1.
+**Limits (stated in advance):** English only; first-block and context approximations as E93; R14 on our 55-page split; maximum word length 16 runes (LP2 max 14).
