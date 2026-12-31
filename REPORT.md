@@ -62,6 +62,7 @@ These are the constructions that give LP2-like doublet statistics. Definitions f
 | 41 sources of the locally flat streams (120 multilingual) | V-SILENT | 9,020 | max z 6.19 < noise 6.65; key-specific null for candidates | 28 | §125 |
 | payloads; page ↔ bytes of its own LP image; 21 LP-image pixel streams (full pages) | V-TWOLAYER | 990 + 330 + 2,310 | max z 5.10 / 4.31 / 6.94; best p × N ≥ 0.84 | English only (E84: 1/29) | §126–§129 |
 | 87 flat sources; bytes of 75 LP images; **`560.13`** (mod/rej, full pages) | V-TWOLAYER | 17,380 + 16,500 + 220 | max z 7.15 (noise 7.16) / 10.63 / 7.31; key-specific null (LP images) and a 2·10⁷ null (`560.13`, page 44) give p × N = 1; decoded path unreadable, like the nulls | English only (E84: 1/29) | §131–§133, §135 |
+| LP1 word-indexed rows (U2b, U3 ρ1, WORDNET, FREQRANK, SENSE), pages 0–2 C0/CS/CE, word lengths unknown (b′, Dukotah Round 57) | KEYSKIP / word shift (semi-Markov segmentation decoder E93) | 198,716 decodes, 105 pairs | best p × 105 = 1; controls 67/67 cells 0.85–1.00 | English only; ρ2/ρ3 not tested | §143–§144 |
 | 183 locally flat streams (pixels, artefact bytes b5, files), full pages | V-TWOLAYER | 20,130 | max z 6.94 < noise 7.28; key-specific null for the top 5: p × N = 1; controls z 51.6 / 37.5 (end of stream) | English only | §137 |
 
 **Reduced power of multilingual V-DELETE.** On English LP1 control text, the weakest control reached only z 3.4 at 262 runes, against 51 for KEYSKIP. The 26/29 coverage figure comes from the leave-one-out UDHR test (§116), not from this run (§119).

@@ -99,6 +99,7 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e88   : Runda 55 (Dukotah C31): mreža dvostupanjskih postupaka bez parametra — D, unigram χ², profil razlika naspram LP2; kontrola lažni LP2 (§139; --full R = 200)
   e89   : hash s AN END: SHA-512 / SHA3-512 / BLAKE2b lokalnog korpusa i tekstnih prikaza LP-a; BTC/ETH adrese polovica hasha (bez provjere na lancu) (§139)
   e90   : C26 (Dukotah) Faza 1: generator knjiga s ponovljenim ključem, kalibracija, LLR po runi (zajednički n-gram, pravi/nepoznat hod), potrebni L (§141; --full 120 knjiga, red 4)
+  e93   : Runda 57 (Dukotah C33): riječno indeksirani retci (U2b, U3 ρ1, WORDNET, FREQRANK, SENSE, R47-L2) pod izmiješanim duljinama riječi (b′); dekoder segmentacije + keyskip (C jezgra), Faza 0, kontrole, nula blok-maksimuma, sken (§143; --full)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -5262,9 +5263,489 @@ def cmd_e90(a):
             print(f"      {lab:28s}: recall 150–300 {rec[0]:.2f} | 300–600 {rec[1]:.2f} | 600–1000 {rec[2]:.2f} | L ≥ 300 {big:.2f}; potrebno za 0,8 ≈ {nreq:,.0f} parova")
     print("\n   Dukotahova kalibracija (red 1, pravi hod): strop 0,93 / 1,00 / 1,00 (L ≥ 300: 1,00); pravi hod + pretraga 0,00 / 0,21 / 0,58 (L ≥ 300: 0,42)")
 
+# ---------------------------------------------------------------- E93: Runda 57 (Dukotah C33), riječno indeksirani retci pod b′
+E93_DUK = os.environ.get("E93_DUK", "/home/user/dukotah/cicada3301")
+_E93_AL = {"V": "U", "K": "C", "Z": "S", "Q": "C"}
+_E93_LS = sorted(range(29), key=lambda i: -len(LAT[i]))
+_E93 = {}
+
+def _e93_w2r(w, letter=False):
+    """Riječ → rune. Digrafno: pohlepno najdulji LAT (kao Dukotahov eng_to_idx, aliasi K,Q→C, V→U, Z→S); slovno (M3L): jedno slovo = jedna runa."""
+    w = w.upper(); out = []; i = 0
+    while i < len(w):
+        ch = w[i]
+        if not ch.isalpha(): i += 1; continue
+        if not letter:
+            for r in _E93_LS:
+                if w.startswith(LAT[r], i): out.append(r); i += len(LAT[r]); break
+            else:
+                a = _E93_AL.get(ch)
+                if a: out.append(LAT.index(a))
+                i += 1
+        else:
+            a = _E93_AL.get(ch, ch)
+            if a in LAT: out.append(LAT.index(a))
+            i += 1
+    return out
+
+def _e93_lp1():
+    """LP1 rječnik (726 riječi, kao round37 enciphers_u2_u3.py; Dukotahovi podaci, njegov kod se ne pokreće) i tablice vrijednosti."""
+    if "lp1" in _E93: return _E93["lp1"]
+    import json, hashlib
+    pth = lambda *a: os.path.join(E93_DUK, "liber-primus", *a)
+    fcl = pth("analysis", "round36", "O4-clue-coverage", "clues.json")
+    cl = {c["id"]: c for c in json.load(open(fcl, encoding="utf-8"))}
+    ids = sorted([k for k in cl if k.startswith("LP1-0.")], key=lambda s: [int(x) for x in s[4:].split(".")])
+    toks = lambda text: [w.replace("'", "") for w in re.findall(r"[A-Z']+", text.upper()) if w.replace("'", "")]
+    rr = lambda w: _e93_w2r(w.replace("ING", "NG"))
+    SENTS = [toks(cl[i]["text"]) for i in ids]; W = [w for s in SENTS for w in s]; WR = [rr(w) for w in W]
+    K0 = np.array([r for rs in WR for r in rs], np.int64)
+    flin = pth("data", "keys", "armada18", "cicada_koans_and_lp_sections.txt")
+    LINES = [toks(l) for l in open(flin, encoding="utf-8").read().split("\n") if toks(l)]
+    vs = lambda rs, ch: sum(PRIMES[i] for i in rs) if ch == "prime" else sum(rs)
+    SEQ = {}
+    for ch in ("prime", "index"):
+        word = [vs(r, ch) for r in WR]
+        SEQ[ch] = {"word": word, "line": [sum(vs(rr(w), ch) for w in l) for l in LINES],
+                   "sentence": [sum(vs(rr(w), ch) for w in s) for s in SENTS], "cumul": list(np.cumsum(word))}
+    fm = pth("analysis", "round38", "C1-semantic-road", "lp1_meaning_index.json")
+    fs = pth("analysis", "round39", "C1-sense-similarity", "lp1_sense_index.json")
+    M = json.load(open(fm, encoding="utf-8")); S = json.load(open(fs, encoding="utf-8"))
+    TAB = {}
+    for res, nm in (("A", "WORDNET"), ("B", "FREQRANK")):
+        for red in ("R29", "R28", "D29"): TAB[f"{nm}-{red}"] = [row[res][red] for row in M["rows"]]
+    for v, red in (("D", "R29"), ("L", "R29"), ("L", "R28")): TAB[f"SENSE-{v}-{red}"] = [row[v][red] for row in S["rows"]]
+    sha = {os.path.basename(f): hashlib.sha256(open(f, "rb").read()).hexdigest()[:16] for f in (fcl, flin, fm, fs)}
+    chk = {"n_words": len(W), "K0": len(K0), "A_cov": M.get("A_covered"), "B_cov": M.get("B_covered"), "n_rows": (len(M["rows"]), len(S["rows"])),
+           "1009": [sum(vs(rr(w), "prime") for w in s) for s in SENTS if " ".join(s) == "EXCEPT WHAT YOU KNOW TO BE TRUE"]}
+    _E93["lp1"] = dict(W=W, WR=WR, K0=K0, SEQ=SEQ, VALp=SEQ["prime"]["word"], TAB=TAB, sha=sha, chk=chk)
+    return _E93["lp1"]
+
+# ---- dekoder: DP po poziciji otvorenog teksta i, stanje (riječ w, broj ponavljanja e); ključ na indeksu j = i + adv·e
+def _e93_combos(adv, R=3, AW=3):
+    """Prijelazi keyskip DP-a: (aw, r, a_0..a_r) — r preskočenih ključeva + završni; a_u = pomak riječi u-tog ključa lanca od prethodne riječi
+    (a_0 ∈ {0, 1}, neopadajuće, korak ≤ adv jer neiskorišteni ključ između može nositi cijelu riječ, a_r = aw ≤ AW)."""
+    out = []
+    def rec(seq, r):
+        if len(seq) == r + 1:
+            if seq[-1] <= AW: out.append((seq[-1], r, tuple(seq)))
+            return
+        for st in range(adv + 1): rec(seq + [seq[-1] + st], r)
+    for r in range(R + 1):
+        for a0 in (0, 1): rec([a0], r)
+    return sorted(set(out))
+
+def _e93_sh(X, dw, de, fill):
+    """Y[..., w, e] = X[..., w − dw, e − de] (izvan = fill)."""
+    Y = np.full_like(X, fill)
+    if dw < X.shape[-2] and de < X.shape[-1]: Y[..., dw:, de:] = X[..., :X.shape[-2] - dw, :X.shape[-1] - de]
+    return Y
+
+def _e93_dp(C, M, KV, sg, adv, LM, kind, logq=float(np.log(0.8075)), E=16, path=False):
+    """C (L,) šifrat jedinice; M (W, J) bool dopušteni indeks riječi za indeks ključa j; kind 'dir': KV (B, W), p = C − KV;
+    kind 'ks': KV (B, W, J), p = C − sg·KV, keyskip s korakom adv (ponavljanja r ≤ 3, trošenje ključa; svaki ključ lanca ima svoju riječ,
+    _e93_combos), E stanja ponavljanja. → (B,) najbolji log-LM po runi [, put (L,) za B = 1]. Referentna numpy inačica (C: _e93_ks)."""
+    C = np.asarray(C, np.int64); L = len(C); Wn = M.shape[0]; B = KV.shape[0]; NEG = -1e30
+    if kind == "dir": E = 1
+    CT0 = 29 * 900 + 29 * 30 + 29
+    F = np.full((B, Wn, E), NEG); ctx = np.full((B, Wn, E), CT0, np.int64)
+    sgv = np.asarray(sg, np.int64).reshape(B, 1, 1) if kind == "ks" else None
+    combos = [(0, 0, (0,)), (1, 0, (1,))] if kind == "dir" else _e93_combos(adv)
+    choice = [] if path else None
+    ar = np.arange(E)
+    for i in range(L):
+        if kind == "dir":
+            p = np.broadcast_to((C[i] - KV[:, :, None]) % 29, (B, Wn, E)); Mi = np.broadcast_to(M[:, i][None, :, None], (1, Wn, E))
+        else:
+            jj = np.minimum(i + adv * ar, KV.shape[2] - 1); Ki = KV[:, :, jj]; p = (C[i] - sgv * Ki) % 29; Mi = M[:, jj][None, :, :]
+        best = np.full((B, Wn, E), NEG); bctx = np.full((B, Wn, E), CT0, np.int64); bch = np.zeros((B, Wn, E), np.int16) if path else None
+        if i == 0:
+            ok = Mi[:, :1, :1]; best[:, :1, :1] = np.where(ok, LM[CT0, p[:, :1, :1]], NEG); bctx[:, :1, :1] = (CT0 % 900) * 30 + p[:, :1, :1]
+        else:
+            for ic, (aw, r, seq) in enumerate(combos):
+                if r > E - 1: continue
+                Fp = _e93_sh(F, aw, r, NEG); Cp = _e93_sh(ctx, aw, r, CT0)
+                ok = Mi.copy()
+                for u in range(r):                                              # u-ti ključ lanca: riječ w − (aw − a_u), indeks e − (r − u)
+                    dw, de = aw - seq[u], r - u
+                    ok = ok & _e93_sh(Mi, dw, de, False) & ((p + sgv * _e93_sh(Ki, dw, de, 0)) % 29 == C[i - 1])
+                cand = np.where(ok, Fp + LM[Cp, p] + r * logq, NEG)
+                upd = cand > best
+                best = np.where(upd, cand, best); bctx = np.where(upd, (Cp % 900) * 30 + p, bctx)
+                if path: bch = np.where(upd, ic, bch)
+        F, ctx = best, bctx
+        if path: choice.append(bch[0].copy())
+    fl = F.reshape(B, -1); sc = fl.max(1) / L
+    if not path: return sc
+    w, e = np.unravel_index(int(fl[0].argmax()), (Wn, E)); out = np.zeros(L, np.int64)
+    for i in range(L - 1, -1, -1):
+        if kind == "dir": out[i] = (C[i] - KV[0, w]) % 29
+        else: out[i] = (C[i] - int(sgv[0, 0, 0]) * KV[0, w, min(i + adv * e, KV.shape[2] - 1)]) % 29
+        aw, r, _ = combos[int(choice[i][w, e])]; w -= aw; e -= r
+    return sc, out
+
+# ---- geometrija: jedinica = glava stranice (C0 / CS / CE), blokovi = rečenice ('.'); duljine riječi unutar rečenice nepoznate (b′)
+def _e93_stream():
+    """Globalni tok LP2 (55 str.): rune, granice riječi (početak riječi), kraj rečenice, početci stranica."""
+    if "st" in _E93: return _E93["st"]
+    R, ws, se, pst = [], [], [], []; sep = True
+    for s in segments()[:55]:
+        pst.append(len(R))
+        for x in s:
+            if isinstance(x, int): R.append(x); ws.append(sep); se.append(False); sep = False
+            elif x in "-&$§": sep = True
+            elif x == ".":
+                sep = True
+                if se: se[-1] = True
+    pst.append(len(R))
+    _E93["st"] = (np.array(R, np.int64), np.array(ws, bool), np.array(se, bool), pst)
+    return _E93["st"]
+
+def _e93_unit(page, conv="C0", Lw=240):
+    """→ (C, blokovi [(a, e, n, točno)], opis). C0 = početak stranice; CS = iza prvog razdjelnika na stranici; CE = početak riječi prelomljene s prethodne stranice."""
+    R, ws, se, pst = _e93_stream(); a0 = pst[page]; end = pst[page + 1]
+    if conv == "CS":
+        while a0 < end and not ws[a0]: a0 += 1
+    elif conv == "CE":
+        while a0 > 0 and not ws[a0]: a0 -= 1
+    e0 = min(a0 + Lw, end)
+    return R[a0:e0].copy(), _e93_blocks(ws[a0:e0], se[a0:e0], e0 < end and not ws[e0] if e0 < len(ws) else False), (page, conv, a0, e0)
+
+def _e93_blocks(ws, se, cut):
+    """Blokovi iz tiskanih granica: (a, e, n tiskanih riječi, točno=rečenica završava '.' unutar jedinice)."""
+    L = len(ws); out = []; a = 0; n = 0
+    for i in range(L):
+        if i == a or ws[i]: n += 1
+        if se[i] or i == L - 1:
+            out.append((a, i + 1, n, bool(se[i]))); a = i + 1; n = 0
+    return out
+
+def _e93_mask(blocks, Lw, Jx, slack=2):
+    """b′: indeks riječi w dopušten za ključ j ako pripada bloku od j; završni nepotpun blok: n + slack riječi. → (M (W, Jx), W)."""
+    rng = []; f = 0
+    for k, (a, e, n, ex) in enumerate(blocks):
+        cap = n if (ex or k < len(blocks) - 1) else n + slack
+        rng.append((a, e, f, f + cap - 1)); f += n if (ex or k < len(blocks) - 1) else cap
+    Wn = f; M = np.zeros((Wn, Jx), bool)
+    for a, e, lo, hi in rng: M[lo:hi + 1, a:e] = True
+    a, e, lo, hi = rng[-1]; M[lo:hi + 1, e:] = True
+    return M, Wn
+
+def _e93_mask_exact(lens, Jx):
+    """(a): granice poznate (duljine u jedinicama indeksa ključa)."""
+    Wn = len(lens); M = np.zeros((Wn, Jx), bool); a = 0
+    for w, l in enumerate(lens): M[w, a:a + l] = True; a += l
+    M[Wn - 1, a:] = True
+    return M, Wn
+
+# ---- otvoreni tekst sadnji: Gutenbergove knjige (E90), zadnjih 15 % svake knjige (LM se uči na prvih 85 %)
+def _e93_books(letter):
+    key = ("bk", letter)
+    if key in _E93: return _E93[key]
+    tr, te = [], []
+    for nm in E90_KNJIGE:
+        t = open(P("Dukotah_cicada3301", "liber-primus", "data", "keys", "armada19", nm + ".txt"), encoding="utf-8", errors="ignore").read()
+        a = t.find("*** START"); b = t.find("*** END"); t = t[t.find("\n", a) + 1 if a >= 0 else 0: b if b > 0 else len(t)]
+        cut = int(len(t) * 0.85)
+        for part, dst in ((t[:cut], tr), (t[cut:], te)):
+            for s in re.split(r"[.!?;:]+", part):
+                ws = [r for r in (_e93_w2r(w, letter) for w in re.findall(r"[A-Za-z']+", s)) if r]
+                if ws: dst.append(ws)
+    _E93[key] = (tr, te); return _E93[key]
+
+def _e93_lms():
+    """(runski digrafni kvadrigram E51, slovni kvadrigram iz 85 % knjiga)."""
+    if "lm" not in _E93:
+        tr, _ = _e93_books(True)
+        _E93["lm"] = (_e51_lm(4), _lm_from(np.array([x for s in tr for w in s for x in w], np.int64), 4))
+    return _E93["lm"]
+
+def _e93_plant(rng, letter, Lw=240, mid=False):
+    """→ (P (Lw,), prave duljine riječi u jedinici [prvi ulomak = riječ 0], tiskani blokovi za b′)."""
+    _, te = _e93_books(letter)
+    while True:
+        s0 = int(rng.integers(0, len(te) - 200)); sents = []; tot = 0; k = s0
+        while tot < Lw + 20: sents.append(te[k]); tot += sum(len(w) for w in te[k]); k += 1
+        first = sents[0]
+        if not mid or len(first) >= 4: break
+    lens_sent = [[len(w) for w in s] for s in sents]
+    P_all = [x for s in sents for w in s for x in w]
+    off = 0; first_n = len(first)
+    if mid:                                                             # rez na tiskanoj granici izmiješane prve rečenice
+        pr = list(rng.permutation(lens_sent[0])); c = int(rng.integers(1, len(pr) - 1)); off = int(sum(pr[:c])); first_n = len(pr) - c
+    P = np.array(P_all[off:off + Lw], np.int64)
+    # prave duljine od početka jedinice (ulomak prave riječi = riječ 0)
+    tl = [l for s in lens_sent for l in s]; cum = np.cumsum([0] + tl); lens = []
+    for k in range(len(tl)):
+        a, b = max(cum[k], off), min(cum[k + 1], off + Lw)
+        if b > a: lens.append(int(b - a))
+    # tiskani blokovi (b′): rečenice; prvi blok = ostatak prve rečenice s tiskanim brojem riječi
+    blocks = []; a = 0; ssum = np.cumsum([0] + [sum(l) for l in lens_sent])
+    for k in range(len(sents)):
+        A, Bk = max(ssum[k], off) - off, min(ssum[k + 1], off + Lw) - off
+        if Bk <= A: continue
+        n = first_n if k == 0 else len(sents[k]); ex = ssum[k + 1] <= off + Lw
+        if not ex:                                                      # zadnja rečenica prerezana: tiskane riječi do reza
+            pr = list(rng.permutation(lens_sent[k])); c = np.cumsum(pr); n = int((c < Bk - A).sum()) + 1
+        blocks.append((int(A), int(Bk), int(n), bool(ex)))
+    return P, lens, blocks
+
+# ---- retci (prostori ključeva kao u Dukotahovim PREREG datotekama; ρ1) i tablice ključa za skup postavki
+def _e93_cells():
+    """→ popis ćelija: (redak, ime, vrsta 'dir'|'ks', adv, popis postavki, izvor vrijednosti)."""
+    d = _e93_lp1(); out = []
+    for ch in ("prime", "index"):
+        for nm in ("word", "line", "sentence", "cumul"):
+            for m in (29, 28):
+                for adv in (1, 2):
+                    out.append(("U2b", f"U2b-{ch}-{nm}-m{m}-ks{adv}", "ks", adv, [("U2b", o, sg) for o in range(8) for sg in (1, -1)], (ch, nm, m)))
+    for Mo in (29, 28):
+        for mode in ("A1", "A2"): out.append(("U3", f"U3-r1-M{Mo}-{mode}", "dir", 0, [(mode, s, sig) for s in range(29) for sig in (1, -1)], ("U3", Mo)))
+        for adv in (1, 2): out.append(("U3", f"U3-r1-M{Mo}-A3-ks{adv}", "ks", adv, [("A3", s, sig, sg) for s in range(29) for sig in (1, -1) for sg in (1, -1)], ("U3", Mo)))
+    for tn in d["TAB"]:
+        row = tn.split("-")[0]
+        for mode in ("A1", "A2"): out.append((row, f"{tn}-{mode}", "dir", 0, [(mode, s, sig) for s in range(29) for sig in (1, -1)], ("TAB", tn)))
+        out.append((row, f"{tn}-A3-ks1", "ks", 1, [("A3", s, sig, sg) for s in range(726) for sig in (1, -1) for sg in (1, -1)], ("TAB", tn)))
+    return out
+
+def _e93_vals(src, perm=None):
+    d = _e93_lp1()
+    if src[0] == "U3": v = np.array(d["VALp"], np.int64) % src[1]
+    elif src[0] == "TAB": v = np.array(d["TAB"][src[1]], np.int64)
+    else: ch, nm, m = src; v = np.array(d["SEQ"][ch][nm], np.int64) % m
+    return v if perm is None else v[perm % len(v)]
+
+def _e93_kv(cell, sets, Wn, Jx, vals):
+    """→ (KV, sg) za postavke sets (B). dir: KV (B, W) = σ·pomak; ks: KV (B, W, Jx) = K0[(off + j + J_w) mod |K0|]."""
+    row, nm, kind, adv, _, src = cell; K0 = _e93_lp1()["K0"]; n = len(vals); w = np.arange(Wn); B = len(sets)
+    if kind == "dir":
+        KV = np.zeros((B, Wn), np.int64)
+        for b, (mode, s, sig) in enumerate(sets):
+            dd = vals[(s + w) % n]; sh = dd if mode == "A1" else np.cumsum(dd)
+            KV[b] = (sig * sh) % 29
+        return KV, None
+    j = np.arange(Jx); KV = np.zeros((B, Wn, Jx), np.int64); sg = np.zeros(B, np.int64)
+    for b, st in enumerate(sets):
+        if st[0] == "U2b":
+            _, o, sgb = st; J = np.cumsum(vals[w % n]); off = o
+        else:
+            _, s, sig, sgb = st; J = sig * np.cumsum(vals[(s + w) % n]); off = 0
+        KV[b] = K0[(off + j[None, :] + J[:, None]) % len(K0)]; sg[b] = sgb
+    return KV, sg
+
+def _e93_enc(P, lens, kind, adv, KV, sg, rng, q=0.83):
+    """Šifriranje na PRAVIM granicama (duljine lens u jedinicama indeksa ključa); keyskip kao Dukotahov enc_exact/enc_pair (q 0,83)."""
+    wof = np.repeat(np.arange(len(lens)), lens); L = len(P)
+    if kind == "dir": return (P + KV[wof[:L]]) % 29
+    Jx = KV.shape[1]; wj = np.concatenate([wof, np.full(Jx, len(lens) - 1)])[:Jx]
+    K = KV[wj, np.arange(Jx)]; out = []; jj = 0
+    for x in P:
+        c = (x + sg * K[jj]) % 29
+        while out and c == out[-1] and rng.random() < q: jj += adv; c = (x + sg * K[jj]) % 29
+        out.append(int(c)); jj += 1
+    return np.array(out, np.int64)
+
+_E93_C = r'''
+// E93: isto kao _e93_dp (kind 'ks'). KV (B x Wn x Jx); M (Wn x Jx); prijelazi CW (aw), CR (r), CA (a_0..a_3); CH (L x Wn x E) izbor za put (B = 1) ili NULL.
+#include <stdint.h>
+#include <stdlib.h>
+static inline int m29(long x){ x%=29; return x<0?(int)x+29:(int)x; }
+void e93_ks(int L,int Wn,int E,int Jx,int B,const int64_t *C,const uint8_t *M,const int64_t *KV,const int64_t *SG,int adv,const float *LM,double logq,
+            int NC,const int32_t *CW,const int32_t *CR,const int32_t *CA,double *out,int16_t *CH,int32_t *END){
+  const double NEG=-1e30; const int CT0=29*900+29*30+29;
+  double *F=malloc(8L*Wn*E),*G=malloc(8L*Wn*E); int32_t *X=malloc(4L*Wn*E),*Y=malloc(4L*Wn*E);
+  for(int b=0;b<B;b++){ const int64_t *K=KV+(long)b*Wn*Jx; int sg=(int)SG[b];
+    for(int s=0;s<Wn*E;s++){ F[s]=NEG; X[s]=CT0; }
+    for(int i=0;i<L;i++){
+      for(int w=0;w<Wn;w++) for(int e=0;e<E;e++){
+        int j=i+adv*e; if(j>Jx-1) j=Jx-1; int p=m29(C[i]-(long)sg*K[(long)w*Jx+j]);
+        double best=NEG; int bx=CT0, bc=0;
+        if(M[(long)w*Jx+j]){
+          if(i==0){ if(w==0&&e==0){ best=LM[CT0*29+p]; bx=(CT0%900)*30+p; } }
+          else for(int c=0;c<NC;c++){ int aw=CW[c], r=CR[c]; if(r>E-1) continue; int wp=w-aw, ep=e-r; if(wp<0||ep<0) continue;
+            double fp=F[wp*E+ep]; if(fp<=NEG) continue;
+            int ok=1;
+            for(int u=0;u<r&&ok;u++){ int wu=w-(aw-CA[c*4+u]), eu=e-(r-u); int ju=i+adv*eu; if(ju>Jx-1) ju=Jx-1;
+              if(wu<0||!M[(long)wu*Jx+ju]||m29(p+(long)sg*K[(long)wu*Jx+ju])!=C[i-1]) ok=0; }
+            if(!ok) continue;
+            double v=fp+LM[(long)X[wp*E+ep]*29+p]+r*logq;
+            if(v>best){ best=v; bx=(X[wp*E+ep]%900)*30+p; bc=c; } } }
+        G[w*E+e]=best; Y[w*E+e]=bx; if(CH) CH[((long)i*Wn+w)*E+e]=(int16_t)bc; }
+      double *f=F; F=G; G=f; int32_t *x=X; X=Y; Y=x; }
+    double m=NEG; int ms=0; for(int s=0;s<Wn*E;s++) if(F[s]>m){ m=F[s]; ms=s; } out[b]=m/L; if(END) END[b]=ms; }
+  free(F); free(G); free(X); free(Y); }
+'''
+def _e93_ks(C, M, KV, sg, adv, LM, E=16, logq=float(np.log(0.8075)), path=False):
+    """C jezgra za _e93_dp(kind="ks") (isti prijelazi _e93_combos); path = put za B = 1; bez biblioteke numpy."""
+    import ctypes
+    if "lib" not in _E93: _E93["lib"] = _c_lib(_E93_C, "e93")
+    lib = _E93["lib"]
+    if lib is None: return _e93_dp(C, M, KV, sg, adv, LM, "ks", logq=logq, E=E, path=path)
+    B, Wn, Jx = KV.shape; L = len(C); out = np.zeros(B); cb = _e93_combos(adv)
+    CW = np.array([c[0] for c in cb], np.int32); CR = np.array([c[1] for c in cb], np.int32)
+    CA = np.array([list(c[2]) + [0] * (4 - len(c[2])) for c in cb], np.int32).ravel()
+    Cc = np.ascontiguousarray(C, np.int64); Mc = np.ascontiguousarray(M, np.uint8); Kc = np.ascontiguousarray(KV, np.int64)
+    Sc = np.ascontiguousarray(sg, np.int64); LMc = np.ascontiguousarray(LM, np.float32)
+    CH = np.zeros((L, Wn, E), np.int16) if path else None; END = np.zeros(B, np.int32)
+    P_ = lambda a, t: a.ctypes.data_as(ctypes.POINTER(t))
+    lib.e93_ks(L, Wn, E, Jx, B, P_(Cc, ctypes.c_int64), P_(Mc, ctypes.c_uint8), P_(Kc, ctypes.c_int64), P_(Sc, ctypes.c_int64), adv,
+               P_(LMc, ctypes.c_float), ctypes.c_double(logq), len(cb), P_(CW, ctypes.c_int32), P_(CR, ctypes.c_int32), P_(CA, ctypes.c_int32),
+               P_(out, ctypes.c_double), P_(CH, ctypes.c_int16) if path else None, P_(END, ctypes.c_int32))
+    if not path: return out
+    w, e = divmod(int(END[0]), E); pt = np.zeros(L, np.int64)
+    for i in range(L - 1, -1, -1):
+        pt[i] = (C[i] - int(sg[0]) * KV[0, w, min(i + adv * e, Jx - 1)]) % 29; aw, r, _ = cb[int(CH[i, w, e])]; w -= aw; e -= r
+    return out, pt
+
+E93_UNITS = ((0, "C0"), (1, "C0"), (1, "CS"), (1, "CE"), (2, "C0"), (2, "CS"), (2, "CE"))
+def _e93_grp(cell):
+    row, nm, kind, adv, _, _ = cell
+    return (row, ("ks%d" % adv) if row == "U2b" else (nm.split("-")[-1] if kind == "dir" else "A3ks%d" % adv))
+
+def _e93_score(C, M, KV, sg, adv, kind, path=False):
+    """Statistika = max po dva LM-a (digrafni runski, slovni); s putem za B = 1 → (skor, put boljeg LM-a)."""
+    LMs = _e93_lms()
+    if path:
+        r = [(_e93_ks(C, M, KV, sg, adv, LM, path=True) if kind == "ks" else _e93_dp(C, M, KV, sg, adv, LM, kind, path=True)) for LM in LMs]
+        k = int(r[1][0][0] > r[0][0][0]); return r[k][0][0], r[k][1]
+    f = (lambda LM: _e93_ks(C, M, KV, sg, adv, LM)) if kind == "ks" else (lambda LM: _e93_dp(C, M, KV, sg, adv, LM, kind))
+    return np.maximum(f(LMs[0]), f(LMs[1]))
+
+def _e93_batch(C, M, Wn, Jx, cell, sets, vals, bs=200):
+    out = []
+    for a in range(0, len(sets), bs):
+        KV, sg = _e93_kv(cell, sets[a:a + bs], Wn, Jx, vals); out.append(_e93_score(C, M, KV, sg, cell[3], cell[2]))
+    return np.concatenate(out)
+
+def _e93_nulsets(cells, rng, n):
+    """n slučajnih (ćelija, postavka, permutirane vrijednosti) iz skupine."""
+    out = []
+    for _ in range(n):
+        c = cells[int(rng.integers(len(cells)))]; v = _e93_vals(c[5]); out.append((c, c[4][int(rng.integers(len(c[4])))], v[rng.permutation(len(v))]))
+    return out
+
+def _e93_nul(C, M, Wn, Jx, cells, rng, n):
+    """Skorovi n nul-dekodiranja (slučajni rasporedi iste skupine) na šifratu C; grupirano po ćeliji radi skupnog izračuna."""
+    out = []
+    for c, st, v in _e93_nulsets(cells, rng, n):
+        KV, sg = _e93_kv(c, [st], Wn, Jx, v); out.append((c, KV, sg))
+    res = []
+    for c0 in {id(c): c for c, _, _ in out}.values():
+        grp = [(KV, sg) for c, KV, sg in out if c is c0]
+        for a in range(0, len(grp), 200):
+            g = grp[a:a + 200]; KV = np.concatenate([x[0] for x in g]); sg = None if g[0][1] is None else np.concatenate([x[1] for x in g])
+            res.append(_e93_score(C, M, KV, sg, c0[3], c0[2]))
+    return np.concatenate(res)
+
+def _e93_gum(ns, m=20):
+    """Gumbel iz blok-maksimuma (m = 20) → (loc, β) za jedno dekodiranje × m; max-stabilnost: loc_N = loc + β ln(N/m)."""
+    from scipy.stats import gumbel_r
+    bm = ns[:len(ns) // m * m].reshape(-1, m).max(1); loc, b = gumbel_r.fit(bm); return float(loc), float(b), m
+
+def _e93_pN(x, g, N):
+    from scipy.stats import gumbel_r
+    loc, b, m = g; return float(gumbel_r.sf(x, loc + b * np.log(max(N, m) / m), b))
+
+def _e93_job(job):
+    """Poslovi: ('a', ćelija_i, seed) Faza 0; ('pl', ćelija_i, seed, k) sadnja b′;
+    ('nul', skupina, unit_i, seed, n) nula na LP2; ('lp', ćelija_i, unit_i) stvarni sken."""
+    cells = _e93_cells(); t = job[0]
+    if t in ("a", "pl"):
+        cell = cells[job[1]]; rng = np.random.default_rng(job[2]); row, nm, kind, adv, sets, src = cell; out = []
+        for k in range(job[3] if t == "pl" else 2):
+            letter = (k % 2 == 0); mid = (t == "pl" and k % 3 == 2)
+            P_, lens, blocks = _e93_plant(rng, letter, 240, mid); Jx = 240 + adv * 16 + 8
+            M, Wm = (_e93_mask_exact(lens, Jx) if t == "a" else _e93_mask(blocks, 240, Jx)); Wn = max(Wm, len(lens))
+            Mp = np.zeros((Wn, Jx), bool); Mp[:Wm] = M
+            st = sets[int(rng.integers(len(sets)))]; KV, sg = _e93_kv(cell, [st], Wn, Jx, _e93_vals(src))
+            C = _e93_enc(P_, lens, kind, adv, KV[0], None if sg is None else int(sg[0]), rng)
+            sc, pt = _e93_score(C, Mp, KV, sg, adv, kind, path=True)
+            out.append((letter, mid, float(sc), float((pt == P_).mean())))
+        return out
+    if t == "nul":
+        grp = job[1]; cs = [c for c in cells if _e93_grp(c) == grp]; rng = np.random.default_rng(job[3]); adv = cs[0][3]
+        C, bl, _ = _e93_unit(*E93_UNITS[job[2]]); Jx = len(C) + adv * 16 + 8; M, Wn = _e93_mask(bl, len(C), Jx)
+        return _e93_nul(C, M, Wn, Jx, cs, rng, job[4])
+    if t == "lp":
+        cell = cells[job[1]]; adv = cell[3]; C, bl, _ = _e93_unit(*E93_UNITS[job[2]]); Jx = len(C) + adv * 16 + 8; M, Wn = _e93_mask(bl, len(C), Jx)
+        return _e93_batch(C, M, Wn, Jx, cell, cell[4], _e93_vals(cell[5]))
+
+def _e93_w(job): return job, _e93_job(job)
+
+def _e93_run(pool, jobs, name):
+    """_ck_imap po redu poslova; rezultati kao np.array (redak sadnje = [slovno, sredina, skor, oporavak])."""
+    res = {repr(j): np.asarray(v, float) for j, v in _ck_imap(pool, jobs, name, fn=_e93_w)}
+    return [res[repr(j)] for j in jobs]
+
+def _e93_path(ci_, ui, st):
+    """Put (otvoreni tekst) najboljeg LP2 kandidata."""
+    cell = _e93_cells()[ci_]; adv = cell[3]; C, bl, _ = _e93_unit(*E93_UNITS[ui]); Jx = len(C) + adv * 16 + 8; M, Wn = _e93_mask(bl, len(C), Jx)
+    KV, sg = _e93_kv(cell, [st], Wn, Jx, _e93_vals(cell[5])); sc, pt = _e93_score(C, M, KV, sg, adv, cell[2], path=True)
+    return sc, "".join(LAT[x] for x in pt)
+
+def cmd_e93(a):
+    """E93 — Runda 57 (Dukotah C33, plan §143): riječno indeksirani retci (U2b, U3 ρ1, WORDNET, FREQRANK, SENSE; R47-L2 = jedinice CS/CE)
+    pod izmiješanim duljinama riječi unutar rečenice (b′), polu-Markovljev dekoder segmentacije + keyskip; samo engleski."""
+    import multiprocessing as mp, time
+    t0 = time.time(); full = a.full; d = _e93_lp1(); cells = _e93_cells()
+    print("(0) podaci (Dukotahovi, sha256[:16]):", d["sha"]); print("    provjere:", d["chk"], "(očekivano 726 riječi, 1009, A 468, B 715)")
+    grps = sorted({_e93_grp(c) for c in cells}); rows = sorted({c[0] for c in cells})
+    Nrow = {r: sum(len(c[4]) for c in cells if c[0] == r) * len(E93_UNITS) for r in rows}
+    Ngu = {g: sum(len(c[4]) for c in cells if _e93_grp(c) == g) for g in grps}
+    print(f"    {len(cells)} ćelija, {len(grps)} skupina (redak × način), {len(E93_UNITS)} jedinica; dekodiranja po retku:", Nrow, "ukupno", sum(Nrow.values()))
+    for u in E93_UNITS:
+        C, bl, info = _e93_unit(*u); print("    jedinica", info, "blokovi (a, e, riječi, potpun):", bl)
+    npl, nnul = (20, 4000) if full else (3, 400)
+    nj = int(os.environ.get("JEZGRE", "2")); ck = "e93" + ("_full" if full else "")
+    with mp.Pool(nj) as pool:
+        # Faza 0
+        r0 = _e93_run(pool, [("a", i, 930000 + i) for i in range(len(cells))], ck + "_a")
+        bad = [(cells[i][1], [round(x[3], 3) for x in r]) for i, r in enumerate(r0) if min(x[3] for x in r) < 0.90]
+        rec0 = [x[3] for r in r0 for x in r]
+        print(f"(1) Faza 0, režim (a), granice poznate: {len(rec0)} sadnji, oporavak min {min(rec0):.3f} medijan {np.median(rec0):.3f}; ćelije ispod 0,90: {bad if bad else 'nijedna'} [{time.time()-t0:.0f} s]")
+        okrow = {r for r in rows if not any(cells[i][0] == r and min(x[3] for x in r0[i]) < 0.90 for i in range(len(cells)))}
+        # nula na LP2 po (skupina, jedinica) — isto pravilo odluke za kontrole i za stvarni sken
+        uis = list(range(len(E93_UNITS))) if full else [0]; npair = len(grps) * len(E93_UNITS)
+        nj_ = [("nul", g, ui, 933000 + 100 * k + ui, nnul) for k, g in enumerate(grps) for ui in uis]
+        rnl = _e93_run(pool, nj_, ck + "_nul")
+        GN = {(j[1], j[2]): _e93_gum(ns) for j, ns in zip(nj_, rnl)}
+        from scipy.stats import gumbel_r
+        thr = {g: max(float(gumbel_r.isf(0.01 / npair, GN[(g, ui)][0] + GN[(g, ui)][1] * np.log(Ngu[g] / GN[(g, ui)][2]), GN[(g, ui)][1])) for ui in uis) for g in grps}
+        print(f"(2) nula na LP2: {nnul} slučajnih rasporeda po (skupina, jedinica) (permutirane tablice), Gumbel iz blok-maksimuma m = 20, max-stabilnost do N skupine; "
+              f"prag odluke = p × {npair} < 0,01 (najstroži po jedinicama) [{time.time()-t0:.0f} s]")
+        # kontrole b′
+        rp = _e93_run(pool, [("pl", i, 931000 + i, npl) for i in range(len(cells))], ck + "_pl")
+        print(f"(3) kontrole b′ ({npl} sadnji po ćeliji, 1/2 slovne, 1/3 od sredine rečenice; prepoznata = oporavak ≥ 0,80 i skor > prag skupine):")
+        run = []
+        for g in grps:
+            for i in [i for i, c in enumerate(cells) if _e93_grp(c) == g]:
+                r = rp[i]; okn = sum(1 for x in r if x[3] >= 0.80 and x[2] > thr[g]); sh = okn / len(r)
+                dec = "pokreće se" if sh >= 0.80 else ("nije presudivo" if sh < 0.60 else "ispod Q1")
+                if sh >= 0.80 and cells[i][0] in okrow: run.append(i)
+                print(f"    {cells[i][1]:28s} prag {thr[g]:.3f}  prepoznato {okn}/{len(r)} = {sh:.2f}  oporavak med {np.median(r[:, 3]):.3f} min {r[:, 3].min():.3f}  skor med {np.median(r[:, 2]):.3f} → {dec}", flush=True)
+        print(f"    ćelija za LP2: {len(run)}/{len(cells)} [{time.time()-t0:.0f} s]")
+        if not full: run = [i for i in run if cells[i][2] == "dir"][:4] + [i for i in run if cells[i][2] == "ks"][:2]   # zadano: provjera tijeka
+        lj = [("lp", i, ui) for i in run for ui in uis]
+        rl = _e93_run(pool, lj, ck + "_lp")
+    best = {}
+    for (_, i, ui), sc in zip(lj, rl):
+        g = _e93_grp(cells[i]); k = int(np.argmax(sc))
+        if (g, ui) not in best or sc[k] > best[(g, ui)][0]: best[(g, ui)] = (float(sc[k]), i, k)
+    ngu = npair; res = []
+    for (g, ui), (x, i, k) in best.items():
+        N = sum(len(cells[j][4]) for j in run if _e93_grp(cells[j]) == g); p = _e93_pN(x, GN[(g, ui)], N); res.append((p * ngu, g, ui, x, i, k, N))
+    res.sort()
+    ntot = sum(len(cells[i][4]) for i in run) * len(uis)
+    print(f"(4) LP2 b′: {ntot} dekodiranja u {len(best)} parova (skupina × jedinica) od {ngu}; p × {ngu} (Bonferroni preko svih parova):")
+    for pq, g, ui, x, i, k, N in res[:8]:
+        print(f"    {g[0]:9s} {g[1]:6s} jedinica {E93_UNITS[ui]}  max {x:.3f}  (ćelija {cells[i][1]}, postavka {cells[i][4][k]}, N {N})  p × {ngu} = {min(pq, 1):.3g}")
+    pq, g, ui, x, i, k, N = res[0]; sc, txt = _e93_path(i, ui, cells[i][4][k])
+    print(f"    put najboljeg (LM {sc:.3f}): {txt[:120]}")
+    print(f"    odluka: {'KANDIDAT (provjera puta)' if pq < 0.01 else 'nema kandidata (p × N ≥ 0,01)'} [{time.time()-t0:.0f} s]")
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90", "e93"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89", "e90", "e93"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)

@@ -1,0 +1,96 @@
+===== e93 --full Thu Dec 31 15:43:16 UTC 2026 =====
+
+===== e93 =====
+(0) podaci (Dukotahovi, sha256[:16]): {'clues.json': '9a2ea367622d2969', 'cicada_koans_and_lp_sections.txt': 'fd0169baa6ff302d', 'lp1_meaning_index.json': '1ae24096bf0ca012', 'lp1_sense_index.json': 'a8e115ce3786dc6e'}
+    provjere: {'n_words': 726, 'K0': 2916, 'A_cov': 468, 'B_cov': 715, 'n_rows': (726, 726), '1009': [1009]} (očekivano 726 riječi, 1009, A 468, B 715)
+    67 ćelija, 15 skupina (redak × način), 7 jedinica; dekodiranja po retku: {'FREQRANK': 63420, 'SENSE': 63420, 'U2b': 3584, 'U3': 4872, 'WORDNET': 63420} ukupno 198716
+    jedinica (0, 'C0', 0, 240) blokovi (a, e, riječi, potpun): [(0, 13, 2, True), (13, 154, 33, True), (154, 240, 19, False)]
+    jedinica (1, 'C0', 262, 502) blokovi (a, e, riječi, potpun): [(0, 13, 2, True), (13, 35, 4, True), (35, 88, 15, True), (88, 132, 10, True), (132, 172, 7, True), (172, 240, 19, False)]
+    jedinica (1, 'CS', 267, 507) blokovi (a, e, riječi, potpun): [(0, 8, 1, True), (8, 30, 4, True), (30, 83, 15, True), (83, 127, 10, True), (127, 167, 7, True), (167, 240, 20, False)]
+    jedinica (1, 'CE', 261, 501) blokovi (a, e, riječi, potpun): [(0, 14, 2, True), (14, 36, 4, True), (36, 89, 15, True), (89, 133, 10, True), (133, 173, 7, True), (173, 240, 19, False)]
+    jedinica (2, 'C0', 528, 729) blokovi (a, e, riječi, potpun): [(0, 3, 2, True), (3, 201, 36, True)]
+    jedinica (2, 'CS', 530, 729) blokovi (a, e, riječi, potpun): [(0, 1, 1, True), (1, 199, 36, True)]
+    jedinica (2, 'CE', 525, 729) blokovi (a, e, riječi, potpun): [(0, 6, 2, True), (6, 204, 36, True)]
+(1) Faza 0, režim (a), granice poznate: 134 sadnji, oporavak min 0.988 medijan 1.000; ćelije ispod 0,90: nijedna [11 s]
+(2) nula na LP2: 4000 slučajnih rasporeda po (skupina, jedinica) (permutirane tablice), Gumbel iz blok-maksimuma m = 20, max-stabilnost do N skupine; prag odluke = p × 105 < 0,01 (najstroži po jedinicama) [4025 s]
+(3) kontrole b′ (20 sadnji po ćeliji, 1/2 slovne, 1/3 od sredine rečenice; prepoznata = oporavak ≥ 0,80 i skor > prag skupine):
+    FREQRANK-R29-A1              prag -4.035  prepoznato 18/20 = 0.90  oporavak med 0.935 min 0.739  skor med -2.288 → pokreće se
+    FREQRANK-R28-A1              prag -4.035  prepoznato 20/20 = 1.00  oporavak med 0.954 min 0.883  skor med -2.216 → pokreće se
+    FREQRANK-D29-A1              prag -4.035  prepoznato 19/20 = 0.95  oporavak med 0.944 min 0.763  skor med -2.233 → pokreće se
+    FREQRANK-R29-A2              prag -3.979  prepoznato 18/20 = 0.90  oporavak med 0.938 min 0.750  skor med -2.224 → pokreće se
+    FREQRANK-R28-A2              prag -3.979  prepoznato 20/20 = 1.00  oporavak med 0.921 min 0.804  skor med -2.225 → pokreće se
+    FREQRANK-D29-A2              prag -3.979  prepoznato 20/20 = 1.00  oporavak med 0.935 min 0.812  skor med -2.276 → pokreće se
+    FREQRANK-R29-A3-ks1          prag -3.609  prepoznato 19/20 = 0.95  oporavak med 0.950 min 0.733  skor med -2.316 → pokreće se
+    FREQRANK-R28-A3-ks1          prag -3.609  prepoznato 18/20 = 0.90  oporavak med 0.944 min 0.321  skor med -2.180 → pokreće se
+    FREQRANK-D29-A3-ks1          prag -3.609  prepoznato 19/20 = 0.95  oporavak med 0.948 min 0.725  skor med -2.190 → pokreće se
+    SENSE-D-R29-A1               prag -4.126  prepoznato 19/20 = 0.95  oporavak med 0.946 min 0.521  skor med -2.286 → pokreće se
+    SENSE-L-R29-A1               prag -4.126  prepoznato 19/20 = 0.95  oporavak med 0.929 min 0.700  skor med -2.440 → pokreće se
+    SENSE-L-R28-A1               prag -4.126  prepoznato 19/20 = 0.95  oporavak med 0.948 min 0.739  skor med -2.155 → pokreće se
+    SENSE-D-R29-A2               prag -4.263  prepoznato 20/20 = 1.00  oporavak med 0.971 min 0.904  skor med -2.116 → pokreće se
+    SENSE-L-R29-A2               prag -4.263  prepoznato 20/20 = 1.00  oporavak med 0.967 min 0.812  skor med -2.240 → pokreće se
+    SENSE-L-R28-A2               prag -4.263  prepoznato 20/20 = 1.00  oporavak med 0.963 min 0.867  skor med -2.253 → pokreće se
+    SENSE-D-R29-A3-ks1           prag -3.601  prepoznato 20/20 = 1.00  oporavak med 0.967 min 0.805  skor med -2.151 → pokreće se
+    SENSE-L-R29-A3-ks1           prag -3.601  prepoznato 20/20 = 1.00  oporavak med 0.977 min 0.804  skor med -2.180 → pokreće se
+    SENSE-L-R28-A3-ks1           prag -3.601  prepoznato 20/20 = 1.00  oporavak med 0.967 min 0.875  skor med -2.137 → pokreće se
+    U2b-prime-word-m29-ks1       prag -3.720  prepoznato 18/20 = 0.90  oporavak med 0.944 min 0.575  skor med -2.135 → pokreće se
+    U2b-prime-word-m28-ks1       prag -3.720  prepoznato 18/20 = 0.90  oporavak med 0.933 min 0.762  skor med -2.231 → pokreće se
+    U2b-prime-line-m29-ks1       prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.965 min 0.796  skor med -2.100 → pokreće se
+    U2b-prime-line-m28-ks1       prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.942 min 0.683  skor med -2.151 → pokreće se
+    U2b-prime-sentence-m29-ks1   prag -3.720  prepoznato 17/20 = 0.85  oporavak med 0.956 min 0.590  skor med -2.206 → pokreće se
+    U2b-prime-sentence-m28-ks1   prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.952 min 0.608  skor med -2.259 → pokreće se
+    U2b-prime-cumul-m29-ks1      prag -3.720  prepoznato 20/20 = 1.00  oporavak med 0.958 min 0.908  skor med -2.163 → pokreće se
+    U2b-prime-cumul-m28-ks1      prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.958 min 0.667  skor med -2.147 → pokreće se
+    U2b-index-word-m29-ks1       prag -3.720  prepoznato 17/20 = 0.85  oporavak med 0.948 min 0.708  skor med -2.241 → pokreće se
+    U2b-index-word-m28-ks1       prag -3.720  prepoznato 18/20 = 0.90  oporavak med 0.963 min 0.758  skor med -2.117 → pokreće se
+    U2b-index-line-m29-ks1       prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.951 min 0.621  skor med -2.219 → pokreće se
+    U2b-index-line-m28-ks1       prag -3.720  prepoznato 18/20 = 0.90  oporavak med 0.944 min 0.685  skor med -2.158 → pokreće se
+    U2b-index-sentence-m29-ks1   prag -3.720  prepoznato 18/20 = 0.90  oporavak med 0.950 min 0.696  skor med -2.364 → pokreće se
+    U2b-index-sentence-m28-ks1   prag -3.720  prepoznato 20/20 = 1.00  oporavak med 0.956 min 0.829  skor med -2.201 → pokreće se
+    U2b-index-cumul-m29-ks1      prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.938 min 0.575  skor med -2.262 → pokreće se
+    U2b-index-cumul-m28-ks1      prag -3.720  prepoznato 19/20 = 0.95  oporavak med 0.950 min 0.623  skor med -2.178 → pokreće se
+    U2b-prime-word-m29-ks2       prag -3.814  prepoznato 18/20 = 0.90  oporavak med 0.954 min 0.572  skor med -2.206 → pokreće se
+    U2b-prime-word-m28-ks2       prag -3.814  prepoznato 20/20 = 1.00  oporavak med 0.954 min 0.846  skor med -2.188 → pokreće se
+    U2b-prime-line-m29-ks2       prag -3.814  prepoznato 18/20 = 0.90  oporavak med 0.956 min 0.646  skor med -2.183 → pokreće se
+    U2b-prime-line-m28-ks2       prag -3.814  prepoznato 19/20 = 0.95  oporavak med 0.960 min 0.751  skor med -2.135 → pokreće se
+    U2b-prime-sentence-m29-ks2   prag -3.814  prepoznato 18/20 = 0.90  oporavak med 0.952 min 0.700  skor med -2.077 → pokreće se
+    U2b-prime-sentence-m28-ks2   prag -3.814  prepoznato 20/20 = 1.00  oporavak med 0.928 min 0.825  skor med -2.248 → pokreće se
+    U2b-prime-cumul-m29-ks2      prag -3.814  prepoznato 19/20 = 0.95  oporavak med 0.938 min 0.758  skor med -2.214 → pokreće se
+    U2b-prime-cumul-m28-ks2      prag -3.814  prepoznato 19/20 = 0.95  oporavak med 0.954 min 0.638  skor med -2.259 → pokreće se
+    U2b-index-word-m29-ks2       prag -3.814  prepoznato 18/20 = 0.90  oporavak med 0.940 min 0.708  skor med -2.224 → pokreće se
+    U2b-index-word-m28-ks2       prag -3.814  prepoznato 19/20 = 0.95  oporavak med 0.944 min 0.671  skor med -2.304 → pokreće se
+    U2b-index-line-m29-ks2       prag -3.814  prepoznato 17/20 = 0.85  oporavak med 0.938 min 0.662  skor med -2.333 → pokreće se
+    U2b-index-line-m28-ks2       prag -3.814  prepoznato 19/20 = 0.95  oporavak med 0.944 min 0.729  skor med -2.201 → pokreće se
+    U2b-index-sentence-m29-ks2   prag -3.814  prepoznato 18/20 = 0.90  oporavak med 0.942 min 0.762  skor med -2.246 → pokreće se
+    U2b-index-sentence-m28-ks2   prag -3.814  prepoznato 19/20 = 0.95  oporavak med 0.940 min 0.792  skor med -2.208 → pokreće se
+    U2b-index-cumul-m29-ks2      prag -3.814  prepoznato 17/20 = 0.85  oporavak med 0.946 min 0.550  skor med -2.226 → pokreće se
+    U2b-index-cumul-m28-ks2      prag -3.814  prepoznato 18/20 = 0.90  oporavak med 0.948 min 0.742  skor med -2.209 → pokreće se
+    U3-r1-M29-A1                 prag -4.066  prepoznato 20/20 = 1.00  oporavak med 0.940 min 0.812  skor med -2.207 → pokreće se
+    U3-r1-M28-A1                 prag -4.066  prepoznato 18/20 = 0.90  oporavak med 0.923 min 0.617  skor med -2.272 → pokreće se
+    U3-r1-M29-A2                 prag -3.880  prepoznato 19/20 = 0.95  oporavak med 0.923 min 0.577  skor med -2.203 → pokreće se
+    U3-r1-M28-A2                 prag -3.880  prepoznato 19/20 = 0.95  oporavak med 0.929 min 0.771  skor med -2.248 → pokreće se
+    U3-r1-M29-A3-ks1             prag -3.735  prepoznato 20/20 = 1.00  oporavak med 0.933 min 0.842  skor med -2.403 → pokreće se
+    U3-r1-M28-A3-ks1             prag -3.735  prepoznato 19/20 = 0.95  oporavak med 0.944 min 0.754  skor med -2.141 → pokreće se
+    U3-r1-M29-A3-ks2             prag -3.754  prepoznato 19/20 = 0.95  oporavak med 0.942 min 0.625  skor med -2.167 → pokreće se
+    U3-r1-M28-A3-ks2             prag -3.754  prepoznato 18/20 = 0.90  oporavak med 0.954 min 0.292  skor med -2.279 → pokreće se
+    WORDNET-R29-A1               prag -4.023  prepoznato 20/20 = 1.00  oporavak med 0.944 min 0.825  skor med -2.118 → pokreće se
+    WORDNET-R28-A1               prag -4.023  prepoznato 18/20 = 0.90  oporavak med 0.956 min 0.642  skor med -2.095 → pokreće se
+    WORDNET-D29-A1               prag -4.023  prepoznato 19/20 = 0.95  oporavak med 0.935 min 0.774  skor med -2.203 → pokreće se
+    WORDNET-R29-A2               prag -4.212  prepoznato 19/20 = 0.95  oporavak med 0.956 min 0.758  skor med -2.170 → pokreće se
+    WORDNET-R28-A2               prag -4.212  prepoznato 19/20 = 0.95  oporavak med 0.942 min 0.733  skor med -2.268 → pokreće se
+    WORDNET-D29-A2               prag -4.212  prepoznato 20/20 = 1.00  oporavak med 0.965 min 0.867  skor med -2.163 → pokreće se
+    WORDNET-R29-A3-ks1           prag -3.639  prepoznato 19/20 = 0.95  oporavak med 0.969 min 0.775  skor med -2.227 → pokreće se
+    WORDNET-R28-A3-ks1           prag -3.639  prepoznato 20/20 = 1.00  oporavak med 0.967 min 0.887  skor med -2.143 → pokreće se
+    WORDNET-D29-A3-ks1           prag -3.639  prepoznato 19/20 = 0.95  oporavak med 0.983 min 0.783  skor med -2.103 → pokreće se
+    ćelija za LP2: 67/67 [4050 s]
+(4) LP2 b′: 198716 dekodiranja u 105 parova (skupina × jedinica) od 105; p × 105 (Bonferroni preko svih parova):
+    U3        A3ks1  jedinica (2, 'CE')  max -4.444  (ćelija U3-r1-M29-A3-ks1, postavka ('A3', 12, 1, -1), N 232)  p × 105 = 1
+    U3        A1     jedinica (2, 'C0')  max -4.785  (ćelija U3-r1-M28-A1, postavka ('A1', 7, -1), N 116)  p × 105 = 1
+    U3        A3ks2  jedinica (2, 'CE')  max -4.513  (ćelija U3-r1-M28-A3-ks2, postavka ('A3', 1, -1, 1), N 232)  p × 105 = 1
+    U3        A1     jedinica (1, 'CE')  max -4.960  (ćelija U3-r1-M29-A1, postavka ('A1', 25, -1), N 116)  p × 105 = 1
+    U3        A1     jedinica (2, 'CE')  max -4.836  (ćelija U3-r1-M28-A1, postavka ('A1', 7, -1), N 116)  p × 105 = 1
+    U3        A1     jedinica (2, 'CS')  max -4.807  (ćelija U3-r1-M28-A1, postavka ('A1', 8, -1), N 116)  p × 105 = 1
+    U3        A2     jedinica (2, 'CE')  max -4.885  (ćelija U3-r1-M29-A2, postavka ('A2', 10, -1), N 116)  p × 105 = 1
+    U3        A3ks2  jedinica (2, 'C0')  max -4.544  (ćelija U3-r1-M29-A3-ks2, postavka ('A3', 10, -1, 1), N 232)  p × 105 = 1
+    put najboljeg (LM -4.444): NDPALGYONGENDEEDSHEMYYDANYAUGHTHEAPHAELMPEOOLEOGIRCASEATTRRIARTHREELYAGTHTNGYATHHIALSNGNGTHESWHOCRECAFFMBLUELLWIFTHNGREA
+    odluka: nema kandidata (p × N ≥ 0,01) [7211 s]
+EXIT (e93_full) 0 Thu Dec 31 17:43:28 UTC 2026
