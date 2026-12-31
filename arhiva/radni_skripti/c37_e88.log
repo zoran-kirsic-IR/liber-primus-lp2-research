@@ -1,0 +1,124 @@
+
+===== e88 =====
+(0) LP2: D 86, unutar riječi 63, unigram χ² 26.4, profil χ² 42.06; otvoreni tekst 10252 runa (UDHR eng + LP1); R = 200
+   mreža: 320 postupaka; izbačeno 4: V 26 odb; V 29 odb; V 58 odb; V 232 odb
+   … 40/320 [20 s]
+   … 80/320 [38 s]
+   … 120/320 [56 s]
+   … 160/320 [73 s]
+   … 200/320 [91 s]
+   … 240/320 [108 s]
+   … 280/320 [125 s]
+   … 320/320 [141 s]
+
+(1) postupaka unutar faktora 2 od λ = 0,1925: 106; prolaze K1–K3: 2 [141 s]
+   λ | V red provjera radnja reset | K1 p (D) | K1w p (D unutar riječi) | K2 | K3 p (profil) | logL
+   0.222 | 256 mod izlaz dok    1 | 0.195 | 0.005 | da | 0.035 | -42705.5
+   0.223 |  32 odb izlaz dok    1 | 0.165 | 0.005 | da | 0.050 | -42705.7  ← PROLAZI
+   0.222 | 128 mod izlaz dok    1 | 0.185 | 0.005 | da | 0.040 | -42705.8
+   0.218 |  64 mod izlaz dok    1 | 0.255 | 0.005 | da | 0.045 | -42706.0
+   0.223 | 100 mod izlaz dok    1 | 0.195 | 0.005 | da | 0.050 | -42706.0  ← PROLAZI
+   0.219 |  36 mod izlaz dok    1 | 0.255 | 0.005 | ne | 0.040 | -42706.1
+   0.221 |  64 odb izlaz dok    1 | 0.155 | 0.005 | da | 0.040 | -42706.1
+   0.220 | 100 odb izlaz dok    1 | 0.215 | 0.005 | da | 0.045 | -42706.1
+   0.220 |  26 mod izlaz dok    1 | 0.245 | 0.005 | ne | 0.050 | -42706.1
+   0.221 |  36 odb izlaz dok    1 | 0.225 | 0.005 | da | 0.045 | -42706.2
+   0.223 |  32 mod izlaz dok    1 | 0.165 | 0.005 | ne | 0.015 | -42706.4
+   0.222 | 128 odb izlaz dok    1 | 0.155 | 0.005 | da | 0.025 | -42706.5
+   0.224 |  58 mod izlaz dok    1 | 0.205 | 0.005 | da | 0.010 | -42706.5
+   0.224 | 256 odb izlaz dok    1 | 0.175 | 0.005 | da | 0.040 | -42706.6
+   0.222 | 232 mod izlaz dok    1 | 0.255 | 0.005 | da | 0.020 | -42706.8
+   0.221 |  29 mod izlaz dok    1 | 0.135 | 0.005 | da | 0.035 | -42706.8
+   0.247 | 100 odb izlaz jednom 1 | 0.015 | 0.005 | da | 0.045 | -42707.4
+   0.246 |  32 mod izlaz jednom 1 | 0.015 | 0.005 | ne | 0.035 | -42707.6
+   0.247 | 256 odb izlaz jednom 1 | 0.015 | 0.005 | da | 0.025 | -42707.7
+   0.223 |  36 mod latin dok    1 | 0.195 | 0.005 | ne | 0.020 | -42707.9
+   0.223 |  29 mod latin dok    1 | 0.175 | 0.005 | da | 0.015 | -42708.0
+   0.219 |  26 mod latin dok    1 | 0.205 | 0.005 | ne | 0.005 | -42708.0
+   0.248 |  64 mod izlaz jednom 1 | 0.035 | 0.005 | da | 0.050 | -42708.0
+   0.223 | 100 odb latin dok    1 | 0.175 | 0.005 | da | 0.015 | -42708.1
+   0.248 | 100 mod izlaz jednom 1 | 0.025 | 0.005 | da | 0.025 | -42708.1
+   0.221 | 128 mod latin dok    1 | 0.225 | 0.005 | da | 0.020 | -42708.2
+   0.247 |  36 odb izlaz jednom 1 | 0.005 | 0.005 | da | 0.050 | -42708.2
+   0.247 |  29 mod izlaz jednom 1 | 0.025 | 0.005 | da | 0.030 | -42708.3
+   0.220 |  32 odb latin dok    1 | 0.225 | 0.005 | da | 0.010 | -42708.4
+   0.247 |  58 mod izlaz jednom 1 | 0.005 | 0.005 | da | 0.020 | -42708.4
+   0.224 | 256 odb latin dok    1 | 0.125 | 0.005 | da | 0.005 | -42708.4
+   0.220 |  58 mod latin dok    1 | 0.245 | 0.005 | da | 0.015 | -42708.5
+   0.248 | 128 mod izlaz jednom 1 | 0.005 | 0.005 | da | 0.025 | -42708.5
+   0.223 |  64 odb latin dok    1 | 0.175 | 0.005 | da | 0.010 | -42708.5
+   0.221 | 256 mod latin dok    1 | 0.225 | 0.005 | da | 0.025 | -42708.6
+   0.248 | 128 odb izlaz jednom 1 | 0.015 | 0.005 | da | 0.015 | -42708.6
+   0.249 | 232 mod izlaz jednom 1 | 0.015 | 0.005 | da | 0.050 | -42708.6
+   0.255 |  26 mod izlaz jednom 1 | 0.015 | 0.005 | ne | 0.035 | -42708.7
+   0.221 | 100 mod latin dok    1 | 0.215 | 0.005 | da | 0.010 | -42708.7
+   0.221 |  32 mod prost dok    1 | 0.205 | 0.005 | ne | 0.020 | -42708.7
+   0.223 | 232 mod latin dok    1 | 0.215 | 0.005 | da | 0.000 | -42708.7
+   0.249 | 256 mod izlaz jednom 1 | 0.005 | 0.005 | da | 0.030 | -42708.8
+   0.222 |  26 mod prost dok    1 | 0.215 | 0.005 | ne | 0.020 | -42708.9
+   0.223 |  36 odb latin dok    1 | 0.135 | 0.005 | da | 0.015 | -42709.0
+   0.221 |  64 mod latin dok    1 | 0.165 | 0.005 | da | 0.000 | -42709.0
+   0.221 | 128 odb latin dok    1 | 0.185 | 0.005 | da | 0.005 | -42709.0
+   0.249 |  64 odb izlaz jednom 1 | 0.035 | 0.005 | da | 0.025 | -42709.1
+   0.221 | 232 mod prost dok    1 | 0.185 | 0.005 | da | 0.015 | -42709.2
+   0.222 | 100 odb prost dok    1 | 0.205 | 0.005 | da | 0.005 | -42709.4
+   0.250 |  32 odb izlaz jednom 1 | 0.015 | 0.005 | da | 0.030 | -42709.4
+   0.223 |  32 mod latin dok    1 | 0.235 | 0.005 | ne | 0.000 | -42709.4
+   0.222 |  36 odb prost dok    1 | 0.205 | 0.005 | da | 0.015 | -42709.4
+   0.252 |  36 mod izlaz jednom 1 | 0.005 | 0.005 | ne | 0.010 | -42709.9
+   0.221 |  64 mod prost dok    1 | 0.185 | 0.005 | da | 0.000 | -42709.9
+   0.225 |  29 mod prost dok    1 | 0.135 | 0.005 | da | 0.005 | -42709.9
+   0.221 | 100 mod prost dok    1 | 0.215 | 0.005 | da | 0.005 | -42710.0
+   0.221 | 256 mod prost dok    1 | 0.225 | 0.005 | da | 0.005 | -42710.2
+   0.223 | 256 odb prost dok    1 | 0.185 | 0.005 | da | 0.000 | -42710.2
+   0.222 |  32 odb prost dok    1 | 0.225 | 0.005 | da | 0.010 | -42710.3
+   0.224 | 128 odb prost dok    1 | 0.195 | 0.005 | da | 0.005 | -42710.3
+   0.222 |  36 mod prost dok    1 | 0.255 | 0.005 | ne | 0.000 | -42710.3
+   0.224 |  58 mod prost dok    1 | 0.185 | 0.005 | da | 0.000 | -42710.5
+   0.224 |  64 odb prost dok    1 | 0.205 | 0.005 | da | 0.005 | -42710.5
+   0.219 | 128 mod prost dok    1 | 0.225 | 0.005 | da | 0.005 | -42710.6
+   0.260 |  32 odb latin jednom 1 | 0.005 | 0.005 | da | 0.010 | -42711.0
+   0.259 |  64 mod prost jednom 1 | 0.005 | 0.005 | da | 0.015 | -42711.2
+   0.264 |  36 odb latin jednom 1 | 0.025 | 0.005 | da | 0.005 | -42711.4
+   0.265 |  36 mod latin jednom 1 | 0.005 | 0.005 | ne | 0.005 | -42711.4
+   0.263 |  58 mod latin jednom 1 | 0.005 | 0.005 | da | 0.020 | -42711.5
+   0.265 |  64 mod latin jednom 1 | 0.005 | 0.005 | da | 0.030 | -42711.6
+   0.264 |  26 mod latin jednom 1 | 0.005 | 0.005 | ne | 0.015 | -42711.6
+   0.274 |  26 mod zbroj dok    0 | 0.005 | 0.005 | ne | 0.015 | -42711.7
+   0.268 |  32 mod latin jednom 1 | 0.005 | 0.005 | ne | 0.020 | -42711.9
+   0.258 | 128 mod prost jednom 1 | 0.005 | 0.005 | da | 0.015 | -42712.0
+   0.260 | 256 odb prost jednom 1 | 0.005 | 0.005 | da | 0.010 | -42712.0
+   0.263 | 256 odb latin jednom 1 | 0.005 | 0.005 | da | 0.010 | -42712.0
+   0.255 |  58 mod prost jednom 1 | 0.015 | 0.005 | da | 0.000 | -42712.2
+   0.262 |  64 odb prost jednom 1 | 0.005 | 0.005 | da | 0.015 | -42712.2
+   0.260 | 128 odb prost jednom 1 | 0.025 | 0.005 | da | 0.010 | -42712.2
+   0.264 | 100 odb latin jednom 1 | 0.005 | 0.005 | da | 0.005 | -42712.3
+   0.265 | 100 mod latin jednom 1 | 0.005 | 0.005 | da | 0.010 | -42712.3
+   0.266 | 128 mod latin jednom 1 | 0.005 | 0.005 | da | 0.005 | -42712.3
+   0.263 | 232 mod latin jednom 1 | 0.005 | 0.005 | da | 0.005 | -42712.4
+   0.262 |  29 mod latin jednom 1 | 0.005 | 0.005 | da | 0.005 | -42712.4
+   0.268 | 128 odb latin jednom 1 | 0.005 | 0.005 | da | 0.000 | -42712.5
+   0.262 |  64 odb latin jednom 1 | 0.005 | 0.005 | da | 0.010 | -42712.6
+   0.265 | 256 mod latin jednom 1 | 0.005 | 0.005 | da | 0.005 | -42712.8
+   0.258 | 256 mod prost jednom 1 | 0.005 | 0.005 | da | 0.005 | -42713.0
+   0.259 | 100 mod prost jednom 1 | 0.015 | 0.005 | da | 0.010 | -42713.0
+   0.260 | 232 mod prost jednom 1 | 0.005 | 0.005 | da | 0.015 | -42713.1
+   0.259 | 100 odb prost jednom 1 | 0.005 | 0.005 | da | 0.000 | -42713.1
+   0.258 |  36 odb prost jednom 1 | 0.015 | 0.005 | da | 0.000 | -42713.3
+   0.261 |  26 mod prost jednom 1 | 0.005 | 0.005 | ne | 0.005 | -42713.3
+   0.265 |  36 mod prost jednom 1 | 0.005 | 0.005 | ne | 0.000 | -42713.3
+   0.259 |  32 odb prost jednom 1 | 0.025 | 0.005 | da | 0.000 | -42713.4
+   0.258 |  29 mod prost jednom 1 | 0.015 | 0.005 | da | 0.005 | -42713.6
+   0.257 |  32 mod prost jednom 1 | 0.015 | 0.005 | ne | 0.005 | -42713.9
+   0.304 |  26 mod zbroj jednom 0 | 0.005 | 0.005 | ne | 0.015 | -42716.5
+   0.312 |  29 mod zbroj dok    0 | 0.005 | 0.005 | da | 0.045 | -42716.6
+   0.311 |  36 odb zbroj dok    0 | 0.005 | 0.005 | da | 0.030 | -42717.4
+   0.312 |  32 odb zbroj dok    0 | 0.005 | 0.005 | da | 0.025 | -42718.0
+   0.338 |  32 odb zbroj jednom 0 | 0.005 | 0.005 | da | 0.065 | -42721.5
+   0.335 |  36 odb zbroj jednom 0 | 0.005 | 0.005 | da | 0.015 | -42721.7
+   0.338 |  29 mod zbroj jednom 0 | 0.005 | 0.005 | da | 0.030 | -42722.9
+   0.354 |  32 mod zbroj dok    0 | 0.005 | 0.005 | ne | 0.020 | -42724.6
+   0.377 |  32 mod zbroj jednom 0 | 0.005 | 0.005 | ne | 0.025 | -42730.2
+   najbliži λ (svi): (64, 'mod', 'izlaz', 'dok', 1) λ 0.218; (26, 'mod', 'latin', 'dok', 1) λ 0.219; (36, 'mod', 'izlaz', 'dok', 1) λ 0.219; (128, 'mod', 'prost', 'dok', 1) λ 0.219; (58, 'mod', 'latin', 'dok', 1) λ 0.220
+(2) kontrola: lažni LP2 iz (64, 'mod', 'izlaz', 'dok', 1) (D 101): vlastiti postupak K1 0.740 K2 ne K3 0.940 → NE prolazi, rang po logL 17/320; prolazi ukupno 11 postupaka [226 s]
+(2) kontrola: lažni LP2 iz (29, 'mod', 'izlaz', 'dok', 0) (D 0): vlastiti postupak K1 1.000 K2 da K3 0.840 → prolazi, rang po logL 6/320; prolazi ukupno 17 postupaka [311 s]

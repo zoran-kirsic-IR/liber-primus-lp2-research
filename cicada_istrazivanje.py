@@ -96,6 +96,8 @@ Pokretanje:  python cicada_istrazivanje.py --ext podaci/ext {all|data|known|stat
   e86   : dodatna provjera kandidata E82 560 (str. 44 rej −1): put V-TWOLAYER (_e78_path; --full: nule 2·10⁶/2·10⁷, položaj i tekst, ≈ 3 h)
   e87   : kontrole UDHR na 29 jezika u punom 560.13 (KEYSKIP, V-BACK, V-SILENT; p preko L × N iz 24 nule; --full: 29 jezika × n 120/160/200/262, §136)
   pregled: dokument LIBER_PRIMUS_PREGLED.md — sve riješene stranice (rune, metoda, ključ, otvoreni tekst izračunat ovdje) i 55 neriješenih (rune, izravna latinica)
+  e88   : Runda 55 (Dukotah C31): mreža dvostupanjskih postupaka bez parametra — D, unigram χ², profil razlika naspram LP2; kontrola lažni LP2 (§139; --full R = 200)
+  e89   : hash s AN END: SHA-512 / SHA3-512 / BLAKE2b lokalnog korpusa i tekstnih prikaza LP-a; BTC/ETH adrese polovica hasha (bez provjere na lancu) (§139)
   e57   : kompozicije šifre (Atbash, Beaufort, Atbash+3, NOT bajtova, ključ unatrag) kao sken preoblikovanog šifrata: kontrola, payloadi; --full = 478 tokova × 55 str. × kompozicije
 """
 import argparse, glob, hashlib, math, os, re, sys
@@ -4835,9 +4837,269 @@ Sažetak (detalji: `ZAKLJUCNI_SAZETAK.md`, `REPORT.md`, `research_ledger.md`). S
     print(f"zapisano {fn}: {len(o)} blokova, {sum(len(x) for x in o)} znakova")
 
 
+# ---------------------------------------------------------------- E88: Runda 55 — curenje dvojki kao otisak postupka (§139)
+_E88_LATF = [l[0] for l in LAT]
+def _e88_geom():
+    """LP2 geometrija: po stranici duljina i maska početaka riječi (prva runa nakon '-', '.', '&', '$', '§'; '/' ne prekida riječ)."""
+    G = []
+    for s in segments()[:55]:
+        ws, sep, n = [], False, 0
+        for x in s:
+            if isinstance(x, int): ws.append(sep and n > 0); sep = False; n += 1
+            elif x in "-.&$§": sep = True
+        G.append(np.array(ws, bool))
+    return G
+
+def _e88_stats(C, G):
+    """C = lista nizova runa po stranicama → (D, D unutar riječi, unigram χ², profil razlika d = 0..28)."""
+    allc = np.concatenate(C); u = np.bincount(allc, minlength=29); e = len(allc) / 29
+    prof = np.zeros(29, int); D = Dw = 0
+    for c, ws in zip(C, G):
+        d = (c[1:] - c[:-1]) % 29; prof += np.bincount(d, minlength=29); D += int((d == 0).sum()); Dw += int(((d == 0) & ~ws[1:]).sum())
+    return D, Dw, float(((u - e) ** 2 / e).sum()), prof
+
+def _e88_sim(pipe, G, P0, rng, R):
+    """R paralelnih simulacija postupka pipe = (V, red, provjera, radnja, reset) na geometriji G → (R × [D, Dw, χ²u], R × profil)."""
+    V, red, chk, act, rst = pipe; Vr = V if red == "mod" else 29 * (V // 29)
+    PR = np.array(PRIMES) % 29; LF = np.array([ord(x) for x in _E88_LATF])
+    allc = []; D = np.zeros(R, int); Dw = np.zeros(R, int); prof = np.zeros((R, 29), int)
+    def key(p, m):
+        v = rng.integers(0, Vr, m); return v, (p + v) % 29, p + v
+    def coll(c, s, v, cp, sp, vp):
+        if chk == "izlaz": return c == cp
+        if chk == "zbroj": return s == sp
+        if chk == "kljuc": return v == vp
+        if chk == "prost": return PR[c] == PR[cp]
+        return LF[c] == LF[cp]
+    U = np.zeros((R, 29), int)
+    for ws in G:
+        n = len(ws); o = rng.integers(0, len(P0) - n, R); Pm = P0[o[:, None] + np.arange(n)]
+        C = np.zeros((R, n), np.int64); cp = sp = vp = None
+        for i in range(n):
+            p = Pm[:, i]; v, c, s = key(p, R)
+            if i > 0 and not (rst and ws[i]):
+                m = coll(c, s, v, cp, sp, vp)
+                if act == "jednom":
+                    if m.any(): v2, c2, s2 = key(p[m], int(m.sum())); v[m], c[m], s[m] = v2, c2, s2
+                else:
+                    it = 0
+                    while m.any() and it < 200:
+                        v2, c2, s2 = key(p[m], int(m.sum())); v[m], c[m], s[m] = v2, c2, s2
+                        m = coll(c, s, v, cp, sp, vp); it += 1
+            C[:, i] = c; cp, sp, vp = c, s, v
+        d = (C[:, 1:] - C[:, :-1]) % 29; z = d == 0
+        D += z.sum(1); Dw += (z & ~ws[1:][None, :]).sum(1)
+        for r in range(R): prof[r] += np.bincount(d[r], minlength=29); U[r] += np.bincount(C[r], minlength=29)
+    e = U.sum(1, keepdims=True) / 29; chi = ((U - e) ** 2 / e).sum(1)
+    return np.stack([D, Dw, chi], 1), prof
+
+def _e88_grid():
+    out, drop = [], []
+    for V in (26, 29, 32, 36, 58, 64, 100, 128, 232, 256):
+        for red in ("mod", "odb"):
+            if red == "odb" and (V < 29 or V % 29 == 0): drop.append((V, red, "odbacivanje nedefinirano ili = mod")); continue
+            for chk in ("izlaz", "zbroj", "kljuc", "prost", "latin"):
+                for act in ("jednom", "dok"):
+                    for rst in (0, 1): out.append((V, red, chk, act, rst))
+    return out, drop
+
+def _e88_eval(obs, sims, prof):
+    """obs = (D, Dw, χ²u, profil LP2); sims/prof iz _e88_sim → (K1 p, K1w p, K2 ok, K3 p, logL, λ)."""
+    D0, Dw0, X0, P0 = obs; Ds, Dws, Xs = sims[:, 0], sims[:, 1], sims[:, 2]
+    p2 = lambda x, a: min(1.0, 2 * min((x >= a).mean(), (x <= a).mean()) + 1 / len(x))
+    k1 = p2(Ds, D0); k1w = p2(Dws, Dw0); k2 = (Xs >= X0).mean() >= 0.05 and (Xs <= X0).mean() >= 0.05
+    E = prof[:, 1:].sum(0).astype(float); E /= E.sum()
+    chi = lambda q: float((((q - q.sum() * E) ** 2) / (q.sum() * E)).sum())
+    c0 = chi(P0[1:]); cs = np.array([chi(q[1:]) for q in prof]); k3 = float((cs >= c0).mean())
+    from scipy.stats import poisson
+    mu = max(Ds.mean(), 0.5); logL = float(poisson.logpmf(D0, mu) + (P0[1:] * np.log(E)).sum())
+    return k1, k1w, bool(k2), k3, logL, float(Ds.mean() / (12955 / 29))
+
+def cmd_e88(a):
+    """E88 (§139): Dukotahova Runda 55 — postoji li dvostupanjski postupak bez parametra koji daje LP2 curenje dvojki (λ ≈ 0,19), unigram i profil razlika.
+    Mreža: V × redukcija × provjera × radnja × reset na početku riječi; 200 simulacija po postupku (zadano 40); kontrola = lažni LP2 iz mreže."""
+    import time
+    t0 = time.time(); R = 200 if a.full else 40; rng = np.random.default_rng(880000)
+    G = _e88_geom(); S = segments()[:55]; C0 = [np.array(runes(s)) for s in S]; obs = _e88_stats(C0, G)
+    T = _udhr_texts(); P0 = np.array(_e68_runes(T["eng"]))
+    L1 = dict(_pregled_lp1()); k1 = word_to_key("DIVINITY"); k2 = word_to_key("FIRFUMFERENFE"); lp1 = []
+    for lines, kw in ((L1["Runes - 01.jpg"], dict(atb=True)), (L1["05.jpg"], {}), (L1["10.jpg - index.1.jpg"] + L1["13.jpg - index.4.jpg"], {}), (L1["16.jpg - 229.jpg"], {}),
+                      (L1["03.jpg"] + L1["04.jpg"], dict(keyfn=lambda j: k1[j % 8])), (L1["14.jpg - 107.jpg"], dict(keyfn=lambda j: k2[j % 13]))):
+        c = [IDX[ch] for l in lines for ch in l if ch in IDX]
+        if "keyfn" not in kw: lp1 += [((28 - x if kw.get("atb") else x)) % 29 for x in c]; continue
+        sk = set(beam_F(c, kw["keyfn"])[0]); j = 0
+        for i, x in enumerate(c):
+            if i in sk: lp1.append(0)
+            else: lp1.append((x - kw["keyfn"](j)) % 29); j += 1
+    P0 = np.concatenate([P0, np.array(lp1)])
+    print(f"(0) LP2: D {obs[0]}, unutar riječi {obs[1]}, unigram χ² {obs[2]:.1f}, profil χ² {(lambda q: ((q - q.mean()) ** 2 / q.mean()).sum())(obs[3][1:]):.2f}; otvoreni tekst {len(P0)} runa (UDHR eng + LP1); R = {R}", flush=True)
+    grid, drop = _e88_grid(); print(f"   mreža: {len(grid)} postupaka; izbačeno {len(drop)}: " + "; ".join(f"V {v} {r}" for v, r, _ in drop), flush=True)
+    res = []
+    for k, pipe in enumerate(grid):
+        sims, prof = _e88_sim(pipe, G, P0, rng, R); ev = _e88_eval(obs, sims, prof); res.append((pipe, ev, sims[:, 0].mean()))
+        if (k + 1) % 40 == 0: print(f"   … {k + 1}/{len(grid)} [{time.time() - t0:.0f} s]", flush=True)
+    ok = [(p, e) for p, e, _ in res if e[0] >= 0.05 and e[2] and e[3] >= 0.05]
+    near = [(p, e) for p, e, _ in res if 0.097 <= e[5] <= 0.385]
+    print(f"\n(1) postupaka unutar faktora 2 od λ = 0,1925: {len(near)}; prolaze K1–K3: {len(ok)} [{time.time() - t0:.0f} s]")
+    print("   λ | V red provjera radnja reset | K1 p (D) | K1w p (D unutar riječi) | K2 | K3 p (profil) | logL")
+    for p, e in sorted(near, key=lambda x: -x[1][4]):
+        print(f"   {e[5]:.3f} | {p[0]:3d} {p[1]} {p[2]:5s} {p[3]:6s} {p[4]} | {e[0]:.3f} | {e[1]:.3f} | {'da' if e[2] else 'ne'} | {e[3]:.3f} | {e[4]:.1f}" + ("  ← PROLAZI" if (p, e) in ok else ""))
+    lam = sorted(res, key=lambda x: abs(x[1][5] - 0.1925))[:5]
+    print("   najbliži λ (svi): " + "; ".join(f"{p} λ {e[5]:.3f}" for p, e, _ in lam))
+    # pozitivna kontrola: lažni LP2 iz postupka najbližeg λ = 0,1925 (po simulaciji) i iz strogog postupka
+    ctl = [lam[0][0], (29, "mod", "izlaz", "dok", 0)]
+    for cp in ctl:
+        rr = np.random.default_rng(889001); Cf = _e88_fake(cp, G, P0, rr); ob = _e88_stats(Cf, G)
+        sc = []
+        for gi, pipe in enumerate(grid):
+            sims, prof = _e88_sim(pipe, G, P0, np.random.default_rng(881000 + gi), max(20, R // 4)); sc.append((_e88_eval(ob, sims, prof), pipe))
+        rank = sorted(sc, key=lambda x: -x[0][4]); pos = [p for _, p in rank].index(cp) + 1; me = [e for e, p in sc if p == cp][0]
+        print(f"(2) kontrola: lažni LP2 iz {cp} (D {ob[0]}): vlastiti postupak K1 {me[0]:.3f} K2 {'da' if me[2] else 'ne'} K3 {me[3]:.3f} → {'prolazi' if me[0] >= 0.05 and me[2] and me[3] >= 0.05 else 'NE prolazi'}, rang po logL {pos}/{len(grid)}; "
+              f"prolazi ukupno {sum(e[0] >= 0.05 and e[2] and e[3] >= 0.05 for e, _ in sc)} postupaka [{time.time() - t0:.0f} s]", flush=True)
+
+def _e88_fake(pipe, G, P0, rng):
+    """Jedan lažni LP2 (lista nizova po stranicama) iz postupka pipe — ista logika kao _e88_sim s R = 1."""
+    V, red, chk, act, rst = pipe; Vr = V if red == "mod" else 29 * (V // 29)
+    PR = np.array(PRIMES) % 29; LF = [ord(x) for x in _E88_LATF]; out = []
+    def key(p):
+        v = int(rng.integers(0, Vr)); return v, (p + v) % 29, p + v
+    def coll(c, s, v, cp, sp, vp):
+        return {"izlaz": c == cp, "zbroj": s == sp, "kljuc": v == vp, "prost": PR[c] == PR[cp], "latin": LF[c] == LF[cp]}[chk]
+    for ws in G:
+        n = len(ws); o = int(rng.integers(0, len(P0) - n)); C = []; cp = sp = vp = None
+        for i in range(n):
+            p = int(P0[o + i]); v, c, s = key(p)
+            if i > 0 and not (rst and ws[i]):
+                if act == "jednom":
+                    if coll(c, s, v, cp, sp, vp): v, c, s = key(p)
+                else:
+                    it = 0
+                    while coll(c, s, v, cp, sp, vp) and it < 200: v, c, s = key(p); it += 1
+            C.append(c); cp, sp, vp = c, s, v
+        out.append(np.array(C))
+    return out
+
+
+# ---------------------------------------------------------------- E89: hash s AN END (§139)
+E89_HASH = ("36367763ab73783c7af284446c59466b4cd653239a311cb7116d4618dee09a84"
+            "25893dc7500b464fdaf1672d7bef5e891c6e2274568926a49fb4f45132c2a8b4")
+
+def _keccak256(data):
+    """Keccak-256 (Ethereum; NIJE SHA3-256 — drugačije punjenje). Čista Python izvedba Keccak-f[1600]."""
+    RC = [0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000, 0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
+          0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A, 0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
+          0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A, 0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008]
+    ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]]
+    M = (1 << 64) - 1; rl = lambda x, n: ((x << n) | (x >> (64 - n))) & M if n else x
+    rate = 136; d = bytearray(data) + b"\x01"
+    while len(d) % rate: d.append(0)
+    d[-1] |= 0x80; A = [[0] * 5 for _ in range(5)]
+    for off in range(0, len(d), rate):
+        for i in range(rate // 8): A[i % 5][i // 5] ^= int.from_bytes(d[off + 8 * i: off + 8 * i + 8], "little")
+        for rnd in range(24):
+            Cc = [A[x][0] ^ A[x][1] ^ A[x][2] ^ A[x][3] ^ A[x][4] for x in range(5)]
+            Dd = [Cc[(x - 1) % 5] ^ rl(Cc[(x + 1) % 5], 1) for x in range(5)]
+            A = [[A[x][y] ^ Dd[x] for y in range(5)] for x in range(5)]
+            B = [[0] * 5 for _ in range(5)]
+            for x in range(5):
+                for y in range(5): B[y][(2 * x + 3 * y) % 5] = rl(A[x][y], ROT[x][y])
+            A = [[B[x][y] ^ ((~B[(x + 1) % 5][y]) & B[(x + 2) % 5][y]) for y in range(5)] for x in range(5)]
+            A[0][0] ^= RC[rnd]
+    out = b"".join(A[i % 5][i // 5].to_bytes(8, "little") for i in range(4))
+    return out
+
+def _secp256k1_pub(k):
+    p = 2 ** 256 - 2 ** 32 - 977; Gx = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798; Gy = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8
+    def add(P1, P2):
+        if P1 is None: return P2
+        if P2 is None: return P1
+        if P1[0] == P2[0] and (P1[1] + P2[1]) % p == 0: return None
+        l = (3 * P1[0] * P1[0] * pow(2 * P1[1], -1, p)) % p if P1 == P2 else ((P2[1] - P1[1]) * pow(P2[0] - P1[0], -1, p)) % p
+        x = (l * l - P1[0] - P2[0]) % p; return (x, (l * (P1[0] - x) - P1[1]) % p)
+    R, Q = None, (Gx, Gy)
+    while k:
+        if k & 1: R = add(R, Q)
+        Q = add(Q, Q); k >>= 1
+    return R
+
+def _b58check(payload):
+    A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    raw = payload + hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]; n = int.from_bytes(raw, "big"); s = ""
+    while n: n, r = divmod(n, 58); s = A[r] + s
+    return "1" * (len(raw) - len(raw.lstrip(b"\0"))) + s
+
+def _e89_addr(k):
+    """Privatni ključ (int) → (BTC P2PKH sažeta, BTC nesažeta, ETH)."""
+    X, Y = _secp256k1_pub(k); xb, yb = X.to_bytes(32, "big"), Y.to_bytes(32, "big")
+    h160 = lambda b: hashlib.new("ripemd160", hashlib.sha256(b).digest()).digest()
+    comp = (b"\x03" if Y & 1 else b"\x02") + xb; unc = b"\x04" + xb + yb
+    return _b58check(b"\0" + h160(comp)), _b58check(b"\0" + h160(unc)), "0x" + _keccak256(xb + yb)[-20:].hex()
+
+def cmd_e89(a):
+    """E89 (§139): hash s AN END — SHA-512 / SHA3-512 / BLAKE2b-512 lokalnog korpusa i tekstnih prikaza LP-a; adrese BTC/ETH ako su polovice privatni ključevi."""
+    import time
+    t0 = time.time(); H = bytes.fromhex(E89_HASH); alg = ("sha512", "sha3_512", "blake2b"); n = 0; hits = []
+    def test(b, lab):
+        nonlocal n
+        for al in alg:
+            n += 1
+            if hashlib.new(al, b).digest() == H: hits.append((al, lab))
+    # kontrola: provjera samog mehanizma usporedbe (umjetni cilj)
+    assert hashlib.new("sha512", b"3301").digest() == hashlib.sha512(b"3301").digest()
+    nf = 0; tb = 0
+    for root in (P(), os.path.join(os.path.dirname(P()), "ext3"), os.path.join(os.path.dirname(P()), "dl560")):
+        for dp, dn, fns in os.walk(root):
+            dn[:] = [d for d in dn if d != ".git"]
+            for fn in fns:
+                fp = os.path.join(dp, fn); b = open(fp, "rb").read(); nf += 1; tb += len(b); test(b, fp)
+                if fn.lower().endswith((".txt", ".md", ".asc", ".html", ".json")): test(b.strip(), fp + " (strip)")
+    print(f"(1) datoteke: {nf} ({tb / 1e6:.0f} MB) × 3 algoritma [{time.time() - t0:.0f} s]", flush=True)
+    S = segments(); txt = []
+    for i, s in enumerate(S):
+        r = "".join(ALPHA[x] for x in runes(s)); w = "".join(ALPHA[x] if isinstance(x, int) else x for x in s)
+        txt += [(r, f"seg {i} rune"), (w, f"seg {i} transkripcija"), (w.replace("-", " ").replace("/", "\n"), f"seg {i} razmaci"), ("".join(LAT[x] for x in runes(s)), f"seg {i} latinica")]
+    allr = "".join(ALPHA[x] for s in S[:55] for x in runes(s)); txt += [(allr, "LP2 0–54 rune"), ("".join(ALPHA[x] for s in S for x in runes(s)), "LP2 sve rune")]
+    for lbl, tit, met, kl, lines, t, sk, sc in _pregled_svi():
+        body = [l.strip() for l in t]
+        for sep, sn in (("\n", "nl"), (" ", "sp"), ("", "bez")):
+            x = sep.join(body); txt += [(x, f"{lbl} {sn}"), (x.lower(), f"{lbl} {sn} mala"), (x.replace(" ", ""), f"{lbl} {sn} bez razmaka")]
+    for x, lab in txt:
+        for enc in ("utf-8",): test(x.encode(enc), lab); test((x + "\n").encode(enc), lab + " +nl")
+    print(f"(2) tekstni prikazi: {len(txt)} × 2 (s/bez novog retka) × 3 algoritma; ukupno testova {n}; pogodaka {len(hits)} [{time.time() - t0:.0f} s]", flush=True)
+    for h in hits: print("   POGODAK:", h)
+    # BTC/ETH: kontrola na poznatom vektoru (privatni ključ 1) pa polovice hasha
+    print("(3) kontrola izvođenja adresa (privatni ključ = 1):", _e89_addr(1))
+    print("    keccak256('') =", _keccak256(b"").hex())
+    nmax = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+    for lab, b in (("prva polovica", H[:32]), ("druga polovica", H[32:])):
+        k = int.from_bytes(b, "big"); print(f"    {lab}: {b.hex()} → " + (" | ".join(_e89_addr(k)) if 0 < k < nmax else "izvan raspona secp256k1"))
+    print("    (stanje adresa nije provjereno: sesija nema mrežni pristup preglednicima lanca)")
+
+def _pregled_svi():
+    """Riješene stranice kao u cmd_pregled: [(oznaka, naslov, metoda, ključ, retci runa, retci otvorenog teksta, interrupteri, score)]."""
+    S = segments(); L1 = dict(_pregled_lp1()); D = []
+    def add(lbl, lines, **kw):
+        t, sk, sc = _pregled_dek(lines, **kw); D.append((lbl, "", "", "", lines, t, sk, sc))
+    k1 = word_to_key("DIVINITY"); k2 = word_to_key("FIRFUMFERENFE")
+    add("01", L1["Runes - 01.jpg"], atb=True)
+    add("03–04", L1["03.jpg"] + L1["04.jpg"], keyfn=lambda j: k1[j % 8], F=True)
+    add("05", L1["05.jpg"])
+    add("06–09", L1["06.jpg"] + L1["09.jpg"], atb=True, shift=26)
+    add("10–13", L1["10.jpg - index.1.jpg"] + L1["13.jpg - index.4.jpg"])
+    add("14–15", L1["14.jpg - 107.jpg"], keyfn=lambda j: k2[j % 13], F=True)
+    add("16", L1["16.jpg - 229.jpg"])
+    pr, q = [], 2
+    while len(pr) < 400:
+        if all(q % d for d in range(2, int(q ** .5) + 1)): pr.append(q)
+        q += 1
+    seg = lambda s: [l for l in "".join(ALPHA[x] if isinstance(x, int) else ("•" if x == "-" else ("\n" if x == "/" else (x if x in ".0123456789&$§" else ""))) for x in S[s]).split("\n") if l]
+    add("LP2 56", seg(55), keyfn=lambda j: (pr[j] - 1) % 29, F=True)
+    add("LP2 57", seg(56))
+    return D
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled"])
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["all", "data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89"])
     ap.add_argument("--ext", default="ext"); ap.add_argument("--reps", type=int, default=1000); ap.add_argument("--full", action="store_true"); ap.add_argument("--img", default=None)
     a = ap.parse_args(); EXT = a.ext
-    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled"] if a.cmd == "all" else [a.cmd]):
+    for name in (["data", "known", "stats", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e17", "e18", "e19", "e20", "e16", "e21", "e22", "e23", "e23b", "e24", "e25", "e26", "retry", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "img", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59", "e60", "e61", "e62", "e63", "e64", "e65", "e66", "e67", "e68", "e69", "e70", "e71", "e72", "e73", "e74", "e75", "e76", "e77", "e78", "e79", "e80", "e81", "e82", "e83", "e84", "e85", "e86", "e87", "pregled", "e88", "e89"] if a.cmd == "all" else [a.cmd]):
         print(f"\n===== {name} ====="); globals()["cmd_" + name](a)

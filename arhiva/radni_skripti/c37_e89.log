@@ -1,0 +1,9 @@
+
+===== e89 =====
+(1) datoteke: 902 (607 MB) × 3 algoritma [14 s]
+(2) tekstni prikazi: 311 × 2 (s/bez novog retka) × 3 algoritma; ukupno testova 5949; pogodaka 0 [14 s]
+(3) kontrola izvođenja adresa (privatni ključ = 1): ('1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH', '1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm', '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf')
+    keccak256('') = c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470
+    prva polovica: 36367763ab73783c7af284446c59466b4cd653239a311cb7116d4618dee09a84 → 1Bxk2gam8ZTumSnR9yc5c7aRoT7NyT5iyQ | 1N4H7bs2EHW66D5g78HvtZiYbSAJvNvuDC | 0x513e4afa9d44e58ee99aaed5037849618196a255
+    druga polovica: 25893dc7500b464fdaf1672d7bef5e891c6e2274568926a49fb4f45132c2a8b4 → 16J68uJ6rqNaSzQmVyx2JMmnPjoNYGUxDw | 1PPZSSS7P2kCug7SSSkCZS5pRpdSuMA45E | 0xa3d07de5f303170c590515771d51b905198fcfa9
+    (stanje adresa nije provjereno: sesija nema mrežni pristup preglednicima lanca)
